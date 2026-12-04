@@ -1,20 +1,77 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Introduktion}
-Lorem ipsum...
+\label{sec:indledning}
 
-\subsection{Problem formulation}
-Hvordan kan en digital platform understøtte og motivere lokale borgere til at hjælpe hinanden gennem både betalte hverdagsopgaver og frivillige aktiviteter, samtidig med at platformen skaber tillid mellem aktørerne og muliggør verificering og belønning af sociale bidrag?\\
+Mange mennesker vil gerne hjælpe andre, både med små hverdagsopgaver i lokalområdet og som frivillige hos foreninger og organisationer. Samtidig står mange med opgaver, de ikke selv kan løse, som at flytte en reol, samle møbler eller få ordnet haven, og organisationer mangler ofte frivillige til konkrete aktiviteter. Udbud og efterspørgsel findes altså allerede, men de mødes typisk gennem spredte kanaler som opslagstavler, Facebook-grupper og mund-til-mund. Det gør det svært at finde hinanden, og det er svært at vurdere, om man kan stole på en person, man ikke kender i forvejen. Desuden bliver frivilligt arbejde sjældent anerkendt på en synlig måde, selv om det har stor værdi for både organisationerne og lokalsamfundet.
 
-\textbf{Underspørgsmål}
+Dette projekt tager udgangspunkt i den problemstilling og præsenterer \textbf{Echo}: en webplatform, hvor borgere hjælper hinanden med hverdagsopgaver og deltager i frivillige aktiviteter, og hvor de bliver belønnet for det.
+
+\subsection{Echo}
+\label{subsec:echo}
+
+Echo samler to former for hjælp på én platform. Den første er \textbf{Peer Tasks}: opgaver, som en privatperson opretter for at få hjælp til noget personligt, og som betales med rigtige penge. Beløbet reserveres (\textit{escrow}), når opgaven oprettes, og udbetales først til hjælperen, når opgaven er udført. Den anden er \textbf{Organization Tasks}: frivillige opgaver, som organisationer opretter, og som belønnes med platformens egen digitale valuta, \textbf{Karma Koins}. Karma Koins kan ikke veksles til rigtige penge, men kan indløses til belønninger, fx gavekort eller produkter, som virksomheder tilbyder på platformen.
+
+Platformen har fire typer af aktører:
+
+\begin{itemize}
+    \item \textbf{Peer} -- en privatperson, som kan oprette og søge Peer Tasks, søge om at deltage i Organization Tasks, optjene Karma Koins og indløse dem til belønninger.
+    \item \textbf{Organization} -- en organisation, fx en forening, som opretter frivillige opgaver og vælger, hvem der skal udføre dem.
+    \item \textbf{Reward Partner} -- en virksomhed, som tilbyder belønninger til en pris i Karma Koins og dermed gør det frivillige arbejde synligt og værdifuldt for den enkelte.
+    \item \textbf{Admin} -- en administrator, som forvalter platformen, herunder oprettelse af Reward Partners og kategorier.
+\end{itemize}
+
+Et typisk forløb er, at en Poster opretter en opgave, og at en eller flere Peers søger om at udføre den. Posteren accepterer de ansøgere, der skal udføre opgaven, og når opgaven er gennemført, bekræfter Posteren det og bedømmer hjælperne. Først da overføres betalingen eller Karma Koins. Bedømmelserne bliver en del af brugerens omdømme og skal skabe tillid mellem aktører, der ikke kender hinanden på forhånd.
+
+Fordi Echo håndterer værdi i form af både kroner og Karma Koins, er korrekt og sporbar håndtering af saldi en central del af projektet. Alle bevægelser registreres derfor i en ledger efter dobbelt bogholderi, hvor en postering aldrig ændres eller slettes. Saldoen kan dermed altid forklares ud fra transaktionshistorikken, og det bliver svært at optjene eller bruge værdi på en inkonsistent måde.
+
+\subsection{Projektets ramme og omfang}
+\label{subsec:ramme}
+
+Projektet er udført som bachelorprojekt ved Aarhus Universitet. Målet er ikke en produktionsklar platform, men en funktionel prototype (MVP), der demonstrerer systemets vigtigste forløb: oprettelse af brugere og roller, oprettelse af og ansøgning til opgaver, afslutning og bedømmelse af opgaver samt optjening og indløsning af Karma Koins.
+
+Arbejdet er gennemført agilt og iterativt. Kravene er formuleret som epics og user stories og prioriteret efter MoSCoW, og opgaverne er styret på et Kanban-board i GitHub Projects. Undervejs er der udarbejdet analyser, mock-ups og en klikbar UI/UX-prototype, domæne- og ER-modeller samt systemsekvens- og klassediagrammer for de enkelte user stories. Acceptkriterierne er beskrevet som Gherkin-scenarier, der også danner grundlag for systemets test.
+
+Teknisk består løsningen af to adskilte dele, der kommunikerer over et HTTP-API:
+
+\begin{itemize}
+    \item \textbf{Frontend:} en single-page-applikation i Angular og TypeScript med en fælles skal og rollebestemt navigation for hver aktørtype samt et genbrugeligt designsystem af komponenter.
+    \item \textbf{Backend:} et API i .NET 10 (C\#) med en PostgreSQL-database. Backend'en er opbygget som en modulær monolit med modulerne Users, Tasks, Payments og Rewards. Hvert modul ejer sin egen kode og sit eget databaseskema og må kun kommunikere med andre moduler gennem definerede kontrakter.
+\end{itemize}
+
+\subsection{Problemformulering}
+\label{subsec:problemformulering}
+
+På baggrund af ovenstående er projektets problemformulering:
+
+\begin{quote}
+\textit{Hvordan kan en digital platform understøtte og motivere lokale borgere til at hjælpe hinanden gennem både betalte hverdagsopgaver og frivillige aktiviteter, samtidig med at platformen skaber tillid mellem aktørerne og muliggør verificering og belønning af sociale bidrag?}
+\end{quote}
+
+Problemformuleringen besvares gennem følgende underspørgsmål:
 
 \begin{enumerate}
     \item Hvordan kan en fælles platform understøtte forskellige typer af hjælp, herunder både betalte peer-to-peer-opgaver og frivillige aktiviteter?
     \item Hvordan kan platformen skabe tillid mellem brugere, organisationer og virksomheder, når aktørerne ikke nødvendigvis kender hinanden på forhånd?
     \item Hvordan kan udførelsen af frivillige aktiviteter verificeres på en måde, der reducerer risikoen for misbrug af platformens belønningssystem?
-    \item Hvordan kan et pointbaseret belønningssystem designes, så brugere belønnes for sociale bidrag, samtidig med at transaktioner og indløsninger håndteres konsistent og sporbar?
+    \item Hvordan kan et pointbaseret belønningssystem designes, så brugere belønnes for sociale bidrag, samtidig med at transaktioner og indløsninger håndteres konsistent og sporbart?
     \item Hvordan kan platformen designes, så forskellige aktørtyper og fremtidige typer af aktiviteter og belønninger kan tilføjes uden væsentlige ændringer af systemets kerne?
 \end{enumerate}
 
+\subsection{Læsevejledning}
+\label{subsec:laesevejledning}
 
+Rapporten er opbygget, så den følger projektets forløb fra krav til færdig løsning:
+
+\begin{itemize}
+    \item \textbf{Kravspecifikation} beskriver aktørerne, epics, user stories og de ikke-funktionelle krav.
+    \item \textbf{Afgrænsning} prioriterer kravene efter MoSCoW og FURPS+ og fastlægger, hvad prototypen omfatter.
+    \item \textbf{Analyse} gennemgår de tekniske valg, risici og brugerfladen.
+    \item \textbf{Arkitektur} og \textbf{Design} beskriver systemets opbygning, domænemodel, database og de enkelte moduler.
+    \item \textbf{Implementering} viser, hvordan centrale dele af løsningen er realiseret i frontend og backend.
+    \item \textbf{Test} beskriver teststrategien, herunder enheds-, integrations- og accepttest.
+    \item \textbf{Resultat}, \textbf{Diskussion} og \textbf{Konklusion} vurderer løsningen i forhold til problemformuleringen og peger på fremtidigt arbejde.
+\end{itemize}
+
+Begreber, der er specifikke for Echo, fx Peer, Poster, Contributor og Karma Koins, er forklaret i ordlisten. De bruges på engelsk gennem hele rapporten, så de svarer til navnene i systemets kode.
 
 \end{document}
