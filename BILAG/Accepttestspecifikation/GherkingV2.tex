@@ -1,0 +1,1507 @@
+\documentclass[../main.tex]{subfiles}\begin{document}
+
+% ============================================================
+% PREAMBLE - kopier disse pakker og kommandoer ind i dit
+% eget projekts preamble, hvis du ikke bruger dette dokument
+% ===========================================================
+
+\definecolor{gkblue}{HTML}{2E7BA6}
+\definecolor{gkgray}{HTML}{F6F6F4}
+
+% Overskrifter
+\newcommand{\egenskab}[1]{\subsection*{\textcolor{gkblue}{Egenskab:} #1}}
+\newcommand{\baggrund}{\subsubsection*{\textcolor{gkblue}{Baggrund:}}}
+\newcommand{\scenarie}[1]{\subsubsection*{\textcolor{gkblue}{Scenarie:} #1}}
+\newcommand{\abstraktscenarie}[1]{\subsubsection*{\textcolor{gkblue}{Abstrakt scenarie:} #1}}
+\newcommand{\eksempler}{\par\smallskip\noindent\textcolor{gkblue}{Eksempler:}\par\smallskip}
+
+% Gherkin-trin
+\newcommand{\gtrin}[2]{\noindent\textcolor{gkblue}{#1} #2\par\smallskip}
+\newcommand{\Givet}[1]{\gtrin{Givet}{#1}}
+\newcommand{\Naar}[1]{\gtrin{Når}{#1}}
+\newcommand{\Og}[1]{\gtrin{Og}{#1}}
+\newcommand{\Saa}[1]{\gtrin{Så}{#1}}
+
+% Grå boks til testdata
+\newtcolorbox{datablok}{colback=gkgray, colframe=gkgray, boxrule=0pt,
+  arc=2mm, left=4mm, right=4mm, top=3mm, bottom=3mm}
+
+\setlength{\parindent}{0pt}
+% ============================================================
+% US-01
+% ============================================================
+\egenskab{US-01 -- Kontoregistrering}
+Som User\par\smallskip
+Ønsker jeg at kunne oprette en konto som Peer eller Organization\par\smallskip
+Så jeg har en profil jeg kan anvende
+
+\baggrund
+\Givet{at Torben befinder sig på platformens registreringsside}
+\Og{der findes allerede en bruger med brugernavnet ``Optaget'' og e-mailen ``optaget@gmail.com''}
+
+\begin{datablok}
+\textbf{[GYLDIGE BRUGEROPLYSNINGER - ORGANIZATION]}\\[1mm]
+% ORG
+\textbf{Navn:} Torbens Butik\\
+\textbf{E-mail:} torbenbutik.echo@gmail.com\\
+\textbf{Adgangskode:} JegErTorben123\\
+\textbf{CVR-nummer:} 12345678\\[3mm]
+\textbf{[GYLDIGE BRUGEROPLYSNINGER - PEER]}\\[1mm]
+% PEER
+\textbf{Navn:} Torben Privat\\
+\textbf{E-mail:} torbenprivat.echo@gmail.com\\ % mail tbd
+\textbf{Adgangskode:} JegErTorben123\\
+
+\textbf{[UGYLDIGE BRUGEROPLYSNINGER]}\\[1mm]
+\textbf{Optaget e-mail:} optaget@gmail.com\\
+\textbf{Ugyldig e-mail:} torben.testplatformgmail.com\\
+\textbf{Gentaget adgangskode (matcher ikke):} JegErTorben1234\\
+\textbf{Ugyldigt CVR-nummer:} 1234
+\end{datablok}
+
+% ------------------------------------------------------------
+\scenarie{Kontoregistrering -- e-mail er allerede i brug}
+\Naar{Torben indtaster den optagede e-mail i feltet ''Email''}
+\Og{udfylder de resterende felter med gyldige oplysninger}
+\Og{trykker på ``Opret konto''}
+\Saa{får han vist en fejlmeddelelse om, at e-mail allerede er i brug}
+\Og{han forbliver på oprettelsessiden}
+
+% ------------------------------------------------------------
+\scenarie{Kontoregistrering -- ugyldigt e-mail format}
+\Naar{Torben indtaster den ugyldige e-mail i feltet ''Email''}
+\Og{udfylder de resterende felter med gyldige oplysninger}
+\Og{trykker på ``Opret konto''}
+\Saa{får han vist en fejlmeddelelse om ugyldigt e-mail format}
+\Og{han forbliver på oprettelsessiden}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Kontoregistrering -- adgangskode opfylder ikke kravene}
+\Naar{Torben indtaster adgangskoden ``<adgangskode>''}
+\Og{udfylder de resterende felter med gyldige oplysninger}
+\Og{trykker på ``Opret konto''}
+\Saa{får han vist en fejlmeddelelsen "Mindst 8 tegn med mindst ét stort bogstav og ét tal"}
+\Og{han forbliver på oprettelsessiden}
+\eksempler
+\begin{tabular}{ll}
+\toprule
+\textbf{adgangskode} \\
+\midrule
+Jeg123\\
+Jegertorben\\
+jegertorben1\\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{Kontoregistrering -- tomme felter}
+\Naar{Torben lader et eller flere påkrævede felter være tomme}
+\Og{trykker på ``Opret konto''}
+\Saa{bliver de tomme felter markeret}
+\Og{han får vist en fejlmeddelelse om, at feltet skal udfyldes}
+\Og{han forbliver på oprettelsessiden}
+
+% ------------------------------------------------------------
+\scenarie{Kontoregistrering -- adgangskoderne matcher ikke}
+\Naar{Torben indtaster adgangskoden ``JegErTorben123''}
+\Og{gentager adgangskoden som ``JegErTorben1234''}
+\Og{trykker på ``Opret konto''}
+\Saa{får han vist en fejlmeddelelse om, at adgangskoderne ikke er ens}
+\Og{han forbliver på oprettelsessiden}
+
+% ------------------------------------------------------------
+\scenarie{Kontoregistrering -- ugyldigt CVR-nummer}
+\Naar{Torben vælger rollen ``Organization''}
+\Og{indtaster CVR-nummeret ``1234''}
+\Og{udfylder de resterende felter med gyldige oplysninger}
+\Og{trykker på ``Opret konto''}
+\Saa{får han vist en fejlmeddelelse om ugyldigt CVR-nummer}
+\Og{han forbliver på oprettelsessiden}
+
+
+% ------------------------------------------------------------
+\scenarie{Kontoregistrering -- succesfuld oprettelse som Peer}
+\Naar{Torben vælger rollen ``Privatperson''}
+\Og{han udfylder felterne med gyldige oplysninger}
+\Og{trykker på ``Opret bruger''}
+\Saa{bliver kontoen oprettet med rollen ``Peer``}
+\Og{han får vist en besked om, at der er sendt en verificeringsmail}
+
+% ------------------------------------------------------------
+\scenarie{Kontoregistrering -- succesfuld oprettelse som Organization}
+\Naar{Torben vælger rollen ``Organisation''}
+\Og{han udfylder felterne med gyldige oplysninger}
+\Og{trykker på ``Opret bruger''}
+\Saa{bliver kontoen oprettet med rollen ``Organization''}
+\Og{han får vist en besked om, at der er sendt en verificeringsmail}
+
+% ------------------------------------------------------------
+\scenarie{Kontoregistrering -- e-mailverifikation efter oprettelse}
+\Givet{at Torben har oprettet en konto med gyldige oplysninger}
+\Naar{han åbner verificeringsmailen}
+\Og{trykker på verificeringslinket}
+\Saa{bliver hans konto verificeret}
+\Og{han bliver ført til login-siden med en bekræftelsesbesked}
+
+% ============================================================
+% US-02
+% ============================================================
+\egenskab{US-02 -- Log ind og log ud}
+Som User\par\smallskip
+Ønsker jeg at kunne logge ind og ud af min konto\par\smallskip
+Så jeg kan deltage på platformen
+
+\baggrund
+\Givet{at Torben befinder sig på platformens loginside}
+\Og{han har oprettet en bruger, hvis email er verificeret}
+
+\begin{datablok}
+\textbf{[GYLDIGE BRUGEROPLYSNINGER - ORGANIZATION]}\\[1mm]
+% ORG
+\textbf{E-mail:} torbenbutik.echo@gmail.com\\
+\textbf{Adgangskode:} JegErTorben123\\
+\textbf{CVR-nummer:} 12345678\\[3mm]
+% PEER
+\textbf{[GYLDIGE BRUGEROPLYSNINGER - PEER]}\\[1mm]
+\textbf{E-mail:} torbenprivat.echo@gmail.com\\ % mail tbd
+\textbf{Adgangskode:} JegErTorben123\\
+
+\end{datablok}
+
+\scenarie{Log ind -- succesfuld log ind}
+\Givet{at Torben har verificeret sin e-mail}
+\Naar{han forsøger at logge ind med sine oplysninger}
+\Saa{bliver han videreført til sin rolle-specifikke side}
+\Og {en token ligger i browserens local storage}
+
+% ------------------------------------------------------------
+
+\scenarie{Log ind -- e-mail er ikke verificeret}
+\Givet{at Torben ikke har verificeret sin e-mail}
+\Naar{han forsøger at logge ind med sine oplysninger}
+\Saa{får han vist en fejlmeddelelse om, at e-mailen ikke er verificeret}
+\Og{han får mulighed for at gensende verificeringsmailen}
+
+% ------------------------------------------------------------
+\scenarie{Log ind -- verificeringslink er udløbet}
+\Givet{at Torben har modtaget en verificeringsmail}
+\Og{verificeringslinket er udløbet}
+\Naar{han trykker på verificeringslinket}
+\Saa{får han vist en besked om, at linket er udløbet}
+\Og{han får mulighed for at få tilsendt et nyt verificeringslink}
+
+% ------------------------------------------------------------
+\scenarie{Log ind -- nulstil adgangskode}
+\Naar{Torben trykker på "glemt adgangskode?"}
+\Og{indtaster sin e-mail}
+\Saa{får han en mail med et nulstillingslink}
+\Og{når han trykker på linket}
+\Saa{indtaster han sin nye kode "JegErTorben321"}
+\Og{koden bliver nulstillet}
+\
+
+% ------------------------------------------------------------
+\scenarie{Log ud -- succesfuld log ud}
+\Givet{at Torben er logget ind på hjemmesiden}
+\Naar{han trykker på den røde "log ud"-knap}
+\Saa{bliver han videreført til loginsiden}
+\Og{hans token slettes fra browserens local storage}
+\Og{alle logins fra andre browsere bliver ugyldige}
+
+%=======================================================
+% US-03
+%=======================================================
+\egenskab{US-03 -- Vedligehold profil}
+Som User\par\smallskip
+Ønsker jeg at kunne vedligeholde en profil med relevante oplysninger om mig selv\par\smallskip
+Så Posters kan træffe en informeret beslutning om at acceptere mig til sin opgave.
+
+\baggrund
+\Givet{at Torben er logget ind med en verificeret konto som Peer}
+\Og{han befinder sig på sin profilside}
+
+\begin{datablok}
+\textbf{[GYLDIGE PROFILOPLYSNINGER]}\\[1mm]
+\textbf{Navn:} BAre Torben\\
+\textbf{Profilbillede:} profilbillede.jpg (1 MB)\\
+\textbf{Bio:} Hej, jeg hedder Torben og læser datalogi på tredje år. I weekenderne er jeg helst udenfor, og jeg har været med til at arrangere strandrydninger langs kysten, plantet træer med en lokal naturforening og hjulpet til i fødevarebanken hver torsdag i to år. Jeg kan lide praktiske opgaver, hvor man kan se forskellen bagefter, og jeg giver gerne en hånd med havearbejde, flytning eller lektiehjælp i matematik. Jeg har både cykel og bil, så jeg kommer nemt rundt. Skriv endelig, hvis i har brug for hjælp!\\
+\textbf{Link:} https://www.au.dk/tg@ece.au.dk\\[3mm]
+\textbf{[UGYLDIGE PROFILOPLYSNINGER]}\\[1mm]
+\textbf{Navn (tomt):}\\
+\textbf{Profilbillede 1 (forkert format):} dokument.pdf\\
+\textbf{Profilbillede 2 (for stor fil):} stortbillede.jpg (12 MB)\\
+\textbf{Ugyldigt link:} dumme-link.dk\\
+\end{datablok}
+
+% ------------------------------------------------------------
+\scenarie{Vedligehold profil -- upload profilbillede}
+\Naar{Torben trykker på ``Rediger profil''}
+\Og{han uploader filen ``profilbillede.jpg''}
+\Og{trykker på ``Gem profil''}
+\Saa{bliver profilbilledet opdateret}
+\Og{han får vist en bekræftelse på, at ændringerne er gemt}
+
+% ------------------------------------------------------------
+\scenarie{Vedligehold profil -- opdater navn}
+\Naar{Torben trykker på ``Rediger profil''}
+\Og{han indtaster ``Bare Torben'' i feltet "Navn"}
+\Og{trykker på ``Gem profil''}
+\Saa{bliver <felt> opdateret på hans profil}
+\Og{han får vist en bekræftelse på, at ændringerne er gemt}
+
+% ------------------------------------------------------------
+\scenarie{Vedligehold profil -- indsæt bio}
+\Naar{Torben trykker på ``Rediger profil''}
+\Og{han indtaster den givne bio i feltet "Om mig"}
+\Og{trykker på ``Gem profil''}
+\Saa{bliver <felt> opdateret på hans profil}
+\Og{han får vist en bekræftelse på, at ændringerne er gemt}
+
+% ------------------------------------------------------------
+\scenarie{Vedligehold profil -- indsæt link}
+\Naar{Torben trykker på ``Rediger profil''}
+\Og{han indsætter det gyldige link}
+\Og{trykker på ``Gem profil''}
+\Saa{får han vist en fejlmeddelelse om, at linket er ugyldigt}
+\Og{ændringerne bliver ikke gemt}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Vedligehold profil -- ugyldigt profilbillede}
+\Naar{Torben trykker på ``Rediger profil''}
+\Og{han uploader filen ``<fil>''}
+\Og{trykker på ``Gem profil''}
+\Saa{får han vist en fejlmeddelelse om, at <fejl>}
+\Og{det eksisterende profilbillede forbliver uændret}
+\eksempler
+\begin{tabular}{ll}
+\toprule
+\textbf{fil} & \textbf{fejl} \\
+\midrule
+dokument.pdf & filformatet ikke understøttes (kun JPG og PNG) \\
+stortbillede.jpg & filen overskrider den maksimale størrelse på 5 MB \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{Vedligehold profil -- bio overskrider tegngrænse}
+\Naar{Torben trykker på ``Rediger profil''}
+\Og{han indsætter et udråbstegn i slutningen af den eksisterende bio}
+\Og{trykker på ``Gem profil''}
+\Saa{får han vist en fejlmeddelelse om, at bioen maksimalt må være 500 tegn}
+\Og{ændringerne bliver ikke gemt}
+
+% ------------------------------------------------------------
+\scenarie{Vedligehold profil -- ugyldigt link}
+\Naar{Torben trykker på ``Rediger profil''}
+\Og{han indsætter det ugyldige link}
+\Og{trykker på ``Gem profil''}
+\Saa{får han vist en fejlmeddelelse om, at linket er ugyldigt}
+\Og{ændringerne bliver ikke gemt}
+
+% ------------------------------------------------------------
+\scenarie{Vedligehold profil -- navn er påkrævet}
+\Naar{Torben trykker på ``Rediger profil''}
+\Og{han sletter indholdet i feltet ``Navn''}
+\Og{trykker på ``Gem profil''}
+\Saa{bliver feltet ``Navn'' markeret}
+\Og{han får vist en fejlmeddelelse om, at feltet skal udfyldes}
+\Og{ændringerne bliver ikke gemt}
+
+
+%=======================================================
+% US-04a.1
+%=======================================================
+\egenskab{US4a.1 -- Opret organisationsopgave}
+Som Organization\par\smallskip
+Ønsker jeg at kunne oprette aktiviteter\par\smallskip
+Så Peers kan finde og tilmelde sig dem for at bidrage til min organisations formål
+
+\baggrund
+\Givet{at Torben er logget ind med en verificeret konto som Organization}
+\Og{han befinder sig på siden ``Mine opgaver''}
+\Og{han har trykket på ``Opret opgave'', så formularen ``Opret opgave'' er åben}
+
+\begin{datablok}
+\textbf{[GYLDIGE AKTIVITETSOPLYSNINGER]}\\[1mm]
+\textbf{Titel:} Strandrensning i Aarhus\\
+\textbf{Beskrivelse:} Vi samler affald langs stranden. Handsker og poser udleveres.\\
+\textbf{Kategori:} Rengøring\\
+\textbf{Dato:} 03-12-2026\\
+\textbf{Tidsrum:} 10--13\\
+\textbf{Lokation:} Den Permanente, Aarhus\\
+\textbf{Maks. deltagere:} 20\\
+\textbf{Belønning pr. deltager:} 50 KK\\[3mm]
+\textbf{[UGYLDIGE AKTIVITETSOPLYSNINGER]}\\[1mm]
+\textbf{Dato (i fortiden):} 01-09-2026\\
+\textbf{Belønning 1:} 0 KK\\
+\textbf{Belønning 2:} 2,5 KK\\
+\textbf{Påkrævet felt (tomt):}
+\end{datablok}
+
+% ------------------------------------------------------------
+\scenarie{Opret aktivitet -- succesfuld oprettelse som kladde}
+\Naar{Torben udfylder alle felter med gyldige aktivitetsoplysninger}
+\Og{trykker på ``Opret opgave''}
+\Saa{bliver aktiviteten ``Strandrensning i Aarhus'' oprettet med status ``Kladde''}
+\Og{han får vist beskeden ``Opgaven er oprettet som kladde. Tryk "Se opgave" og derefter "Publicer" for at åbne den.''}
+\Og{aktiviteten bliver vist i Torbens oversigt under filteret ``Kladde''}
+\Og{aktiviteten er ikke synlig for Peers under ``Find opgaver''}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Opret aktivitet -- påkrævet felt mangler}
+\Naar{Torben udfylder alle felter med gyldige aktivitetsoplysninger}
+\Og{lader feltet <felt> være tomt}
+\Og{trykker på ``Opret opgave''}
+\Saa{bliver feltet <felt> markeret med fejlteksten <fejltekst>}
+\Og{aktiviteten bliver ikke oprettet}
+\eksempler
+\begin{tabular}{ll}
+\toprule
+\textbf{felt} & \textbf{fejltekst} \\
+\midrule
+Titel       & ``Skriv en titel.'' \\
+Beskrivelse & ``Skriv en beskrivelse.'' \\
+Kategori    & ``Vælg en kategori.'' \\
+Lokation    & ``Skriv en lokation.'' \\
+Dato        & ``Vælg en dato.'' \\
+Tidsrum     & ``Skriv et tidsrum.'' \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Opret aktivitet -- ugyldig Karma Koin-belønning}
+\Naar{Torben udfylder alle felter med gyldige aktivitetsoplysninger}
+\Og{ændrer belønning pr. deltager til ``<belønning>''}
+\Og{trykker på ``Opret opgave''}
+\Saa{bliver feltet ``Belønning pr. deltager'' markeret med fejlteksten ``Mindst 1 KK (hele tal).''}
+\Og{aktiviteten bliver ikke oprettet}
+\eksempler
+\begin{tabular}{l}
+\toprule
+\textbf{belønning} \\
+\midrule
+0 \\
+2,5 \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{Opret aktivitet -- maks. antal deltagere kan ikke komme under 1}
+\Naar{Torben udfylder alle felter med gyldige aktivitetsoplysninger}
+\Og{trykker på ``--'' ved ``Maks. deltagere'', indtil værdien er 1}
+\Saa{er ``--''-knappen deaktiveret}
+\Og{værdien for ``Maks. deltagere'' forbliver 1}
+
+% ------------------------------------------------------------
+\scenarie{Opret aktivitet -- dato ligger i fortiden}
+\fejler{Formularen tjekker kun, at en dato er valgt, ikke at den ligger i fremtiden. Backend gemmer tidspunktet som fritekst (\texttt{TimeSlot}) og kan derfor heller ikke validere det.}
+\Naar{Torben udfylder alle felter med gyldige aktivitetsoplysninger}
+\Og{ændrer datoen til ``01-09-2026''}
+\Og{trykker på ``Opret opgave''}
+\Saa{får han vist en fejlmeddelelse om, at datoen ikke må ligge i fortiden}
+\Og{aktiviteten bliver ikke oprettet}
+
+%=======================================================
+% US-04a.2
+%=======================================================
+\egenskab{US4a.2 -- Publicer organisationsopgave}
+Som Organization\par\smallskip
+Ønsker jeg at kunne offentliggøre mine aktiviteter\par\smallskip
+Så Peers kan finde og tilmelde sig dem
+
+\baggrund
+\Givet{at Torben er logget ind med en verificeret konto som Organization}
+\Og{han har oprettet aktiviteten ``Strandrensning i Aarhus''}
+\Og{der findes en verificeret Peer med brugernavnet ``Simon''}
+
+% ------------------------------------------------------------
+\scenarie{Publicer aktivitet -- succesfuld offentliggørelse}
+\Givet{at Torben har navigeret til ``Opgavedetaljer'' for ``Strandrensning i Aarhus''}
+\Og{at opgaven har status ``Kladde''}
+\Naar{han trykker på ``Publicer''}
+\Saa{ændres opgavens status til ``Afventer svar''}
+\Og{han får vist beskeden ``Opgaven er publiceret og kan nu findes af Contributors.''}
+\Og{knapperne ``Publicer'' og ``Slet'' bliver ikke længere vist}
+\Og{Simon kan finde opgaven under ``Find opgaver''}
+
+% ------------------------------------------------------------
+\scenarie{Publicer aktivitet -- en publiceret opgave kan ikke publiceres igen}
+\Givet{at Torben har navigeret til ``Opgavedetaljer'' for ``Strandrensning i Aarhus''}
+\Og{at opgaven har status ``Afventer svar''}
+\Saa{bliver knappen ``Publicer'' ikke vist}
+\Og{forespørger Torben alligevel at publicere opgaven}
+\Saa{bliver anmodningen afvist med beskeden ``Opgavens status tillader ikke denne handling.''}
+
+% ------------------------------------------------------------
+\scenarie{Publicer aktivitet -- maks. antal deltagere er låst efter publicering}
+\Givet{at opgaven ``Strandrensning i Aarhus'' har status ``Afventer svar''}
+\Naar{Torben trykker på ``Rediger''}
+\Saa{er feltet ``Maks. deltagere'' deaktiveret}
+\Men{han kan stadig ændre titel, beskrivelse, kategori, lokation og tidsrum}
+
+% ------------------------------------------------------------
+\scenarie{Slet kladde -- en kladde kan slettes før publicering}
+\Givet{at Torben har navigeret til ``Opgavedetaljer'' for ``Strandrensning i Aarhus''}
+\Og{at opgaven har status ``Kladde''}
+\Naar{han trykker på ``Slet''}
+\Saa{bliver opgaven slettet}
+\Og{han bliver sendt tilbage til ``Mine opgaver''}
+
+%=======================================================
+% US-04b.1
+%=======================================================
+\egenskab{US4b.1 -- Opret peer-opgave}
+Som Peer\par\smallskip
+Ønsker jeg at kunne oprette opgaver\par\smallskip
+Så andre Peers kan finde og tilmelde sig dem
+
+\baggrund
+\Givet{at Simon er logget ind med en verificeret konto som Peer}
+\Og{han befinder sig på siden ``Mine opgaver''}
+\Og{han har trykket på ``Opret opgave'', så formularen ``Opret opgave'' er åben}
+
+\begin{datablok}
+\textbf{[GYLDIGE OPGAVEOPLYSNINGER]}\\[1mm]
+\textbf{Titel:} Hjælp til flytning\\
+\textbf{Beskrivelse:} Jeg skal bære møbler fra 3. sal ned i en flyttebil.\\
+\textbf{Kategori:} Flytning\\
+\textbf{Dato:} 05-12-2026\\
+\textbf{Tidsrum:} 09--12\\
+\textbf{Lokation:} Nørrebrogade 10, Aarhus\\
+\textbf{Maks. deltagere:} 2\\
+\textbf{Belønning pr. deltager:} 200 DKK\\[3mm]
+\textbf{[UGYLDIGE OPGAVEOPLYSNINGER]}\\[1mm]
+\textbf{Belønning (for lav):} 9 DKK\\
+\textbf{Belønning (for høj):} 50.001 DKK\\
+\textbf{Belønning (ikke et tal):} abc
+\end{datablok}
+
+% ------------------------------------------------------------
+\scenarie{Opret peer-opgave -- succesfuld oprettelse som kladde}
+\Naar{Simon udfylder alle felter med gyldige opgaveoplysninger}
+\Og{trykker på ``Opret opgave''}
+\Saa{bliver opgaven ``Hjælp til flytning'' oprettet med status ``Kladde''}
+\Og{han får vist beskeden ``Opgaven er oprettet som kladde. Tryk "Se opgave" og derefter "Publicer" for at åbne den.''}
+\Og{der bliver ikke reserveret penge fra Simons saldo}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Opret peer-opgave -- belønning uden for det tilladte interval}
+\Naar{Simon udfylder alle felter med gyldige opgaveoplysninger}
+\Og{ændrer belønning pr. deltager til ``<belønning>''}
+\Og{trykker på ``Opret opgave''}
+\Saa{bliver feltet ``Belønning pr. deltager'' markeret med fejlteksten ``Beløb mellem 10 og 50000 DKK.''}
+\Og{opgaven bliver ikke oprettet}
+\eksempler
+\begin{tabular}{l}
+\toprule
+\textbf{belønning} \\
+\midrule
+9 \\
+50001 \\
+abc \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Opret peer-opgave -- påkrævet felt mangler}
+\Naar{Simon udfylder alle felter med gyldige opgaveoplysninger}
+\Og{lader feltet <felt> være tomt}
+\Og{trykker på ``Opret opgave''}
+\Saa{bliver feltet <felt> markeret}
+\Og{opgaven bliver ikke oprettet}
+\eksempler
+\begin{tabular}{l}
+\toprule
+\textbf{felt} \\
+\midrule
+Titel \\
+Kategori \\
+Dato \\
+Lokation \\
+\bottomrule
+\end{tabular}
+
+%=======================================================
+% US-04b.2
+%=======================================================
+\egenskab{US4b.2 -- Publicer peer-opgave}
+Som Peer\par\smallskip
+Ønsker jeg at kunne offentliggøre mine opgaver\par\smallskip
+Så andre Peers kan finde og tilmelde sig dem
+
+\baggrund
+\Givet{at Simon er logget ind med en verificeret konto som Peer}
+\Og{han har oprettet opgaven ``Hjælp til flytning'' med 2 maks. deltagere og 200 DKK pr. deltager}
+\Og{han har navigeret til ``Opgavedetaljer'' for ``Hjælp til flytning''}
+\Og{opgaven har status ``Kladde''}
+
+% ------------------------------------------------------------
+\scenarie{Publicer peer-opgave -- belønningen reserveres i escrow}
+\Naar{Simon trykker på ``Publicer''}
+\Saa{ændres opgavens status til ``Afventer svar''}
+\Og{der bliver reserveret 400 DKK (200 DKK $\times$ 2 deltagere) i escrow}
+\Og{han får vist beskeden ``Opgaven er publiceret og kan nu findes af Contributors.''}
+
+% ------------------------------------------------------------
+\scenarie{Publicer peer-opgave -- betalingen bliver afvist}
+\Givet{at Simons betalingskort bliver afvist}
+\Naar{Simon trykker på ``Publicer''}
+\Saa{får han vist beskeden ``Kortet blev afvist, så opgaven blev ikke publiceret.''}
+\Og{opgaven forbliver i status ``Kladde''}
+\Og{der bliver ikke reserveret penge i escrow}
+
+% ------------------------------------------------------------
+\scenarie{Annuller peer-opgave -- reserveret beløb bliver refunderet}
+\Givet{at opgaven ``Hjælp til flytning'' har status ``Afventer svar''}
+\Naar{Simon trykker på ``Annuller''}
+\Saa{ændres opgavens status til ``Annulleret''}
+\Og{de 400 DKK i escrow bliver refunderet til Simons saldo}
+\Og{han får vist beskeden ``Opgaven er annulleret.''}
+
+%=======================================================
+% US-05
+%=======================================================
+\egenskab{US5 -- Gennemse og ansøg til opgaver}
+Som Peer\par\smallskip
+Ønsker jeg at kunne gennemse tilgængelige opgaver fra Posters (Organization/Peer)\par\smallskip
+Så jeg kan ansøge til dem, som er relevante for mig
+
+\baggrund
+\Givet{at Rene er logget ind med en verificeret konto som Peer}
+\Og{Organization ``Torben'' har publiceret opgaven ``Strandrensning i Aarhus''}
+\Og{Peer ``Simon'' har publiceret opgaven ``Hjælp til flytning''}
+\Og{Simon har en opgave ``Maling af hegn'' med status ``Kladde''}
+\Og{Rene har selv publiceret opgaven ``Lektiehjælp i matematik''}
+\Og{Rene befinder sig på siden ``Find opgaver''}
+
+% ------------------------------------------------------------
+\scenarie{Gennemse opgaver -- kun andres åbne opgaver vises}
+\Saa{bliver ``Strandrensning i Aarhus'' og ``Hjælp til flytning'' vist}
+\Og{bliver ``Maling af hegn'' ikke vist, fordi den er en kladde}
+\Og{bliver ``Lektiehjælp i matematik'' ikke vist, fordi det er Renes egen opgave}
+\Og{tælleren viser ``2 opgaver''}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Gennemse opgaver -- søgning}
+\Naar{Rene skriver ``<søgning>'' i feltet ``Søg i opgaver''}
+\Saa{bliver kun opgaven <resultat> vist}
+\eksempler
+\begin{tabular}{ll}
+\toprule
+\textbf{søgning} & \textbf{resultat} \\
+\midrule
+Strand    & Strandrensning i Aarhus \\
+Nørrebro  & Hjælp til flytning \\
+Torben    & Strandrensning i Aarhus \\
+Flytning  & Hjælp til flytning \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{Gennemse opgaver -- søgning uden resultater}
+\Naar{Rene skriver ``Hundeluftning'' i feltet ``Søg i opgaver''}
+\Saa{får han vist beskeden ``Ingen opgaver matcher din søgning.''}
+\Og{knappen ``Ryd filtre'' bliver vist}
+
+% ------------------------------------------------------------
+\scenarie{Ansøg til opgave -- succesfuld ansøgning}
+\Givet{at Rene har navigeret til ``Opgavedetaljer'' for ``Strandrensning i Aarhus''}
+\Naar{han trykker på ``Tilbyd hjælp''}
+\Saa{får han vist beskeden ``Du har tilbudt din hjælp. Afvent arrangørens svar på din anmodning.''}
+\Og{knappen ``Tilbyd hjælp'' bliver erstattet af ``Træk anmodning tilbage''}
+\Og{Torben kan se Renes ansøgning under ``Hvem vil give en hånd?''}
+
+% ------------------------------------------------------------
+\scenarie{Ansøg til opgave -- har allerede ansøgt}
+\Givet{at Rene allerede har ansøgt til ``Strandrensning i Aarhus''}
+\Naar{han forsøger at ansøge til ``Strandrensning i Aarhus'' igen}
+\Saa{får han vist beskeden ``Du har allerede ansøgt til opgaven, eller den tager ikke imod ansøgninger længere.''}
+\Og{der bliver ikke oprettet en ny ansøgning}
+
+% ------------------------------------------------------------
+\scenarie{Ansøg til opgave -- opgaven er allerede startet}
+\Givet{at Torben har startet ``Strandrensning i Aarhus'', så den har status ``Tildelt''}
+\Naar{Rene forsøger at ansøge til ``Strandrensning i Aarhus''}
+\Saa{bliver ansøgningen afvist}
+\Og{opgaven bliver ikke vist under ``Find opgaver''}
+
+% ------------------------------------------------------------
+\scenarie{Ansøg til opgave -- egen opgave}
+\Naar{Rene forsøger at ansøge til sin egen opgave ``Lektiehjælp i matematik''}
+\Saa{får han vist beskeden ``Du kan ikke ansøge til din egen opgave.''}
+
+% ------------------------------------------------------------
+\scenarie{Ansøg til opgave -- med en motiveret besked}
+\fejler{API'et understøtter en besked (\texttt{message}), men frontend sender altid \texttt{null} og har intet felt til beskeden.}
+\Givet{at Rene har navigeret til ``Opgavedetaljer'' for ``Hjælp til flytning''}
+\Naar{han skriver ``Jeg har en trailer, jeg kan tage med'' i et beskedfelt}
+\Og{trykker på ``Tilbyd hjælp''}
+\Saa{kan Simon se beskeden sammen med Renes ansøgning}
+
+%=======================================================
+% US-06
+%=======================================================
+\egenskab{US6 -- Træk ansøgning tilbage}
+Som Peer\par\smallskip
+Ønsker jeg at kunne trække min ansøgning tilbage\par\smallskip
+Hvis jeg ikke længere ønsker at deltage
+
+\baggrund
+\Givet{at Lasse er logget ind med en verificeret konto som Peer}
+\Og{Organization ``Torben'' har publiceret opgaven ``Strandrensning i Aarhus''}
+\Og{Lasse har ansøgt til ``Strandrensning i Aarhus''}
+\Og{Lasse har navigeret til ``Opgavedetaljer'' for ``Strandrensning i Aarhus''}
+
+% ------------------------------------------------------------
+\scenarie{Træk ansøgning tilbage -- afventende ansøgning}
+\Givet{at Lasses ansøgning afventer svar}
+\Naar{han trykker på ``Træk anmodning tilbage''}
+\Saa{får han vist en dialog med teksten ``Din anmodning trækkes tilbage. Du kan ikke ansøge til opgaven igen.''}
+\Naar{han trykker på ``Træk anmodning tilbage'' i dialogen}
+\Saa{får han vist beskeden ``Din anmodning er trukket tilbage.''}
+\Og{han får vist beskeden ``Du har trukket din anmodning tilbage og kan ikke ansøge til denne opgave igen.''}
+\Og{Torben kan ikke længere se Lasses ansøgning}
+
+% ------------------------------------------------------------
+\scenarie{Træk ansøgning tilbage -- fortryd i dialogen}
+\Naar{Lasse trykker på ``Træk anmodning tilbage''}
+\Og{trykker på ``Annuller'' i dialogen}
+\Saa{lukker dialogen}
+\Og{Lasses ansøgning afventer stadig svar}
+
+% ------------------------------------------------------------
+\scenarie{Forlad opgave -- accepteret deltager trækker sig}
+\Givet{at Torben har valgt Lasse som deltager}
+\Naar{Lasse trykker på ``Forlad opgave''}
+\Og{bekræfter i dialogen med teksten ``Du forlader opgaven, og din plads bliver ledig. Du kan ikke ansøge til opgaven igen.''}
+\Saa{får han vist beskeden ``Du har forladt opgaven.''}
+\Og{hans bidrag bliver annulleret}
+\Og{der bliver en ledig plads på opgaven, som Torben kan give til en anden Peer}
+
+% ------------------------------------------------------------
+\scenarie{Træk ansøgning tilbage -- opgaven er afsluttet}
+\Givet{at ``Strandrensning i Aarhus'' har status ``Udført''}
+\Naar{Lasse forsøger at trække sin ansøgning tilbage}
+\Saa{får han vist beskeden ``Du kan ikke længere trække din anmodning tilbage: opgaven er afsluttet, eller dit bidrag er allerede gennemført.''}
+
+% ------------------------------------------------------------
+\scenarie{Træk ansøgning tilbage -- ansøg igen efter tilbagetrækning}
+\fejler{Der må kun findes én ansøgning pr. Peer pr. opgave (unikt indeks), så en Peer der har fortrudt sin tilbagetrækning, kan ikke ansøge igen.}
+\Givet{at Lasse har trukket sin ansøgning til ``Strandrensning i Aarhus'' tilbage}
+\Naar{han trykker på ``Tilbyd hjælp'' igen}
+\Saa{bliver der oprettet en ny ansøgning, som afventer svar}
+
+% ------------------------------------------------------------
+\scenarie{Forlad opgave -- sidste deltager forlader en startet opgave}
+\fejler{Backend tillader, at den sidste deltager forlader en opgave med status ``Tildelt'', så opgaven står tilbage uden deltagere (åben beslutning i koden).}
+\Givet{at Lasse er den eneste valgte deltager på ``Strandrensning i Aarhus''}
+\Og{opgaven har status ``Tildelt''}
+\Naar{Lasse trykker på ``Forlad opgave'' og bekræfter}
+\Saa{får han vist en fejlmeddelelse om, at han er den sidste deltager og ikke kan forlade opgaven}
+\Og{Torben bliver gjort opmærksom på, at opgaven mangler deltagere}
+
+%=======================================================
+% US-07
+%=======================================================
+\egenskab{US7 -- Accepter ansøgning til opgave (Organization- og Peer-opgave)}
+Som Poster af en opgave (Organization eller Peer)\par\smallskip
+Ønsker jeg at kunne gennemgå ansøgninger\par\smallskip
+Så jeg kan acceptere dem, jeg ønsker hjælp fra
+
+% Note: Systemsekvensdiagrammet for US7 (``Accepter Task Application'') er fælles for Organization- og
+% Peer-opgaver: backend har ingen rollespecifik gren i TaskApplicationService (et Task har kun en
+% CreatedByUserId), og frontend bruger samme task-details-komponent for begge Poster-typer. De fleste
+% scenarier nedenfor er derfor skrevet som ét abstrakt scenarie med to eksempelrækker -- én for en
+% Organization-opgave, én for en Peer-opgave -- i stedet for at blive duplikeret som to features.
+
+\baggrund
+\Givet{at der findes verificerede Peers med brugernavnene ``Simon'', ``Rene'' og ``Lasse''}
+\Og{at Torben er logget ind med en verificeret konto som Organization}
+
+De følgende to opgave-fixturer genbruges på tværs af scenarierne:
+\begin{tabular}{llll}
+\toprule
+\textbf{poster} & \textbf{rolle} & \textbf{opgave} & \textbf{maks. deltagere} \\
+\midrule
+Torben & Organization & Strandrensning i Aarhus & 2 \\
+Simon  & Peer         & Hjælp til flytning      & 2 \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{Gennemgå ansøgninger -- oversigt (Organization-opgave)}
+\Givet{at Torben har publiceret ``Strandrensning i Aarhus'' med 2 maks. deltagere}
+\Og{Peers ``Simon'', ``Rene'' og ``Lasse'' har ansøgt til opgaven}
+\Og{Torben har navigeret til ``Opgavedetaljer'' og valgt fanen med deltagere}
+\Saa{bliver Simon, Rene og Lasse vist under ``Hvem vil give en hånd?''}
+\Og{feltet ``Ansøgninger'' viser ``3 afventer svar''}
+\Og{teksten ``0 af 2 pladser er tildelt.'' bliver vist}
+
+% ------------------------------------------------------------
+\scenarie{Gennemgå ansøgninger -- oversigt (Peer-opgave)}
+\Givet{at Simon er logget ind med en verificeret konto som Peer}
+\Og{han har publiceret ``Hjælp til flytning'' med 2 maks. deltagere}
+\Og{Peers ``Rene'' og ``Lasse'' har ansøgt til opgaven}
+\Og{Simon har navigeret til ``Opgavedetaljer'' og valgt fanen med deltagere}
+\Saa{bliver Rene og Lasse vist under ``Hvem vil give en hånd?''}
+\Og{feltet ``Ansøgninger'' viser ``2 afventer svar''}
+\Og{teksten ``0 af 2 pladser er tildelt.'' bliver vist}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Accepter ansøgning -- succesfuld}
+\Givet{at <poster> er logget ind med en verificeret konto som <rolle>}
+\Og{<poster> har publiceret <opgave> med <maks> maks. deltagere}
+\Og{Peers <ansøger1> og <ansøger2> har ansøgt til opgaven}
+\Og{<poster> har navigeret til ``Opgavedetaljer'' og valgt fanen med deltagere}
+\Naar{<poster> trykker på ``Vælg deltager'' ved <ansøger1>}
+\Saa{får <poster> vist beskeden ``Deltageren er valgt.''}
+\Og{<ansøger1> bliver vist med mærket ``Valgt''}
+\Og{<ansøger1> får vist beskeden ``Du er accepteret til at hjælpe med denne opgave.''}
+\eksempler
+\begin{tabular}{llllll}
+\toprule
+\textbf{poster} & \textbf{rolle} & \textbf{opgave} & \textbf{maks} & \textbf{ansøger1} & \textbf{ansøger2} \\
+\midrule
+Torben & Organization & Strandrensning i Aarhus & 2 & Simon & Lasse \\
+Simon  & Peer         & Hjælp til flytning      & 2 & Rene  & Lasse \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{Accepter ansøgning -- opgaven er fuld (Organization-opgave)}
+\Givet{at Torben har publiceret ``Strandrensning i Aarhus'' med 2 maks. deltagere}
+\Og{Peers ``Simon'', ``Rene'' og ``Lasse'' har ansøgt til opgaven}
+\Og{Torben har valgt Simon og Rene som deltagere}
+\Saa{er knappen ``Vælg deltager'' ved Lasse deaktiveret}
+\Og{forespørger Torben alligevel at acceptere Lasse}
+\Saa{får han vist beskeden ``Deltageren kunne ikke vælges: opgaven er fuld eller ikke åben, eller ansøgningen er allerede afgjort. Prøv igen.''}
+% Note: Kapacitetstjekket (contributors >= task.MaxParticipants) ligger i TaskApplicationService.AcceptAsync
+% uden rollegren og gentages derfor ikke for en Peer-opgave; de to Peer-ansøgere i Peer-fixturen
+% efterlader ikke en tredje ansøger at teste med.
+
+% ------------------------------------------------------------
+\abstraktscenarie{Afvis ansøgning}
+\Givet{at <poster> er logget ind med en verificeret konto som <rolle>}
+\Og{<poster> har publiceret <opgave> med <maks> maks. deltagere}
+\Og{Peers <ansøger1> og <ansøger2> har ansøgt til opgaven}
+\Og{<poster> har navigeret til ``Opgavedetaljer'' og valgt fanen med deltagere}
+\Naar{<poster> trykker på ``Afvis'' ved <ansøger2>}
+\Saa{får <poster> vist beskeden ``Ansøgningen er afvist.''}
+\Og{<ansøger2> bliver ikke længere vist under ``Hvem vil give en hånd?''}
+\Og{<ansøger2> får vist beskeden ``Arrangøren har afvist din anmodning om at hjælpe.''}
+\eksempler
+\begin{tabular}{llllll}
+\toprule
+\textbf{poster} & \textbf{rolle} & \textbf{opgave} & \textbf{maks} & \textbf{ansøger1} & \textbf{ansøger2} \\
+\midrule
+Torben & Organization & Strandrensning i Aarhus & 2 & Simon & Lasse \\
+Simon  & Peer         & Hjælp til flytning      & 2 & Rene  & Lasse \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Accepter ansøgning -- en afgjort ansøgning kan ikke accepteres igen}
+\Givet{at <poster> er logget ind med en verificeret konto som <rolle>}
+\Og{<poster> har publiceret <opgave> med <maks> maks. deltagere}
+\Og{Peers <ansøger1> og <ansøger2> har ansøgt til opgaven}
+\Og{<poster> har afvist <ansøger2>s ansøgning}
+\Naar{<poster> forsøger at acceptere <ansøger2>s ansøgning}
+\Saa{får <poster> vist beskeden ``Deltageren kunne ikke vælges: opgaven er fuld eller ikke åben, eller ansøgningen er allerede afgjort. Prøv igen.''}
+\eksempler
+\begin{tabular}{llllll}
+\toprule
+\textbf{poster} & \textbf{rolle} & \textbf{opgave} & \textbf{maks} & \textbf{ansøger1} & \textbf{ansøger2} \\
+\midrule
+Torben & Organization & Strandrensning i Aarhus & 2 & Simon & Lasse \\
+Simon  & Peer         & Hjælp til flytning      & 2 & Rene  & Lasse \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Accepter ansøgning -- kun Poster kan acceptere}
+\Givet{at <poster> har publiceret <opgave> med <maks> maks. deltagere}
+\Og{Peers <ansøger1> og <ansøger2> har ansøgt til opgaven}
+\Og{<ansøger2> er logget ind som Peer}
+\Naar{<ansøger2> forsøger at acceptere <ansøger1>s ansøgning på <opgave>}
+\Saa{får <ansøger2> vist beskeden ``Ansøgningen findes ikke længere.''}
+\Og{<ansøger1>s ansøgning afventer stadig svar}
+\eksempler
+\begin{tabular}{llllll}
+\toprule
+\textbf{poster} & \textbf{rolle} & \textbf{opgave} & \textbf{maks} & \textbf{ansøger1} & \textbf{ansøger2} \\
+\midrule
+Torben & Organization & Strandrensning i Aarhus & 2 & Simon & Lasse \\
+Simon  & Peer         & Hjælp til flytning      & 2 & Rene  & Lasse \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Accepter ansøgning -- plads bliver ledig, når en deltager forlader opgaven}
+\Givet{at <poster> er logget ind med en verificeret konto som <rolle>}
+\Og{<poster> har publiceret <opgave> med <maks> maks. deltagere}
+\Og{Peers <ansøger1> og <ansøger2> har ansøgt til opgaven}
+\Og{<poster> har valgt <ansøger1> som deltager}
+\Og{<ansøger1> har forladt opgaven}
+\Naar{<poster> trykker på ``Vælg deltager'' ved <ansøger2>}
+\Saa{får <poster> vist beskeden ``Deltageren er valgt.''}
+\eksempler
+\begin{tabular}{llllll}
+\toprule
+\textbf{poster} & \textbf{rolle} & \textbf{opgave} & \textbf{maks} & \textbf{ansøger1} & \textbf{ansøger2} \\
+\midrule
+Torben & Organization & Strandrensning i Aarhus & 2 & Simon & Lasse \\
+Simon  & Peer         & Hjælp til flytning      & 2 & Rene  & Lasse \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Start opgave -- uden valgte deltagere}
+\Givet{at <poster> er logget ind med en verificeret konto som <rolle>}
+\Og{<poster> har publiceret <opgave> med <maks> maks. deltagere}
+\Og{<poster> ikke har valgt nogen deltagere}
+\Naar{<poster> trykker på ``Start opgave''}
+\Saa{bliver opgaven ikke startet}
+\Og{opgaven forbliver i status ``Afventer svar''}
+\eksempler
+\begin{tabular}{llll}
+\toprule
+\textbf{poster} & \textbf{rolle} & \textbf{opgave} & \textbf{maks} \\
+\midrule
+Torben & Organization & Strandrensning i Aarhus & 2 \\
+Simon  & Peer         & Hjælp til flytning      & 2 \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Start opgave -- med valgte deltagere}
+\Givet{at <poster> er logget ind med en verificeret konto som <rolle>}
+\Og{<poster> har publiceret <opgave> med <maks> maks. deltagere}
+\Og{Peer <ansøger1> har ansøgt til opgaven}
+\Og{<poster> har valgt <ansøger1> som deltager}
+\Naar{<poster> trykker på ``Start opgave''}
+\Saa{ændres opgavens status til ``Tildelt''}
+\Og{<poster> får vist beskeden ``Opgaven er startet.''}
+\Og{knappen ``Vælg deltager'' bliver deaktiveret for de resterende ansøgninger}
+\eksempler
+\begin{tabular}{lllll}
+\toprule
+\textbf{poster} & \textbf{rolle} & \textbf{opgave} & \textbf{maks} & \textbf{ansøger1} \\
+\midrule
+Torben & Organization & Strandrensning i Aarhus & 2 & Simon \\
+Simon  & Peer         & Hjælp til flytning      & 2 & Rene  \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{Opgaven bliver fuld -- resterende ansøgninger afvises automatisk (Organization-opgave)}
+\fejler{Når opgaven er fuld, forbliver de øvrige ansøgninger i status ``Afventer'', og Poster skal afvise dem manuelt (TODO i \texttt{TaskApplicationService.AcceptAsync}).}
+\Givet{at Torben har publiceret ``Strandrensning i Aarhus'' med 2 maks. deltagere}
+\Og{Peers ``Simon'', ``Rene'' og ``Lasse'' har ansøgt til opgaven}
+\Og{Torben har valgt Simon som deltager}
+\Naar{Torben trykker på ``Vælg deltager'' ved Rene, så opgaven er fuld}
+\Saa{bliver Lasses ansøgning automatisk afvist}
+\Og{Lasse får vist beskeden ``Arrangøren har afvist din anmodning om at hjælpe.''}
+% Note: Samme TODO gælder en Peer-opgave, da koden ikke grener på Poster-type; se note ovenfor ved
+% "opgaven er fuld".
+
+%=======================================================
+% US-08
+%=======================================================
+\egenskab{US8 -- Bedøm deltagere ved afslutning af opgave}
+Som Poster\par\smallskip
+Ønsker jeg at kunne bedømme de Peers, der har hjulpet, når jeg afslutter en opgave\par\smallskip
+Så deres indsats bliver anerkendt, og de modtager deres belønning
+
+\baggrund
+\Givet{at Torben er logget ind med en verificeret konto som Organization}
+\Og{han har publiceret ``Strandrensning i Aarhus'' med 3 maks. deltagere og 50 KK pr. deltager}
+\Og{han har valgt Simon og Rene som deltagere}
+\Og{han har startet opgaven, så den har status ``Tildelt''}
+\Og{han har navigeret til ``Opgavedetaljer'' for ``Strandrensning i Aarhus''}
+
+% ------------------------------------------------------------
+\scenarie{Afslut opgave -- alle deltagere bedømmes og opgaven afsluttes}
+\Naar{Torben trykker på ``Afslut \& overfør''}
+\Saa{åbner dialogen ``Bedøm deltager'' for Simon med 5 stjerner forvalgt}
+\Naar{Torben vælger 4 stjerner og trykker på ``Bekræft''}
+\Saa{modtager Simon 50 Karma Koins}
+\Og{åbner dialogen ``Bedøm deltager'' for Rene}
+\Naar{Torben vælger 5 stjerner og trykker på ``Bekræft''}
+\Saa{modtager Rene 50 Karma Koins}
+\Og{ændres opgavens status til ``Udført''}
+\Og{han får vist beskeden ``Opgaven er afsluttet.''}
+
+% ------------------------------------------------------------
+\scenarie{Afslut opgave -- afbryd bedømmelsen undervejs}
+\Naar{Torben trykker på ``Afslut \& overfør''}
+\Og{trykker på ``Afbryd'' i dialogen ``Bedøm deltager'' for Simon}
+\Saa{lukker dialogen}
+\Og{Simon er ikke bedømt og har ikke modtaget Karma Koins}
+\Og{opgaven forbliver i status ``Tildelt''}
+
+% ------------------------------------------------------------
+\scenarie{Afslut peer-opgave -- belønning udbetales og ubrugte pladser refunderes}
+\Givet{at Simon som Peer har publiceret ``Hjælp til flytning'' med 2 maks. deltagere og 200 DKK pr. deltager}
+\Og{han har valgt Rene som eneste deltager og startet opgaven}
+\Naar{Simon trykker på ``Afslut \& overfør''}
+\Og{bedømmer Rene med 5 stjerner og trykker på ``Bekræft''}
+\Saa{bliver 200 DKK udbetalt fra escrow til Rene}
+\Og{bliver de resterende 200 DKK for den ubrugte plads refunderet til Simon}
+\Og{ændres opgavens status til ``Udført''}
+
+% ------------------------------------------------------------
+\scenarie{Bedøm deltager -- opgaven er ikke startet}
+\Givet{at ``Strandrensning i Aarhus'' har status ``Afventer svar''}
+\Saa{bliver knappen ``Afslut \& overfør'' ikke vist}
+\Og{forespørger Torben alligevel at bedømme Simon}
+\Saa{får han vist beskeden ``Deltageren kan ikke bedømmes: bidraget er allerede bedømt eller annulleret, eller opgaven er ikke i gang. Prøv igen.''}
+
+% ------------------------------------------------------------
+\scenarie{Bedøm deltager -- en deltager kan kun bedømmes én gang}
+\Givet{at Torben allerede har bedømt Simon}
+\Naar{Torben forsøger at bedømme Simon igen}
+\Saa{bliver bedømmelsen afvist}
+\Og{Simon modtager ikke Karma Koins en gang til}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Bedøm deltager -- ugyldig score}
+\Naar{Torben forsøger at bedømme Simon med <score> stjerner}
+\Saa{bliver bedømmelsen afvist med en valideringsfejl}
+\Og{Simon modtager ikke Karma Koins}
+\eksempler
+\begin{tabular}{l}
+\toprule
+\textbf{score} \\
+\midrule
+0 \\
+6 \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{Bedøm deltager -- bedømmelsen vises på deltagerens profil}
+\fejler{Bedømmelser gemmes, men Peerens gennemsnitlige bedømmelse og antal bedømmelser opdateres ikke endnu, da der ikke findes en Peer-entitet (TODO i \texttt{RatingService}).}
+\Givet{at Torben har bedømt Simon med 4 stjerner og Rene med 5 stjerner}
+\Naar{en anden bruger åbner Simons profil}
+\Saa{bliver Simons gennemsnitlige bedømmelse vist som 4,0 ud fra 1 bedømmelse}
+
+
+% ============================================================
+% US-09
+% ============================================================
+\newpage
+\egenskab{US-09: Belønning med Karma Koins for godkendte bidrag}
+Som Organization\par\smallskip
+Ønsker jeg at kunne belønne en Contributor med Karma Koins, når jeg godkender hans bidrag til en udført aktivitet\par\smallskip
+Så hans frivillige indsats anerkendes digitalt, uden at jeg skal benytte likvide midler
+
+\baggrund
+\Givet{at Organizationen ``Grøn Forening'' er logget ind}
+\Og{aktiviteterne nedenfor er oprettet af Grøn Forening, inden testen starter}
+\Og{Torbens Karma Koin-saldo er noteret}
+\Og{scenarierne udføres i den angivne rækkefølge}
+
+\begin{datablok}
+\textbf{[FORBEREDTE AKTIVITETER]} \quad Belønning pr. deltager: 50 Karma Koins\\[1mm]
+{\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Aktivitet} & \textbf{Status} & \textbf{Valgt deltager} \\
+\midrule
+Strandrensning i Aarhus & Startet (``Tildelt'') & Torben \\
+Skraldeindsamling i Brabrand & Startet (``Tildelt'') & Torben \\
+Juleindsamling & Åben, ikke startet (``Afventer svar'') & Torben \\
+\bottomrule
+\end{tabular}
+}
+\end{datablok}
+
+% ------------------------------------------------------------
+\scenarie{US-09: Belønning med Karma Koins -- afslut og beløn}
+\Givet{at Grøn Forening er inde på siden for ``Strandrensning i Aarhus''}
+\Naar{Grøn Forening trykker på ``Afslut \& overfør'', giver Torben 4 stjerner og bekræfter}
+\Saa{er Torbens Karma Koin-saldo steget med 50 Karma Koins}
+\Og{aktiviteten har status ``Udført''}
+
+% ------------------------------------------------------------
+\scenarie{US-09: Belønning med Karma Koins -- et bidrag belønnes kun én gang}
+\Givet{at Grøn Forening er inde på siden for ``Skraldeindsamling i Brabrand''}
+\Naar{Grøn Forening trykker på ``Afslut \& overfør'' og dobbeltklikker på bekræft i bedømmelsen af Torben}
+\Saa{er Torbens Karma Koin-saldo steget med præcis 50 Karma Koins}
+\Og{aktiviteten har status ``Udført''}
+
+% ------------------------------------------------------------
+\scenarie{US-09: Belønning med Karma Koins -- aktiviteten er ikke startet}
+\Naar{Grøn Forening går ind på siden for ``Juleindsamling''}
+\Saa{bliver knappen ``Afslut \& overfør'' ikke vist}
+
+% ------------------------------------------------------------
+\scenarie{US-09: Belønning med Karma Koins -- Organizationen betaler ikke selv}
+\Naar{Grøn Forening åbner siden ``Saldo og historik''}
+\Saa{ser Grøn Forening beskeden ``Organisationer har ingen saldo''}
+
+% ------------------------------------------------------------
+\scenarie{US-09: Belønning med Karma Koins -- belønningen vises hos Contributoren}
+\Givet{at Torben er logget ind}
+\Naar{Torben åbner siden ``Saldo og historik''}
+\Saa{ser han to nye transaktioner ``Belønning for opgave'' på hver +50 KK med status ``Gennemført''}
+
+% ============================================================
+% US-10
+% ============================================================
+\newpage
+\egenskab{US-10: Betaling med kroner for godkendte bidrag}
+Som Requester\par\smallskip
+Ønsker jeg at kunne betale en Contributor med rigtige penge for en udført opgave\par\smallskip
+Så jeg nemt og sikkert kan kompensere den Contributor, der har hjulpet mig
+
+\baggrund
+\Givet{at Mads er logget ind som Peer og har en kroner-saldo på 0 kr.}
+\Og{betalingskortet er mocked og godkender alle betalinger}
+\Og{opgaverne nedenfor er oprettet af Mads, inden testen starter}
+\Og{Torbens kroner-saldo er noteret}
+\Og{scenarierne udføres i den angivne rækkefølge}
+
+\begin{datablok}
+\textbf{[FORBEREDTE OPGAVER]} \quad Betaling pr. hjælper: 150 kr.\\[1mm]
+{\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Opgave} & \textbf{Pladser} & \textbf{Status} & \textbf{Valgt hjælper} \\
+\midrule
+Hjælp til flytning & 2 & Startet (``Tildelt'') & Torben \\
+Hjælp til maling & 1 & Startet (``Tildelt'') & Torben \\
+Hjælp til rengøring & 1 & Startet (``Tildelt'') & Torben \\
+Hjælp til havearbejde & 1 & Åben, ikke startet (``Afventer svar'') & Torben \\
+\bottomrule
+\end{tabular}
+}
+\end{datablok}
+
+% ------------------------------------------------------------
+\scenarie{US-10: Betaling for opgave -- beløbet reserveres ved publicering}
+\Givet{at Mads har oprettet kladden ``Hjælp til indkøb'' med 1 plads à 150 kr.}
+\Naar{Mads trykker på ``Publicer''}
+\Saa{har opgaven status ``Afventer svar''}
+\Og{Mads ser transaktionen ``Indbetaling fra kort'' på +150 kr. i sin historik}
+\Og{han ser transaktionen ``Reserveret til opgave'' på -150 kr.}
+\Og{hans kroner-saldo er stadig 0 kr.}
+
+% ------------------------------------------------------------
+\scenarie{US-10: Betaling for opgave -- afslut og betal}
+\Givet{at Mads er inde på siden for ``Hjælp til flytning''}
+\Naar{Mads trykker på ``Afslut \& overfør'', giver Torben 5 stjerner og bekræfter}
+\Saa{er Torbens kroner-saldo steget med 150 kr.}
+\Og{Mads' kroner-saldo er steget med 150 kr. for den ubrugte plads}
+\Og{opgaven har status ``Udført''}
+
+% ------------------------------------------------------------
+\scenarie{US-10: Betaling for opgave -- et bidrag betales kun én gang}
+\Givet{at Mads' kroner-saldo er noteret}
+\Og{Mads er inde på siden for ``Hjælp til maling''}
+\Naar{Mads trykker på ``Afslut \& overfør'' og dobbeltklikker på bekræft i bedømmelsen af Torben}
+\Saa{er Torbens kroner-saldo steget med præcis 150 kr.}
+\Og{Mads' kroner-saldo er uændret, fordi alle pladser er brugt}
+\Og{opgaven har status ``Udført''}
+
+% ------------------------------------------------------------
+\scenarie{US-10: Betaling for opgave -- beløbet føres tilbage ved annullering}
+\Givet{at Mads' kroner-saldo er noteret}
+\Og{Mads er inde på siden for ``Hjælp til rengøring''}
+\Naar{Mads trykker på ``Annuller'' og bekræfter}
+\Saa{har opgaven status ``Annulleret''}
+\Og{Mads' kroner-saldo er steget med 150 kr.}
+\Og{Torbens kroner-saldo er uændret}
+
+% ------------------------------------------------------------
+\scenarie{US-10: Betaling for opgave -- opgaven er ikke startet}
+\Naar{Mads går ind på siden for ``Hjælp til havearbejde''}
+\Saa{bliver knappen ``Afslut \& overfør'' ikke vist}
+
+% ------------------------------------------------------------
+\scenarie{US-10: Betaling for opgave -- tilbageførslerne vises hos Requesteren}
+\Naar{Mads åbner siden ``Saldo og historik''}
+\Saa{ser han to transaktioner ``Tilbageført fra opgave'' på hver +150 kr.}
+
+% ------------------------------------------------------------
+\scenarie{US-10: Betaling for opgave -- betalingerne vises hos Contributoren}
+\Givet{at Torben er logget ind}
+\Naar{Torben åbner siden ``Saldo og historik''}
+\Saa{ser han to nye transaktioner ``Betaling for opgave'' på hver +150 kr. med status ``Gennemført''}
+
+% ------------------------------------------------------------
+\scenarie{US-10: Betaling for opgave -- kun det manglende beløb trækkes på kortet}
+\Givet{at Mads har en kroner-saldo på 300 kr. efter tilbageførslerne}
+\Og{Mads har oprettet kladden ``Hjælp til oprydning'' med 2 pladser à 200 kr.}
+\Naar{Mads trykker på ``Publicer''}
+\Saa{ser Mads transaktionen ``Indbetaling fra kort'' på +100 kr.}>>
+\Og{han ser transaktionen ``Reserveret til opgave'' på -400 kr.}
+\Og{hans kroner-saldo er 0 kr.}
+
+% ============================================================
+% US-11
+% ============================================================
+\newpage
+\egenskab{US-11: Gennemse saldo \& transaktionshistorik}
+Som User\par\smallskip
+Ønsker jeg at kunne gennemgå min saldo \& transaktionshistorik\par\smallskip
+Så jeg har et overblik over mine tidligere handlinger
+
+\baggrund
+\Givet{at Torben er logget ind som Peer}
+\Og{Torben har modtaget Karma Koins jf. US-09 og kroner jf. US-10}
+
+% ------------------------------------------------------------
+\scenarie{US-11: Gennemse saldo \& historik -- se saldo og transaktioner}
+\Naar{Torben åbner siden ``Saldo og historik''}
+\Saa{ser han en Karma Koin-saldo, der svarer til summen af hans Karma Koin-transaktioner}
+\Og{han ser en kroner-saldo, der svarer til summen af hans kroner-transaktioner}
+\Og{transaktionerne er vist med den nyeste først}
+\Og{hver transaktion viser dato, type, beløb med enhed (KK eller kr.) og status}
+
+% ------------------------------------------------------------
+\abstraktscenarie{US-11: Gennemse saldo \& historik -- filtrér på <valuta>}
+\Givet{at Torben er på siden ``Saldo og historik''}
+\Naar{Torben vælger filteret ``<valuta>''}
+\Saa{bliver kun <transaktioner> vist}
+\eksempler
+\begin{tabular}{ll}
+\toprule
+\textbf{valuta} & \textbf{transaktioner} \\
+\midrule
+Karma Koins & transaktioner i KK \\
+Kroner & transaktioner i kr. \\
+Alle & alle transaktioner \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{US-11: Gennemse saldo \& historik -- sortér efter dato}
+\Givet{at Torben er på siden ``Saldo og historik''}
+\Naar{Torben sorterer kolonnen ``Dato'' med den ældste først}
+\Saa{bliver hans ældste transaktion vist øverst}
+
+% ------------------------------------------------------------
+\scenarie{US-11: Gennemse saldo \& historik -- kun Karma Koins som Reward Partner}
+\Givet{at en Reward Partner er logget ind}
+\Naar{Reward Partneren åbner siden ``Saldo og historik''}
+\Saa{ser Reward Partneren kun en Karma Koin-saldo}
+\Og{der bliver hverken vist en kroner-saldo eller et filter}
+
+% ============================================================
+% US-12
+% ============================================================
+\newpage
+\egenskab{US-12: Udbetaling til bankkonto}
+Som Peer\par\smallskip
+Ønsker jeg at kunne udbetale mine kroner til min bankkonto\par\smallskip
+Så jeg kan bruge pengene uden for Echo
+
+\baggrund
+\Givet{at Torben er logget ind som Peer}
+\Og{Torben har mindst 300 kr. jf. US-10}
+\Og{betalingsudbyderen er mocked og godkender alle udbetalinger}
+\Og{Torben er på siden ``Saldo og historik'', og hans saldi er noteret}
+\Og{scenarierne udføres i den angivne rækkefølge}
+
+% ------------------------------------------------------------
+\scenarie{US-12: Udbetaling -- succesfuld udbetaling}
+\Naar{Torben trykker på ``Udbetal til bank'', indtaster 100 kr. og trykker på ``Udbetal''}
+\Saa{ser han beskeden ``100 kr. er udbetalt til din bankkonto.''}
+\Og{hans kroner-saldo er faldet med 100 kr.}
+\Og{han ser øverst transaktionen ``Udbetaling til bank'' på -100 kr.}
+\Og{hans Karma Koin-saldo er uændret}
+
+% ------------------------------------------------------------
+\abstraktscenarie{US-12: Udbetaling -- ugyldigt beløb <beløb>}
+\Naar{Torben trykker på ``Udbetal til bank'', indtaster <beløb> og trykker på ``Udbetal''}
+\Saa{ser han fejlen ``<fejl>''}
+\Og{hans kroner-saldo er uændret}
+\eksempler
+\begin{tabular}{ll}
+\toprule
+\textbf{beløb} & \textbf{fejl} \\
+\midrule
+0 kr. & Skriv et beløb over 0 kr. med højst 2 decimaler. \\
+-10 kr. & Skriv et beløb over 0 kr. med højst 2 decimaler. \\
+10,555 kr. & Skriv et beløb over 0 kr. med højst 2 decimaler. \\
+hele saldoen plus 0,01 kr. & Beløbet er større end din saldo. \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{US-12: Udbetaling -- udbetales kun én gang}
+\Naar{Torben trykker på ``Udbetal til bank'', indtaster 100 kr. og dobbeltklikker på ``Udbetal''}
+\Saa{er hans kroner-saldo faldet med præcis 100 kr.}
+\Og{han har præcis én ny transaktion ``Udbetaling til bank''}
+
+% ------------------------------------------------------------
+\abstraktscenarie{US-12: Udbetaling -- gyldig grænseværdi <beløb>}
+\Naar{Torben trykker på ``Udbetal til bank'', indtaster <beløb> og trykker på ``Udbetal''}
+\Saa{er hans kroner-saldo <saldo>}
+\eksempler
+\begin{tabular}{ll}
+\toprule
+\textbf{beløb} & \textbf{saldo} \\
+\midrule
+0,01 kr. & faldet med 0,01 kr. \\
+hele saldoen minus 0,01 kr. & 0,01 kr. \\
+hele saldoen & 0 kr. \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{US-12: Udbetaling -- ingen kroner at udbetale}
+\Givet{at Torbens kroner-saldo er 0 kr.}
+\Naar{Torben ser siden ``Saldo og historik''}
+\Saa{er knappen ``Udbetal til bank'' deaktiveret}
+
+% ------------------------------------------------------------
+\abstraktscenarie{US-12: Udbetaling -- ikke muligt som <rolle>}
+\Givet{at en <rolle> er logget ind}
+\Naar{brugeren åbner siden ``Saldo og historik''}
+\Saa{bliver knappen ``Udbetal til bank'' ikke vist}
+\eksempler
+\begin{tabular}{l}
+\toprule
+\textbf{rolle} \\
+\midrule
+Organization \\
+Reward Partner \\
+\bottomrule
+\end{tabular}
+
+%=======================================================
+% US-13
+%=======================================================
+\newpage
+\egenskab{US-13 -- Opret rewards}
+Som Reward Partner\par\smallskip
+Ønsker jeg at kunne oprette rewards\par\smallskip
+Så jeg kan tiltrække platformens Users og skabe eksponering for min forretning
+
+\baggrund
+\Givet{at Torben er logget ind med en verificeret Reward Partner-konto med navnet ``Café Aarhus''}
+\Og{han befinder sig på siden ``Mine belønninger''}
+\Og{der findes en reward-kategori ``Mad og drikke''}
+\Og{der findes en verificeret Peer med navnet ``Anna''}
+
+\begin{datablok}
+\textbf{[GYLDIGE REWARD-OPLYSNINGER]}\\[1mm]
+\textbf{Titel:} Gavekort på 50 kr.\\
+\textbf{Beskrivelse:} Gavekort til brug i Café Aarhus. Vises ved kassen.\\
+\textbf{Kategori:} Mad og drikke\\
+\textbf{Pris:} 80 Karma Koins\\
+\textbf{Ny pris:} 60 Karma Koins\\[3mm]
+\textbf{[UGYLDIGE REWARD-OPLYSNINGER]}\\[1mm]
+\textbf{Pris 1:} 0 Karma Koins\\
+\textbf{Pris 2:} -10 Karma Koins\\
+\textbf{Påkrævet felt (tomt):}\\[3mm]
+\textbf{[INDLØSNINGER AF ``GAVEKORT PÅ 50 KR.'']}\\[1mm]
+\begin{tabular}{ll}
+\toprule
+\textbf{Dato} & \textbf{Antal indløsninger} \\
+\midrule
+12-09-2026 & 1 \\
+14-09-2026 & 2 \\
+\bottomrule
+\end{tabular}
+\end{datablok}
+
+% ------------------------------------------------------------
+\scenarie{Opret reward -- succesfuld oprettelse}
+\Naar{Torben trykker på ``Opret belønning''}
+\Og{udfylder alle felter med gyldige reward-oplysninger}
+\Og{trykker på ``Opret belønning'' i formularen}
+\Saa{bliver rewarden ``Gavekort på 50 kr.'' oprettet og er straks synlig for Peers}
+\Og{han får vist beskeden ``Belønningen er oprettet.''}
+\Og{rewarden vises på hans liste ``Mine belønninger''}
+\Naar{Anna åbner siden ``Belønninger'' og vælger kategorien ``Mad og drikke''}
+\Saa{ser hun rewarden ``Gavekort på 50 kr.''}
+\Og{rewarden viser kategori, titel, beskrivelse, prisen 80 KK og partnernavnet ``Café Aarhus''}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Opret reward -- påkrævet felt mangler}
+\Naar{Torben trykker på ``Opret belønning''}
+\Og{udfylder alle felter med gyldige reward-oplysninger}
+\Og{lader feltet <felt> være tomt}
+\Og{trykker på ``Opret belønning'' i formularen}
+\Saa{får han vist fejlmeddelelsen <fejlmeddelelse> ved feltet <felt>}
+\Og{rewarden bliver ikke oprettet}
+\eksempler
+\begin{tabular}{ll}
+\toprule
+\textbf{felt} & \textbf{fejlmeddelelse} \\
+\midrule
+Titel & Skriv en titel. \\
+Beskrivelse & Skriv en beskrivelse. \\
+Kategori & Vælg en kategori. \\
+Pris & Prisen skal være et helt antal Karma Koins over 0. \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\abstraktscenarie{Opret reward -- ugyldig pris}
+\Naar{Torben trykker på ``Opret belønning''}
+\Og{udfylder alle felter med gyldige reward-oplysninger}
+\Og{ændrer prisen til ``<pris>''}
+\Og{trykker på ``Opret belønning'' i formularen}
+\Saa{får han vist fejlmeddelelsen ``Prisen skal være et helt antal Karma Koins over 0.''}
+\Og{rewarden bliver ikke oprettet}
+\eksempler
+\begin{tabular}{l}
+\toprule
+\textbf{pris} \\
+\midrule
+0 Karma Koins \\
+-10 Karma Koins \\
+\bottomrule
+\end{tabular}
+
+% ------------------------------------------------------------
+\scenarie{Opret reward -- rediger en reward}
+\Givet{at Torben har oprettet rewarden ``Gavekort på 50 kr.'' med en pris på 80 Karma Koins}
+\Og{Anna har indløst rewarden}
+\Naar{han trykker på ``Rediger'' ved rewarden}
+\Og{ændrer prisen til 60 Karma Koins}
+\Og{trykker på ``Gem ændringer''}
+\Saa{får han vist beskeden ``Ændringerne er gemt.''}
+\Og{rewarden vises med prisen 60 KK på hans liste og på Annas side ``Belønninger''}
+\Og{Annas tidligere indløsning vises stadig med prisen 80 KK under ``Mine belønninger''}
+
+% ------------------------------------------------------------
+\scenarie{Opret reward -- rediger med ugyldig pris}
+\Givet{at Torben har oprettet rewarden ``Gavekort på 50 kr.'' med en pris på 80 Karma Koins}
+\Naar{han trykker på ``Rediger'' ved rewarden}
+\Og{ændrer prisen til 0 Karma Koins}
+\Og{trykker på ``Gem ændringer''}
+\Saa{får han vist fejlmeddelelsen ``Prisen skal være et helt antal Karma Koins over 0.''}
+\Og{rewarden bevarer sin pris på 80 Karma Koins}
+
+% ------------------------------------------------------------
+\scenarie{Opret reward -- slet en reward}
+\Givet{at Torben har oprettet rewarden ``Gavekort på 50 kr.''}
+\Og{Anna har tidligere indløst rewarden}
+\Naar{han trykker på ``Slet'' ved rewarden}
+\Saa{får han vist en advarsel om, at rewarden ikke længere kan indløses, og at sletningen ikke kan fortrydes}
+\Naar{han trykker på ``Slet belønning''}
+\Saa{får han vist beskeden ``Belønningen er slettet.''}
+\Og{rewarden er fjernet fra hans liste og fra Annas side ``Belønninger''}
+\Og{Annas indløsning vises stadig med sin kode under ``Mine belønninger''}
+\Og{indløsningen vises stadig som ``Indløst belønning'' under ``Saldo og historik''}
+
+% ------------------------------------------------------------
+\scenarie{Opret reward -- se antal indløsninger}
+\Givet{at rewarden ``Gavekort på 50 kr.'' er indløst som angivet i baggrunden}
+\Naar{Torben trykker på ``Se indløsninger'' ved rewarden}
+\Saa{ser han, at rewarden er ``Indløst i alt'' 3 gange}
+\Og{han ser antallet af indløsninger pr. dag: 2 den 14. september 2026 og 1 den 12. september 2026}
+\Og{han kan ikke se, hvilke Peers der har indløst rewarden}
+
+% ------------------------------------------------------------
+\scenarie{Opret reward -- ingen indløsninger endnu}
+\Givet{at Torben netop har oprettet rewarden ``Gavekort på 50 kr.''}
+\Naar{han ser rewarden på sin liste}
+\Saa{står der ``Ingen indløsninger endnu'' ved rewarden}
+\Naar{han trykker på ``Se indløsninger''}
+\Saa{ser han, at rewarden er ``Indløst i alt'' 0 gange}
+\Og{han får vist beskeden ``Ingen indløsninger endnu. Når en Peer indløser belønningen, kan du se det her.''}
+
+
+%=======================================================
+% US-14
+%=======================================================
+
+\egenskab{US-14 -- Indløs rewards}
+Som Peer\par\smallskip
+Ønsker jeg at kunne indløse rewards for mine Karma Koins\par\smallskip
+Så jeg bliver belønnet for de opgaver, jeg har hjulpet med
+
+\baggrund
+\Givet{at Anna er logget ind med en verificeret Peer-konto}
+\Og{hun har en saldo på 100 Karma Koins}
+\Og{Reward Partneren ``Café Aarhus'' har oprettet rewardsne angivet nedenfor}
+\Og{hun befinder sig på siden ``Belønninger''}
+
+\begin{datablok}
+\textbf{[REWARDS FRA ``CAFÉ AARHUS'']}\\[1mm]
+\begin{tabular}{lll}
+\toprule
+\textbf{Titel} & \textbf{Kategori} & \textbf{Pris} \\
+\midrule
+Gavekort på 50 kr. & Mad og drikke & 80 Karma Koins \\
+Brunch for to & Mad og drikke & 150 Karma Koins \\
+\bottomrule
+\end{tabular}
+\end{datablok}
+
+% ------------------------------------------------------------
+\scenarie{Indløs reward -- succesfuld indløsning}
+\Naar{Anna trykker på ``Se belønning'' ved rewarden ``Gavekort på 50 kr.''}
+\Saa{ser hun rewardens kategori, partnernavnet ``Café Aarhus'', beskrivelsen og prisen 80 KK}
+\Naar{hun trykker på ``Indløs''}
+\Saa{ser hun ``Bekræft indløsning'' med prisen 80 KK, sin saldo på 100 KK og ``Saldo efter indløsning'' på 20 KK}
+\Naar{hun trykker på ``Bekræft''}
+\Saa{får hun vist ``Belønningen er indløst''}
+\Og{hun ser beskeden ``Du har indløst Gavekort på 50 kr. for 80 KK. Din saldo er nu 20 KK.''}
+\Og{hun får vist en kode, som hun kan vise hos ``Café Aarhus''}
+\Og{hendes saldo på siden ``Belønninger'' er 20 Karma Koins}
+
+% ------------------------------------------------------------
+\scenarie{Indløs reward -- for få Karma Koins}
+\Naar{Anna trykker på ``Se belønning'' ved rewarden ``Brunch for to''}
+\Saa{får hun vist advarslen ``Du mangler 50 Karma Koins for at indløse denne belønning.''}
+\Og{knappen ``Indløs'' er deaktiveret}
+\Og{hendes saldo er stadig 100 Karma Koins}
+
+% ------------------------------------------------------------
+\scenarie{Indløs reward -- annullér indløsningen}
+\Naar{Anna trykker på ``Se belønning'' ved rewarden ``Gavekort på 50 kr.''}
+\Og{trykker på ``Indløs''}
+\Og{trykker på ``Annullér''}
+\Saa{bliver rewarden ikke indløst}
+\Og{hendes saldo er stadig 100 Karma Koins}
+
+% ------------------------------------------------------------
+\scenarie{Indløs reward -- rewarden er slettet imens}
+\Givet{at Anna har åbnet rewarden ``Gavekort på 50 kr.'' og trykket på ``Indløs''}
+\Og{``Café Aarhus'' sletter rewarden}
+\Naar{Anna trykker på ``Bekræft''}
+\Saa{får hun vist fejlmeddelelsen ``Belønningen findes ikke længere, så den kan ikke indløses.''}
+\Og{rewarden bliver ikke indløst}
+\Og{hendes saldo er stadig 100 Karma Koins}
+
+% ------------------------------------------------------------
+\scenarie{Indløs reward -- rewardens pris er ændret imens}
+\Givet{at Anna har åbnet rewarden ``Gavekort på 50 kr.'' og trykket på ``Indløs''}
+\Og{``Café Aarhus'' ændrer rewardens pris fra 80 KK til 100 KK}
+\Naar{Anna trykker på ``Bekræft''}
+\Saa{får hun vist fejlmeddelelsen ``Belønningens pris er ændret, vil du stadig indløse?''}
+\Og{rewarden bliver ikke indløst}
+\Og{hendes saldo er stadig 100 Karma Koins}
+
+% ------------------------------------------------------------
+\scenarie{Indløs reward -- find koden igen}
+\Givet{at Anna har indløst rewarden ``Gavekort på 50 kr.''}
+\Naar{hun åbner siden ``Mine belønninger''}
+\Saa{ser hun ``Gavekort på 50 kr.'' med partnernavnet ``Café Aarhus'' og datoen for indløsningen}
+\Naar{hun trykker på ``Vis kode''}
+\Saa{ser hun den samme kode, som hun fik ved indløsningen}
+\Og{hun ser, at rewarden er indløst for 80 KK}
+
+% ------------------------------------------------------------
+\scenarie{Indløs reward -- ingen indløsninger endnu}
+\Givet{at Anna ikke har indløst nogen rewards}
+\Naar{hun åbner siden ``Mine belønninger''}
+\Saa{får hun vist beskeden ``Du har ikke indløst nogen belønninger endnu.''}
+
+% ------------------------------------------------------------
+\scenarie{Indløs reward -- indløsningen vises i historikken}
+\Givet{at Anna har indløst rewarden ``Gavekort på 50 kr.''}
+\Naar{hun åbner siden ``Saldo og historik''}
+\Saa{ser hun en transaktion af typen ``Indløst belønning'' på 80 Karma Koins}
+\Og{hendes saldo er 20 Karma Koins}
+\Og{``Café Aarhus'' har modtaget de 80 Karma Koins}
+
+
+\end{document}

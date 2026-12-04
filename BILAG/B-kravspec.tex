@@ -17,10 +17,10 @@ Det skal forstås
 Følgende Epics er opsat til og inddele udviklingen af projektet i:
 
 \begin{enumerate}
-    {\color{blue}\item Konto, Identitet \& Sikkerhed}
+    {\color{blue}\item Registrering og vedligeholdelse af konto}
     {\color{red}\item Opgaver}
-    {\color{green!60!black}\item Belønning}
-    {\color{violet}\item Ratings}
+    {\color{green!60!black}\item Transaktioner}
+    {\color{yellow!60!black}\item Belønninger}
 \end{enumerate}
 
 % User Stories (Funktionelle)
@@ -30,112 +30,133 @@ Forneden har gruppen redegjort for de forskellige US som projektet skal kunne op
 
 % nyt udkast
 
-\subsubsection*{\color{blue}Epic 1 -- Konto, Identitet \& Sikkerhed}
+\subsubsection*{\color{blue}Epic 1 -- Registrering og vedligeholdelse af konto}
 \paragraph{US-01}
-Som \textbf{User} skal jeg kunne oprette en konto som \textbf{Contributor/Requester, Organization} eller \textbf{Reward Partner}, så jeg kan deltage på platformen.
-\begin{itemize}
-    \item Acceptkriterie: En \textbf{User} skal være begrænset til de handlinger, som dens tilhørte rolle tillader.
-\end{itemize}
+Som \textbf{User} skal jeg kunne oprette en konto som \textbf{Peer} eller \textbf{Organization} og verificere min email, så jeg har en profil jeg kan anvende.
 
 \paragraph{US-02}
-Som \textbf{User} kan jeg vedligeholde en profil med relevante oplysninger om mig selv, så andre deltagere kan træffe en informeret beslutning om at interagere med mig.
+Som \textbf{User} skal jeg kunne logge ind på min konto, så jeg kan deltage på platformen.
 
 \paragraph{US-03}
-Som \textbf{User} skal jeg kunne gennemgå min saldo \& transaktionshistorik, for at have et overblik over mine tidligere handlinger.
+Som \textbf{User} kan jeg vedligeholde en profil med relevante oplysninger om mig selv, så andre \textbf{Peers} og \textbf{Organizations} kan træffe en informeret beslutning om at interagere med mig.
+
 % Saldo og transaktioner vil være baseret på typen af Konto 
 
 \subsubsection*{\color{red}Epic 2 -- Opgaver}
-\paragraph{US-04}
+\paragraph{US-04a}
 Som en \textbf{Organization} skal jeg kunne oprette og offentliggøre aktiviteter, så \textbf{Contributors} kan finde og tilmelde sig dem for at bidrage til min organisations formål.
-\begin{itemize}
-    \item Acceptkriterie: Opgaven skal skifte status til "udført", når betingelserne er opfyldt.
-\end{itemize}
 
-\paragraph{US-05}
-Som en \textbf{Organization} skal jeg kunne se hvem der har tilmeldt sig mine aktiviteter, så jeg kan håndtere deltagelsen.
+\paragraph{US-04b}
+Som \textbf{Peer} bør jeg kunne oprette opgaver, der beskriver den hjælp, jeg har brug for, så \textbf{Contributors} kan finde og tilmelde sig dem.
 
-\paragraph{US-06}
-Som \textbf{Requester} bør jeg kunne oprette en opgave, der beskriver den hjælp, jeg har brug for, så \textbf{Contributors} kan tilbyde at udføre den.
-\begin{itemize}
-    \item Acceptkriterie: Opgaven skal skifte status til "udført", når betingelserne er opfyldt.
-\end{itemize}
+\paragraph{US-05} Som en \textbf{Peer} skal jeg kunne gennemse tilgængelige opgaver fra \textbf{Posters (Org/Peer)}, og ansøge til dem, som er relevante for mig.
 
+\paragraph{US-06} Som \textbf{Peer} bør jeg kunne trække min ansøgning tilbage, hvis jeg ikke længere ønsker at deltage.
 
-\paragraph{US-07a}
-Som en \textbf{Contributor} skal jeg kunne gennemse tilgængelige opgaver fra \textbf{Organizations} og acceptere dem, der er relevante for mig.
+\paragraph{US-07} Som \textbf{Poster} af en opgave, skal jeg kunne gennemgå ansøgninger og accepterer dem jeg ønsker hjælp fra.
 
-\paragraph{US-07b}
-Som en \textbf{Contributor} bør jeg kunne gennemse tilgængelige opgaver fra \textbf{Requesters} og acceptere dem, der er relevante for mig.
+\paragraph{US-08} Som \textbf{Poster} skal jeg kunne bedømme de \textbf{Peers}, der har hjulpet, når jeg afslutter en opgave.
 
-\paragraph{US-08a}
-Som \textbf{Organization} skal jeg kunne vælge  \textbf{contributor(s)} blandt de modtagne tilbud, så opgaven kan tildeles.
-
-\paragraph{US-08b}
-Som \textbf{Requester} bør jeg kunne vælge  \textbf{contributor(s)} blandt de modtagne tilbud, så opgaven kan tildeles.
-
-\subsubsection*{\color{green!60!black}Epic 3 -- Belønning, betaling \& whatever}
+\subsubsection*{\color{green!60!black}Epic 3 -- Transaktioner}
 % Reward partner - Oprettelse af "Rewards"
-\paragraph{US-9}
-Som en \textbf{Reward Partner} skal jeg kunne oprette rewards, så jeg kan tiltrække platformens \textbf{Users} og skabe eksponering for min forretning. (Acceptkriterie: rewards skal kunne prissættes og indløses via Karma Koins).
 
-\paragraph{US-10a}
-Som en \textbf{Contributor} skal jeg kunne belønnes med Karma Koins for en udført opgave, så min indsats for en \textbf{Organization} anerkendes digitalt.
+\paragraph{US-09}
+Som en \textbf{Organization} skal jeg kunne belønne en \textbf{Peer} med Karma Koins, når jeg godkender hans bidrag til en udført aktivitet, så hans frivillige indsats anerkendes digitalt, uden at jeg skal benytte likvide midler.
 
-\paragraph{US-10b}
-Som en \textbf{Contributor} bør jeg kunne belønnes med rigtige penge (\$), så jeg kan modtage likvid betaling for opgaver udført for \textbf{Requesters}.
+%Acceptkriterier:
+
+%Karma Koins udstedes fra udstedelseskontoen og kræver ingen saldo hos Organizationen.
+%Contributoren belønnes, når hans bidrag godkendes, og kun én gang for hvert bidrag.
+%Kun godkendte deltagere kan belønnes, og først når aktiviteten er startet.
+%Contributoren kan se belønningen i sin saldo og historik (US-11).
+
+\paragraph{US-10}
+Som en \textbf{Peer} bør jeg kunne betale en anden \textbf{Peer} med rigtige penge for en udført opgave, så jeg nemt og sikkert kan kompensere den \textbf{Peer}, der har hjulpet mig.
+
+%Acceptkriterier:
+
+%Beløbet reserveres, når opgaven oprettes.
+%Contributoren betales, når hans bidrag bedømmes, og kun én gang for hvert bidrag.
+%Ubrugte pladser føres tilbage til Requesteren, når opgaven afsluttes eller annulleres.
+%Contributoren kan se betalingen i sin saldo og historik (US-11).
+
 
 \paragraph{US-11}
-Som en \textbf{Organization} skal jeg kunne overføre Karma Koins til en \textbf{Contributor} for en udført opgave, så jeg kan skabe incitament for frivillig deltagelse uden at skulle benytte likvide midler.
+Som \textbf{User} skal jeg kunne gennemgå min saldo \& transaktionshistorik, så jeg har et overblik over mine tidligere handlinger.
 
 \paragraph{US-12}
-Som en \textbf{Requestor} bør jeg kunne betale en \textbf{Contributor} for en udført opgave, ved at markere når opgaven er udført, så jeg nemt og sikkert kan kompensere den Contributor, der har hjulpet mig.
+Som en \textbf{Peer} bør jeg kunne udbetale mine kroner til min bankkonto, så jeg kan bruge pengene uden for Echo.
+
+%Acceptkriterier:
+
+%Kun en Peer kan udbetale, og kun kroner. Karma Koins kan ikke udbetales.
+%Beløbet skal være over 0 kr., have højst 2 decimaler og være dækket af saldoen. Ellers bliver intet udbetalt.
+%En udbetaling, der sendes igen (dobbeltklik eller nyt forsøg), udbetales kun én gang.
+%Udbetalingen vises i historikken som "Udbetaling til bank".
+%Betalingsudbyderen er mocked (IFK1.8) og godkender alle udbetalinger.
+
+\subsubsection*{\color{yellow!60!black}Epic 4 -- Belønninger}
 
 \paragraph{US-13}
-Som \textbf{Contributor} skal jeg kunne gennemse tilgængelige belønninger, så jeg kan beslutte, hvordan jeg vil bruge mine Karma Koin.
+Som en \textbf{Reward Partner} skal jeg kunne oprette/opdatere/tilbagetrække rewards, så \textbf{Peers} kan indløse sine Karma Koins.
 
 \paragraph{US-14}
-Som en \textbf{Contributor} skal jeg kunne indløse mine Karma Koins hos en \textbf{Reward Partner}, så jeg kan omsætte min optjente digitale valuta til fysiske varer eller tjenester.
-
-\subsubsection{\color{violet}Epic 4 -- Ratings}
-\paragraph{US-15}
-Som \textbf{User} kan jeg anmelde en anden \textbf{User} efter en fuldført opgave, så fremtidige \textbf{Users} kan vurdere vedkommendes omdømme. 
-
-\paragraph{US-16}
-Som \textbf{User} kan jeg se en anden \textbf{Users} omdømme, så jeg kan vurdere, om jeg har tillid til vedkommende.
+Som \textbf{Peer} skal jeg kunne gennemse og indløse tilgængelige belønninger, så jeg få goder for mit arbejde.
 
 \subsection*{Ikke-funktionelle krav}
 \begin{itemize}
     \item \textbf{Functionality}
     \begin{itemize}
         \item \textbf{IFK1.1: Adgangskodebeskyttelse}: \newline
-        Adgangskoder \textbf{skal} lagres sikkert vha. HMAC SHA256 eller sikrere hashingalgoritme.
+        Adgangskoder \textbf{skal} lagres som salted hash vha. PBKDF2 eller stærkere.
 
         \item \textbf{IFK1.2: Sessionshåndtering}: \newline
-        Systemet \textbf{skal} anvende sikker sessionshåndtering vha. JWT, der udløber efter 60 minutters inaktivitet.
+        Systemet \textbf{skal} anvende sikker sessionshåndtering vha. token-based-sessions, der udløber efter 60 minutter.
+        
+        \item \textbf{IFK1.3: Rollebaseret adgang}: \newline
+        Brugere \textbf{skal} kun have adgang til den funktionalitet, deres rolle (Peer, Organisation, Admin, Reward Partner) giver ret til.
 
-        \item \textbf{IFK1.3: SQL Injection}: \newline
-        Det \textbf{skal ikke} være muligt at lave SQL Injections direkte til vores server. Dette \textbf{skal} sikres vha. Github-Advanced-Security.
+        \item \textbf{IFK1.4: Email-verifikation}: \newline
+        En bruger \textbf{skal} bekræfte sin email, før vedkommende kan logge ind.
+
+        \item \textbf{IFK1.5: Log ud}: \newline
+        Når en bruger logger ud, \textbf{kan} alle brugerens sessioner på alle enheder ophøre.
+
+        \item \textbf{IFK1.6: Krypteret forbindelse}: \newline
+        Al kommunikation mellem frontend og backend \textbf{kan} ske over HTTPS.
+
+        \item \textbf{IFK1.7: Chatfunktionalitet}: \newline
+        Systemet \textbf{skal ikke} understøtte chat eller anden direkte beskedudveksling mellem systemets brugere.
+
+        \item \textbf{IFK1.8: Betalingsservice}: \newline
+        Systemet \textbf{skal ikke} integrere med en reel betalingsservice. Betalinger med rigtige penge bliver mocked. Vi antager, at brugeren har registreret et kort hos betalingsudbyderen. Kortregistrering ligger hos udbyderen og uden for Echo (PCI DSS).
     \end{itemize}
     
     \item \textbf{Usability}
     \begin{itemize}
-        \item \textbf{IFK2.1: Intuitivt Design}: \newline
-        En ny bruger \textbf{bør} intuitivt kunne navigere og anvende siden uden nogen form for introduktion.
+        \item \textbf{IFK2.1: Intuitivt design}: \newline
+        En ny bruger \textbf{skal} intuitivt kunne navigere og anvende siden uden nogen form for introduktion.
 
-        \item \textbf{IFK2.2: Login Pop-Up}: \newline
-        Login meddelelser \textbf{kunne} være implementeret, som popups.
-
-        \item \textbf{IFK2.3: Sprog}: \newline
+        \item \textbf{IFK2.2: Understøttelse af flere sprog}: \newline
         Platformen \textbf{skal ikke} understøtte flere sprog eller automatisk oversættelse af indhold.
 
-        \item \textbf{IFK2.4: Mobilunderstøttelse}: \newline
-        Systemet \textbf{bør} understøtte mobil-visning.
+        \item \textbf{IFK2.3: Mobilunderstøttelse}: \newline
+        Systemet \textbf{kunne} understøttes som mobil-visning.
+
+        \item \textbf{IFK2.4: Fejlbeskeder}: \newline
+        Fejl \textbf{skal} vises for brugeren som forståelige beskeder på dansk.
+
+        \item \textbf{IFK2.5: Mobilapplikation}: \newline
+        Der \textbf{skal ikke} udvikles en mobilapplikation. Systemet tilgås udelukkende via browseren.
     \end{itemize}
     
     \item \textbf{Reliability}
     \begin{itemize}
         \item \textbf{IFK3.1: Fejltolerance}: \newline
         Systemet \textbf{skal} kunne håndtere fejl uden at crashe. Når der sker fejl, vil tilhørende funktionalitet blot være utilgængelig, men resten af systemet \textbf{skal} fungere, som normalt.
+
+        \item \textbf{IFK3.2: Concurrency}: \newline
+        Samtidige ansøgninger \textbf{kan} håndteres, således en opgave ikke får givet flere deltagere, end den har plads til.
     \end{itemize}
 
     \item \textbf{Performance}
@@ -143,28 +164,34 @@ Som \textbf{User} kan jeg se en anden \textbf{Users} omdømme, så jeg kan vurde
         \item \textbf{IFK4.1: Sideindlæsningstid}: \newline
         Systemet \textbf{bør} indlæse sider inden for 5 sekunder under normale netværksforhold.
 
-        \item \textbf{IFK4.2: API Respons}: \newline
+        \item \textbf{IFK4.2: API responstid}: \newline
         API-kald fra frontend til backend \textbf{bør} besvares inden for 500ms.
 
-        \item \textbf{IFK4.3: Email Levering}: \newline
-        Mails til bruger \textbf{skal} leveres inden for 2 minutter.
+        \item \textbf{IFK4.3: Email leveringstid}: \newline
+        Mails til bruger \textbf{bør} leveres inden for 2 minutter.
     \end{itemize}
 
     \item \textbf{Supportability}
     \begin{itemize}
         \item \textbf{IFK5.1: Dokumentation}: \newline
-        Systemet og dets API'er \textbf{bør} være dokumenterede på GitHub.
+        Systemet og dets API'er \textbf{kan} være dokumenterede på GitHub.
 
         \item \textbf{IFK5.2: Testdækning}: \newline
         Systemet \textbf{bør} have minimum 85\% testdækning for systemets backend.
 
-        \item \textbf{IFK5.3: SOLID}: \newline
-        Systemets kode \textbf{skal} overholde SOLID principperne for nemmere videreudvikling og skalerbarhed.
+        \item \textbf{IFK5.3: Continuous Integration}: \newline
+        Hver pull request \textbf{skal} bygges og testes automatisk, før den kan merges.
+        
+        \item \textbf{IFK5.4: Continuous Delivery}: \newline
+        En ny release \textbf{skal} automatisk bygges som Docker-images og udrulles uden manuelle trin.
+        
+        \item \textbf{IFK5.5: Deployment}: \newline
+        Systemet \textbf{skal} køre som Docker-containere på Kubernetes, med den ønskede tilstand beskrevet i et GitOps-repository.
     \end{itemize}
 \end{itemize}
 
 \subsection*{FURPS+}
-FURPS+ anvendes i projektet som en overordnet prioritering af de ikke-funktionelle kvalitetsområder
+FURPS+ anvendes i projektet som en overord\textbf{}net prioritering af de ikke-funktionelle kvalitetsområder
 \textbf{Functionality, Usability, Reliability, Performance} og \textbf{Supportability}.
 Prioriteringen foretages på en skala fra 1--5, hvor 5 angiver den højeste betydning for projektets succes.
 
@@ -239,45 +266,52 @@ Forneden er et eksempel. Skal rettes til som vi inddeler resten
         \centering\arraybackslash\textbf{Won't} \\
         \hline
 
-        \textcolor{blue}{US-01 - S} \newline
-        \textcolor{blue}{US-03 - L} \newline
-        \textcolor{red}{US-04 - R} \newline
-        \textcolor{red}{US-05 - R} \newline
-        \textcolor{red}{US-07a - L} \newline
-        \textcolor{red}{US-08a - L} \newline
-        \textcolor{green!60!black}{US-9 - S} \newline
-        \textcolor{green!60!black}{US-10a - L} \newline
-        \textcolor{green!60!black}{US-11 - L} \newline
-        \textcolor{green!60!black}{US-13 - R} \newline
-        \textcolor{green!60!black}{US-14 - R} \newline
+        \textcolor{blue}{US-01} \newline
+        \textcolor{blue}{US-02} \newline
+        \textcolor{red}{US-04a} \newline
+        \textcolor{red}{US-05} \newline
+        \textcolor{red}{US-07} \newline
+        \textcolor{red}{US-08} \newline
+        \textcolor{green!60!black}{US-09} \newline
+        \textcolor{green!60!black}{US-10a} \newline
+        \textcolor{green!60!black}{US-11} \newline
+        \textcolor{yellow!60!black}{US-13} \newline
+        \textcolor{yellow!60!black}{US-14} \newline
         \newline
         IFK1.1 \newline
         IFK1.2 \newline
-        IFK3.1 \newline
-        IFK4.3 \newline
-        IFK5.3 
-        &
-        \textcolor{red}{US-06 - R} \newline
-        \textcolor{red}{US-07b - S} \newline
-        \textcolor{red}{US-08b - S} \newline
-        \textcolor{green!60!black}{US-10b - L} \newline
-        \textcolor{green!60!black}{US-12 - S} \newline
-        \newline
+        IFK1.3 \newline
+        IFK1.4 \newline
         IFK2.1 \newline
         IFK2.4 \newline
+        IFK3.1 \newline
+        IFK5.3 \newline
+        IFK5.4 \newline
+        IFK5.5 \newline
+        &
+        \textcolor{red}{US-04b} \newline
+        \textcolor{red}{US-06} \newline
+        \textcolor{green!60!black}{US-10b} \newline
+        \textcolor{green!60!black}{US-12} \newline
+        \newline
+        IFK2.3 \newline
         IFK4.1 \newline
         IFK4.2 \newline
+        IFK4.3 \newline
         IFK5.1 \newline
-        IFK5.2 
         &
-        \textcolor{blue}{US-02 - S} \newline
-        \textcolor{violet}{US-15 - R} \newline
-        \textcolor{violet}{US-16 - R} \newline
+        \textcolor{blue}{US-03} \newline
         \newline
-        IFK2.2 
+        IFK1.5 \newline
+        IFK1.6 \newline
+        IFK2.4 \newline 
+        IFK3.2 \newline
+        IFK5.2
         &
-        IFK1.3 \newline
-        IFK2.3 
+        IFK1.7 \newline
+        IFK1.8 \newline
+        IFK2.2 \newline
+        IFK2.5
         \\
 
         \hline
@@ -285,5 +319,21 @@ Forneden er et eksempel. Skal rettes til som vi inddeler resten
     \caption{MoSCoW-prioritering af user stories}
     \label{tab:moscow}
 \end{table}
+
+\section{Afgrænsning}
+
+Projektet er afgrænset af den tid og de ressourcer, der er til rådighed i dette semester. Vi har derfor prioriteret de dele af platformen, der er nødvendige for at demonstrere kernekonceptet: at Contributors kan finde og udføre aktiviteter og opgaver, og at de bliver belønnet med enten Karma Koins eller betaling. Nedenstående funktionalitet er bevidst holdt uden for projektets omfang.
+
+\paragraph{Mobilapplikation.}
+Platformen udvikles udelukkende som en webapplikation. Vi udvikler ikke en selvstændig mobilapplikation til iOS eller Android, da det ville kræve et separat kodegrundlag, en anden udviklingsproces og distribution gennem app-butikker. Webapplikationen designes responsivt, så den kan anvendes fra en mobil browser, men vi tester ikke platformen på tværs af mobile styresystemer, og vi anvender ikke enhedsspecifikke funktioner som push-notifikationer eller kamera. Notifikationer i systemet vises derfor inde i webapplikationen.
+
+\paragraph{Sprogunderstøttelse.}
+Brugergrænsefladen udvikles udelukkende på ét sprog, og vi implementerer ikke en oversættelsesmekanisme eller mulighed for at skifte sprog. Afgrænsningen betyder også, at formater for dato, tid og valuta følger én fast konvention.
+
+\paragraph{Betalingsservice.}
+Vi integrerer ikke med en reel betalingsløsning som eksempelvis MobilePay, eller et kortbetalingssystem. En sådan integration ville medføre krav til sikkerhed, persondatabehandling og aftaler med en udbyder, som ligger uden for projektets rammer. I stedet mockes betalingsdelen: hver Contributor/Requester har en saldo på platformen, og ind- og udbetalinger simuleres ved, at beløbet skrives til eller trækkes fra denne saldo. Når en Requester opretter en opgave, reserveres beløbet i opgaven og overføres enten til den eller de Contributors, der har udført opgaven, eller tilbage til Requesteren, hvis opgaven annulleres. Systemet håndterer dermed beløb som data og ikke som rigtige pengeoverførsler. Af samme årsag er selve indløsningen af en reward hos en Reward Partner afgrænset til, at brugeren får vist en QR-kode. Vi udvikler ikke et system til at validere koden hos partneren.
+
+\paragraph{Chatfunktion.}
+Vi udvikler ikke en chat eller anden form for direkte beskedudveksling mellem Contributors, Requesters og Organizations. Kommunikation mellem parterne understøttes i stedet gennem de oplysninger, der fremgår af opgaven eller aktiviteten, og gennem de kontaktoplysninger, brugerne vælger at angive på deres profil. En chatfunktion ville kræve håndtering af beskeder i realtid samt moderation af brugergenereret indhold, hvilket vurderes at være et selvstændigt delprojekt.
 
 \end{document}
