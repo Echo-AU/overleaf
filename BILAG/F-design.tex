@@ -6,13 +6,15 @@
 
 \section{Data view}
 \label{sec:f-data-view}
+% Lange kodenavne i \texttt kan ikke orddeles; lidt ekstra strækplads undgår, at linjer går ud i margenen.
+\setlength{\emergencystretch}{3em}
 Data view beskriver, hvordan data er struktureret og opbevaret i Echo. Afsnittet tager udgangspunkt i backenden, da det er her data ejes, valideres og gemmes. Frontenden har ingen egen persistens; den modtager data som JSON fra API'et og spejler API'ets DTO'er i TypeScript-typer.
 
 Afsnittet er bygget op i fire dele. Først beskrives, hvordan databasen bygges og vedligeholdes ud fra koden. Derefter gennemgås ER-diagrammet og tabellerne modul for modul. Dernæst følger de tværgående valg for nøgler, typer og integritet, og til sidst hvordan data formes, når det forlader backenden. Afslutningsvis sammenholdes ER-diagrammet med den implementerede kode.
 
 % =====================================================================
 \subsection{Fra domænemodel til database}
-Databasen er PostgreSQL, og den tilgås med Entity Framework Core og Npgsql-provideren. Modellen er \emph{code first}: Domæneklasserne (eksempelvis \texttt{Task}, \texttt{Transaction} og \texttt{Reward}) er kilden, og hver tabel er beskrevet i en konfigurationsklasse, der implementerer \texttt{IEntityTypeConfiguration<T>}. Konfigurationen fastlægger nøgler, længder, præcision, indekser, relationer og CHECK-constraints. Ud fra den genererer EF Core migrations, som er versioneret sammen med koden.
+Databasen er PostgreSQL, og den tilgås med Entity Framework Core og Npgsql-provideren. Modellen er \emph{code first}: Domæneklasserne (eksempelvis \texttt{Task}, \texttt{Transaction} og \texttt{Reward}) er kilden, og hver tabel er beskrevet i en konfigurationsklasse, der implementerer \texttt{IEntityType\allowbreak Configuration<T>}. Konfigurationen fastlægger nøgler, længder, præcision, indekser, relationer og CHECK-constraints. Ud fra den genererer EF Core migrations, som er versioneret sammen med koden.
 
 Backenden er en Modular Monolith (ADR 0003), og det afspejles direkte i databasen. Hvert modul har sin egen \texttt{DbContext}, sit eget PostgreSQL-skema og sine egne migrations (tabel~\ref{tab:f-skemaer}). API-værten anvender alle fire modulers migrations ved opstart, så databasen altid svarer til den kode, der kører.
 
@@ -73,7 +75,7 @@ Forløbet på en opgave er modelleret som en kæde af tabeller, hvor hvert trin 
 \begin{enumerate}
     \item \textbf{TaskApplication:} En Peer ansøger om en opgave. Et unikt indeks på (\texttt{TaskId}, \texttt{PeerId}) sikrer, at en Peer kun kan ansøge én gang pr.\ opgave, uanset hvad der siden sker med ansøgningen.
     \item \textbf{Contribution:} Når en ansøgning accepteres, opstår et bidrag. \texttt{ApplicationId} er unik, så en ansøgning højst giver ét bidrag (1:1).
-    \item \textbf{Rating:} Når opgaven er udført, kan opgavestilleren vurdere bidraget. \texttt{ContributionId} er unik, så et bidrag vurderes højst én gang, og \texttt{Score} har CHECK mellem 1 og 5.
+    \item \textbf{Rating:} Når opgaven er udført, kan opgavestilleren vurdere bidraget. Kolonnen \texttt{Contribution\allowbreak Id} er unik, så et bidrag vurderes højst én gang, og \texttt{Score} har CHECK mellem 1 og 5.
 \end{enumerate}
 Relationerne bruger \texttt{ON DELETE RESTRICT}, så en opgave med ansøgninger eller et bidrag med en vurdering ikke kan slettes ved en fejl. Kategorier (\texttt{TaskCategories}) har et unikt navn og kan heller ikke slettes, mens de er i brug.
 
@@ -114,7 +116,7 @@ Hver af de håndskrevne regler er dækket af en integrationstest, så de ikke fo
 \subsection{Rewards}
 Rewards-modulet har to tabeller. \texttt{RewardCategories} har et unikt navn. \texttt{Rewards} indeholder titel (højst 200 tegn), beskrivelse (højst 2000 tegn), pris i Karma Koins (\texttt{PriceKK}, CHECK $\geq 1$), kategori og status. En belønning slettes aldrig; når en Reward Partner fjerner den, får den status \texttt{WITHDRAWN}. Tidligere indløsninger kan dermed stadig pege på belønningen, og en kategori kan ikke slettes, så længe en belønning, også en tilbagetrukket, bruger den.
 
-Indløsning (\emph{Redemption}) er endnu ikke implementeret som en tabel. \texttt{Transactions.RedemptionId} og transaktionstypen \texttt{REWARD\_REDEMPTION} er forberedt, så indløsninger kan tilføjes uden at ændre ledgeren.
+Indløsning (\emph{Redemption}) er endnu ikke implementeret som en tabel. \texttt{Transactions.\allowbreak RedemptionId} og transaktionstypen \texttt{REWARD\_REDEMPTION} er forberedt, så indløsninger kan tilføjes uden at ændre ledgeren.
 
 % =====================================================================
 \subsection{Tværgående valg}
@@ -130,7 +132,7 @@ Indløsning (\emph{Redemption}) er endnu ikke implementeret som en tabel. \textt
 \subsubsection{Ingen foreign keys mellem moduler}
 Fordi hvert modul har sit eget skema, kan databasen ikke sikre, at et bruger-id i \texttt{tasks}- eller \texttt{rewards}-skemaet findes. Det er accepteret af to grunde. Bruger-id'er i Tasks kommer fra den indloggede brugers token og findes derfor, når de skrives. Og der er endnu ingen funktion til at slette brugere; når den bygges, skal de moduler, der holder id'erne, håndtere sletningen.
 
-Konsekvensen er også, at et modul ikke kan joine på en anden moduls tabeller. Navne, der skal vises sammen med data fra et andet modul, gemmes derfor som et øjebliksbillede: \texttt{Tasks.PostedByName}, \texttt{TaskApplications.ApplicantName} og \texttt{Rewards.PartnerName}. Det er bevidst denormalisering. Navnet afspejler tidspunktet for oprettelsen og opdateres ikke, hvis brugeren senere skifter navn.
+Konsekvensen er også, at et modul ikke kan joine på en anden moduls tabeller. Navne, der skal vises sammen med data fra et andet modul, gemmes derfor som et øjebliksbillede: \texttt{Tasks.\allowbreak PostedByName}, \texttt{TaskApplications.\allowbreak ApplicantName} og \texttt{Rewards.\allowbreak PartnerName}. Det er bevidst denormalisering. Navnet afspejler tidspunktet for oprettelsen og opdateres ikke, hvis brugeren senere skifter navn.
 
 \subsubsection{Samtidighed}
 Flere brugere kan handle på de samme data samtidig. Følgende greb sikrer, at data forbliver konsistente:

@@ -14,10 +14,12 @@
 
 \subsection{Data view}
 \label{sec:v1-data-view}
+% Lange kodenavne i \texttt kan ikke orddeles; lidt ekstra strækplads undgår, at linjer går ud i margenen.
+\setlength{\emergencystretch}{3em}
 Data view beskriver, hvordan data er struktureret og opbevaret i Echo. Fokus er på backenden, som ejer og gemmer alle data; frontenden har ingen egen persistens og arbejder kun med de DTO'er, API'et returnerer. Den fulde gennemgang af alle tabeller, constraints og datatyper findes i Bilag F -- Design.
 
 \subsubsection{Database og moduler}
-Data gemmes i PostgreSQL og tilgås med Entity Framework Core. Modellen er \emph{code first}: Domæneklasserne er kilden, hver tabel er konfigureret i en \texttt{IEntityTypeConfiguration}, og databasen bygges og opdateres med versionerede migrations, som anvendes ved opstart.
+Data gemmes i PostgreSQL og tilgås med Entity Framework Core. Modellen er \emph{code first}: Domæneklasserne er kilden, hver tabel er konfigureret i en \texttt{IEntityType\allowbreak Configuration}, og databasen bygges og opdateres med versionerede migrations, som anvendes ved opstart.
 
 Arkitekturvalget af en Modular Monolith afspejles direkte i databasen. Hvert modul har sin egen \texttt{DbContext} og sit eget skema: \texttt{users}, \texttt{tasks}, \texttt{payments} og \texttt{rewards}. Et modul må kun skrive i sit eget skema, og data, der krydser moduler, refereres kun med id. Der er derfor ingen foreign keys mellem skemaer. Det giver klare ejerskabsgrænser, så eksempelvis kun Payments kan ændre en saldo, men det betyder også, at databasen ikke kan sikre, at et bruger-id i \texttt{tasks} findes. Navne, der skal vises på tværs af moduler, gemmes derfor som et øjebliksbillede, eksempelvis \texttt{PostedByName} på en opgave.
 
@@ -51,6 +53,8 @@ Samtidige handlinger håndteres med transaktioner. Accept af ansøgninger og vur
 
 \subsubsection{Data i API'et}
 Entiteterne sendes aldrig direkte ud af backenden. Hvert endpoint returnerer en DTO, som er en uforanderlig C\#-\texttt{record}. \texttt{TaskDto} samler eksempelvis en opgave og dens subtype i ét objekt med feltet \texttt{Kind} og afledte værdier som kategorinavn og antal deltagere. Lister returneres som JSON-arrays af DTO'er, og frontenden har tilsvarende TypeScript-typer.
+
+\setlength{\emergencystretch}{0pt} % kun for Data view
 
 % Security view
 
