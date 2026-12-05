@@ -8,6 +8,7 @@
 \usepackage{fancyhdr}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage{pdflscape} % liggende sider til mockups (UI/UX)
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{booktabs} 
@@ -275,7 +276,7 @@ Scorerne er gruppens kvalitative vurderinger, understøttet af dokumentation og 
 \newpage
 \subfile{BILAG/ANALYSE/database}
 
-% \subfile{BILAG/ANALYSE/ui-ux}
+\subfile{BILAG/ANALYSE/ui-ux}
 
 \newpage
 \section{Konklusion}
@@ -328,7 +329,7 @@ Ud over de fire domæner fastlægger analyserne en række valg, der følger dire
         \hline
         Baggrundsjobs & Email og notifikationer afvikles via \texttt{BackgroundService} adskilt fra request-flowet. & Arkitektur, backend \\
         \hline
-        UI-komponenter & Angular Material som komponentbibliotek. & Frontend; teknologisk risiko 3 \\
+        UI-komponenter & Eget komponentbibliotek bygget på centrale design tokens. & Frontend, UI/UX; teknologisk risiko 3 \\
         \hline
         CI/CD & Deployment-pipeline opsættes tidligt i projektet, f.eks. med GitHub Actions. & Teknologisk risiko 4 \\
         \hline
@@ -354,7 +355,10 @@ De fire valg danner en sammenhængende stak. En Modular Monolith afvikler alle m
 Det valgte alternativ fører med mindst 0,95 point i alle fire domæner. Forspringet skyldes primært egnethed og domænespecifikke kriterier, ikke gruppens forudgående erfaring. Gruppens kompetencer bidrager kun med 0,30 af backendens forspring på 1,75 point og 0,20 af databasens forspring på 1,35 point. I frontend trækker kompetencer endda i den modsatte retning, da React scorer højere end Angular på dette kriterium. Valgene er dermed ikke et udtryk for, at gruppen blot har valgt det kendte.
 
 \subsubsection{Frontend er det svageste led}
-Frontend er det domæne, hvor gruppens kompetencer er lavest, og Angular er valgt på trods af en lav kompetencescore (4/10). Det er den største tilbageværende risiko efter analysen og kobler direkte til teknologisk risiko 2. Den håndteres ved at bygge et tidligt proof of concept af et centralt flow og ved at udnytte Angulars indbyggede struktur og Angular Material, så gruppen ikke selv skal fastlægge konventioner og design system.
+Frontend er det domæne, hvor gruppens kompetencer er lavest, og Angular er valgt på trods af en lav kompetencescore (4/10). Det er den største tilbageværende risiko efter analysen og kobler direkte til teknologisk risiko 2. Den håndteres ved at bygge et tidligt proof of concept af et centralt flow og ved at udnytte Angulars indbyggede struktur. UI/UX-analysen har efterfølgende vist, at et eget komponentbibliotek bygget på centrale design tokens giver gruppen faste konventioner og et ensartet udtryk, se næste fund.
+
+\subsubsection{UI'et bygges af genbrugelige dele}
+UI/UX-analysen omsatte user stories til elleve sidetyper, som blev tegnet som rollebaserede mockups og gennemgået i gruppen. Gennemgangen afslørede manglende filtrering og sortering, engelske statusværdier og uklare statusformuleringer, som er rettet i det videre design. Den centrale styling samler farver, typografi, afstande og tilgængelighedsregler i tre lag af tokens, og komponentbiblioteket på 33 komponenter bruger kun disse tokens. Opgavekortet, det mest gentagne element i mockupene, blev bygget først som en sammensætning af delte komponenter. Indløsningsflowet, offentlige profiler og brugertest af mockups er endnu åbne.
 
 \subsubsection{Accepterede svagheder}
 Analysen har bevidst accepteret svagheder, der først bliver relevante ved en skala ud over en MVP: begrænset fejlisolering i en Modular Monolith (5/10), PostgreSQL's mere begrænsede horisontale skalering sammenlignet med MongoDB og ASP.NET Core's højere hukommelsesforbrug sammenlignet med Go. Fejlisoleringen afbødes ved at afvikle integrationer som baggrundsjobs, og modulgrænserne gør det muligt senere at udskille moduler til selvstændige services.

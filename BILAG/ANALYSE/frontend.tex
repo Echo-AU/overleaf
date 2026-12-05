@@ -157,7 +157,7 @@ Frontend er det domæne, hvor gruppens kompetencer er lavest, og Angular er alts
 \subsubsection{Risici og afbødning}
 \begin{itemize}
     \item \textbf{Læringskurve:} Angulars koncepter (dependency injection, RxJS og signals) kræver oplæring. Afbødes ved at bygge et tidligt proof of concept af et centralt flow, f.eks. login og opgaveliste, jf. teknologisk risiko 2.
-    \item \textbf{Ensartet UI:} Angular Material anvendes som komponentbibliotek for at begrænse mængden af egen CSS og sikre responsive komponenter, jf. teknologisk risiko 3.
+    \item \textbf{Ensartet UI:} Gruppen bygger et eget komponentbibliotek oven på centrale design tokens frem for at bruge Angular Material. Alle komponenter deler dermed samme styling, og responsivitet og tilgængelighed håndteres ét sted, jf. teknologisk risiko 3. Biblioteket er beskrevet i UI/UX-analysen.
     \item \textbf{Adgangskontrol:} Route guards bruges til rollebaseret navigation, men er kun en del af brugeroplevelsen. Den egentlige adgangskontrol håndhæves i backenden.
 \end{itemize}
 Angulars struktur giver desuden tydelige elementer at dokumentere i rapporten: komponenter, services, route guards, formularer og dataflow.

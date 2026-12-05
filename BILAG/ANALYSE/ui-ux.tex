@@ -1,7 +1,14 @@
 \documentclass[../C-Analyse.tex]{subfiles}\begin{document}
 \section{UI/UX analyse}
-% Skal udføres mere - mangler også et bilag med Component Library
-
+\label{sec:ui-ux}
+UI/UX-analysen består af fire dele, som bygger på hinanden:
+\begin{enumerate}
+    \item \textbf{Views og brugerflows:} User stories omsættes til sidetyper (V01--V11), brugerflows og fælles UX-principper. Det er grundlaget for, hvad der skal tegnes.
+    \item \textbf{Mock UI draft:} Sidetyperne tegnes som rollebaserede wireframes i Excalidraw og gennemgås i gruppen.
+    \item \textbf{Central styling:} Ét fælles sæt design tokens fastlægger farver, typografi, afstande og tilstande for hele frontenden.
+    \item \textbf{Komponentbibliotek:} Mockupenes gentagne elementer udskilles i genbrugelige Angular-komponenter, som kun anvender de centrale tokens.
+\end{enumerate}
+Central styling og komponentbibliotek er desuden vedlagt som en selvstændig HTML-fil, \texttt{BILAG/UIUX/echo-design-system.html}. Filen er et statisk øjebliksbillede af frontendens udviklingssider (\texttt{/peer/styles} og \texttt{/peer/components}) med fanerne \emph{Central styling}, \emph{Design tokens} og \emph{Komponentbibliotek}. Den kan åbnes i en browser uden at starte applikationen.
 
 \subsection{Formål og afgrænsning}
 Analysen omsætter user stories i kravspecifikationen til et forslag til GUI'ens sider, indhold og brugerflows. Målet er at fastlægge, hvilke views der skal laves mockups af, og hvordan de understøtter brugernes handlinger. Et view forstås her som en samlet skærmvisning. En dialog eller en fane kan understøtte en handling uden at kræve en selvstændig side.
@@ -108,5 +115,234 @@ Før detaljedesignet færdiggøres, skal følgende afklares:
 \end{itemize}
 
 Mockups kan efterfølgende vurderes med konkrete opgaver: Kan en ny bruger finde og tilbyde hjælp til en aktivitet, kan en Organization vælge deltagere og afslutte opgaven, og kan en Contributor indløse en belønning og finde transaktionen bagefter? Vurderingen skal især undersøge, om brugeren forstår forskellen på at tilbyde hjælp og være valgt, kan skelne Karma Koins fra penge og kan se, om en handling er gennemført. Der er her tale om forslag til validering; analysen indeholder ikke gennemførte brugertests.
+
+% =====================================================================
+\subsection{Mock UI draft}
+\label{sec:ui-ux-mock}
+Mockupene er tegnet i Excalidraw. Værktøjet blev valgt, fordi den håndtegnede stil signalerer, at der er tale om et udkast, og fordi filerne kan deles og kommenteres af hele gruppen. Arbejdet er foregået i to runder:
+\begin{enumerate}
+    \item \textbf{Første udkast} (mappen \texttt{mock-draft}) var opdelt efter emne: konto, opgaver og belønninger. Udkastet afklarede, hvilke oplysninger hver side skulle indeholde. Det viste dog også, at samme side så forskellig ud afhængigt af, hvem der brugte den.
+    \item \textbf{Anden runde} er derfor opdelt efter rolle. Hver fil viser alle sider for en rolle, og fælles sider som \emph{Saldo og historik} tegnes én gang. Det følger navigationsprincippet fra US-04, hvor brugeren kun ser relevante funktioner.
+\end{enumerate}
+
+\subsubsection{Indhold af mockupene}
+\begin{itemize}
+    \item \textbf{Shell} (figur~\ref{fig:mock-shell}): applikationens ramme med sidemenu for henholdsvis Contributor/Requester, Organization og Reward Partner.
+    \item \textbf{Konto og profil} (figur~\ref{fig:mock-konto}): log ind, opret konto med valg af kontotype samt profilen i en variant for Contributor/Requester (med vurdering i stjerner) og en for Organization (med CVR og link).
+    \item \textbf{Contributor/Requester} (figur~\ref{fig:mock-conreq}): fælles saldo og historik med separate saldi for Karma Koins og kroner. For Requester vises egne opgaver med statusfaner, opret opgave som side og som dialog, opgavedetaljer med fanerne ``Om opgaven'' og ``Deltagere'' samt en dialog til at vurdere en deltager. For Contributor vises Find opgaver med søgning og filter, Mine opgaver, opgavedetaljer med ``Tilbyd hjælp'', belønningskatalog og belønningsdetaljer.
+    \item \textbf{Organization} (figur~\ref{fig:mock-org}): historik, organisationens opgaver, opret opgave med antal deltagere og belønning pr.\ deltager i Karma Koins, deltagerhåndtering og vurdering.
+    \item \textbf{Reward Partner} (figur~\ref{fig:mock-reward}): historik, egne belønninger, opret belønning med indløsningsvilkår samt belønningsdetaljer.
+\end{itemize}
+
+Tabel~\ref{tab:mock-views} viser, hvordan sidetyperne fra views-analysen er dækket af mockupene.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lP{4.6cm}P{6.2cm}@{}}
+\toprule
+\textbf{View} & \textbf{Mockup} & \textbf{Bemærkning} \\
+\midrule
+V01 & Konto og profil & Log ind og opret konto er tegnet. \\
+V02 & Konto og profil & To varianter efter kontotype. \\
+V03 & Konto og profil (delvist) & Vurdering vises på profilen; offentlig profil for andre brugere mangler. \\
+V04 & Contributor/Requester & Kommentar om at skelne Organization- og Requester-opgaver. \\
+V05 & Contributor/Requester, Organization & Faner for opgave og deltagere; rollebestemt primær handling. \\
+V06 & Contributor/Requester, Organization & Både som side og som dialog; valget er åbent. \\
+V07 & Alle tre opgaveroller & Statusfaner: Alle, Afventer svar, Tildelte, Udførte. \\
+V08 & Fælles, Organization, Reward Partner & Saldokort og transaktionstabel med status. \\
+V09 & Contributor/Requester & Kort med pris og aktuel saldo. \\
+V10 & Contributor/Requester & Indløsningsflowets kvittering er endnu ikke tegnet. \\
+V11 & Reward Partner & Oversigt, oprettelse og dialog. \\
+\bottomrule
+\end{tabular}
+\caption{Sammenhæng mellem sidetyper og mockups.}
+\label{tab:mock-views}
+\end{table}
+
+\subsubsection{Fund fra gennemgangen}
+Mockupene er gennemgået i gruppen, og kommentarer er skrevet direkte i filerne med grøn tekst. Gennemgangen gav følgende fund:
+\begin{itemize}
+    \item \textbf{Manglende funktioner i lister:} Flere lister mangler filtrering, sortering og sideinddeling. Det er tilføjet som krav til listerne og er en af årsagerne til, at komponentbiblioteket indeholder Table, SearchInput og Select.
+    \item \textbf{Sprog:} Enkelte statusværdier stod på engelsk (eksempelvis \emph{Pending} og \emph{Completed}). Kommentaren ``På dansk'' bekræfter princippet om ét dansk grænsefladesprog (IFK2.3).
+    \item \textbf{Status skal være entydig:} Kommentaren ``Afventer svar fra hvem?'' viste, at en status skal sige, hvem der skal handle. Det understøtter fortolkningen i V05, hvor ``Afventer svar'' betyder, at opgavens ejer endnu ikke har valgt deltagere. Den formulering er brugt direkte i opgavekortets statusbadge.
+    \item \textbf{Opgavetyper:} Find opgaver skal tydeligt adskille Organization-aktiviteter fra Requester-opgaver, eventuelt med et filter eller en toggle, da de belønnes forskelligt.
+    \item \textbf{Organization i én fane:} Shell-mockupet rejser spørgsmålet, om al Organization-funktionalitet skal samles under én menu. Spørgsmålet er ikke afgjort.
+    \item \textbf{Uafklaret indhold:} Enkelte sider er markeret med ``Hvad skal det indeholde?'' eller ``mangler knapper''. De svarer til de åbne spørgsmål om indløsning og afslutning ovenfor.
+\end{itemize}
+
+Mockupene bruger pladsholdere som \texttt{[Opgave.Title]} og \texttt{[Profil.KK\_Saldo]}. De gør det tydeligt, hvilke data hver side kræver, og forbinder dermed UI'et med backendens datamodel. Farverne i mockupene er Excalidraws standardfarver og udtrykker ikke et visuelt valg. Den endelige visuelle identitet fastlægges i stedet i den centrale styling.
+
+Det mest gentagne element på tværs af mockupene er opgavekortet. Det optræder i Find opgaver, Mine opgaver og Organizations oversigt med de samme dele: ikon, status, titel, afsender, beskrivelse, sted, tidspunkt, belønning og en knap til detaljer. Kortet blev derfor valgt som det første, der skulle bygges i komponentbiblioteket, jf.\ afsnittet \hyperref[sec:ui-ux-komp]{Komponentbibliotek}.
+
+\begin{landscape}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{IMG/BILAG/UIUX/mocks/shell.png}
+    \caption{Mock UI: applikationens shell for hver rolle.}
+    \label{fig:mock-shell}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{IMG/BILAG/UIUX/mocks/konto-profil.png}
+    \caption{Mock UI: log ind, opret konto og profil.}
+    \label{fig:mock-konto}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{IMG/BILAG/UIUX/mocks/con-req.png}
+    \caption{Mock UI: Contributor og Requester.}
+    \label{fig:mock-conreq}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{IMG/BILAG/UIUX/mocks/org.png}
+    \caption{Mock UI: Organization.}
+    \label{fig:mock-org}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{IMG/BILAG/UIUX/mocks/reward.png}
+    \caption{Mock UI: Reward Partner.}
+    \label{fig:mock-reward}
+\end{figure}
+\end{landscape}
+
+% =====================================================================
+\subsection{Central styling}
+\label{sec:ui-ux-styling}
+Al global styling samles i \texttt{src/styles.css}. Filen indeholder ingen regler for konkrete sider, men importerer fem filer:
+\begin{itemize}
+    \item \texttt{\_colorpalette.css}: den rå farvepalette (grøn, gul, neutral, rød, blå i trin fra 50 til 950).
+    \item \texttt{\_colours.css}: brand- og statusfarver, som vælger fra paletten.
+    \item \texttt{\_tokens.css}: semantiske tokens for baggrund, tekst, kanter, fokus, knapper, afstande, hjørneradier, skygger, overgange og kontrolhøjde.
+    \item \texttt{\_typography.css}: skrifttypen Poppins og en typografisk skala.
+    \item \texttt{\_scrollbar.css}: ensartede scrollbars.
+\end{itemize}
+
+\subsubsection{Tre lag af tokens}
+Farver er opdelt i tre lag. Paletten beskriver, hvilke farver der findes. Brandlaget beskriver, hvad de betyder (eksempelvis \texttt{--brand-main}). Det semantiske lag beskriver, hvor de bruges (eksempelvis \texttt{--bg-base}, \texttt{--text-brand} og \texttt{--button-primary-bg}). Komponenter må kun referere til det semantiske lag. Når brandfarven ændres, sker det derfor ét sted, og ingen komponenter skal rettes. Opdelingen forbereder også et eventuelt mørkt tema, som kan defineres ved at give de semantiske tokens nye værdier. Et mørkt tema er dog ikke besluttet.
+
+\subsubsection{Farver}
+Den primære farve er grøn (\texttt{green-800}, \#166534) med mørkere grøn ved hover. Sekundærfarven er gylden (\texttt{yellow-800}, \#854d0e). Grøn forbindes med frivillighed, fællesskab og bæredygtighed, mens den gyldne farve henviser til belønninger og Karma Koins. Begge bruges desuden i lyse varianter (\texttt{green-50}, \texttt{yellow-50}) som baggrund for valgte elementer og sekundære knapper. Statusfarverne (success, warning, danger og info) har hver en tekst-, baggrunds- og kantfarve, så badges og beskeder kan vises ensartet.
+
+Kontrasten mod hvid baggrund er beregnet ud fra WCAG's formel for relativ luminans: den primære grønne giver ca.\ 7,1:1 og den gyldne ca.\ 6,9:1. Begge opfylder dermed kravet på 4,5:1 for normal tekst på niveau AA. Farve bruges aldrig alene til at angive status; badges har altid en tekst som ``Afventer svar'' eller ``Udført''.
+
+\subsubsection{Typografi, afstande og former}
+Poppins er valgt som eneste skrifttype i vægtene 400, 500, 600 og 700. Den er indlejret via \texttt{@fontsource}, så applikationen ikke afhænger af en ekstern fonttjeneste. Den typografiske skala har fem trin: caption (0,75\,rem), small (0,875\,rem), body (1\,rem), large (1,125\,rem) og heading (1,5\,rem). Rodens skriftstørrelse ændres ikke, så alle \texttt{rem}-værdier følger brugerens egen indstilling i browseren.
+
+Afstande følger en skala fra \texttt{--space-1} (0,25\,rem) til \texttt{--space-12} (3\,rem). Hjørneradier (sm, md, lg og pill), skygger og kontrolhøjde (\texttt{--control-height}, 2,75\,rem) er ligeledes tokens. Den faste kontrolhøjde sikrer, at knapper, inputfelter og selects står på linje, og at klikfladen er stor nok til touch.
+
+\subsubsection{Tilgængelighed}
+Fokus vises med \texttt{:focus-visible} og egne tokens for farve, bredde og afstand, så tastaturbrugere altid kan se, hvor de er. Klassen \texttt{.sr-only} giver tekst, som kun læses af skærmlæsere. Ved \texttt{prefers-reduced-motion} sættes alle overgange til 0\,ms. Disse regler ligger centralt, så de gælder for alle komponenter uden at skulle gentages.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth,trim=0 550 0 0,clip]{IMG/BILAG/UIUX/styling.png}
+    \caption{Udsnit af den centrale styling: farver og typografi fra frontendens design preview.}
+    \label{fig:ui-styling}
+\end{figure}
+
+% =====================================================================
+\subsection{Komponentbibliotek}
+\label{sec:ui-ux-komp}
+Komponentbiblioteket ligger i \texttt{src/app/shared/components} og består af 33 genbrugelige komponenter. Frontend-analysen fremhævede Angular Material som en fordel ved Angular, men gruppen har valgt at bygge komponenterne selv oven på den centrale styling. Alle komponenter følger samme principper:
+\begin{itemize}
+    \item \textbf{Standalone og OnPush:} Komponenterne er selvstændige Angular-komponenter med \texttt{ChangeDetectionStrategy.OnPush} og bruger signals (\texttt{input()}, \texttt{output()} og \texttt{computed()}). En komponent opdateres derfor kun, når dens inputs ændres.
+    \item \textbf{Kun tokens:} CSS'en refererer kun til semantiske tokens. Der er ingen hårdkodede farver eller afstande, og stylingen er indkapslet i komponenten.
+    \item \textbf{Præsentation uden domænelogik:} Delte komponenter kender ikke til opgaver, brugere eller Karma Koins. Domænespecifikke komponenter som opgavekortet ligger under \texttt{features} og sammensættes af delte komponenter.
+    \item \textbf{Native elementer:} Komponenterne bygger på de rigtige HTML-elementer (\texttt{<button>}, \texttt{<input>}, \texttt{<dialog>}), så tastaturbetjening og skærmlæserstøtte følger med.
+    \item \textbf{Testvisning:} Hver komponent har en testvisning i \texttt{shared/components/testing}, der viser alle inputs, varianter og tilstande, også lange tekster og deaktiverede tilstande. Visningerne samles på udviklingssiden \texttt{/peer/components} og er gengivet i HTML-bilaget.
+\end{itemize}
+
+\subsubsection{Byggerækkefølge}
+Rækkefølgen er styret af mockupene. Først byggedes det, der skulle til for at vise ét opgavekort, og derefter det, de næste views kræver:
+\begin{enumerate}
+    \item \textbf{Grundelementer:} Button, Icon, Select og SegmentedControl.
+    \item \textbf{Opgavekortet:} Badge, Divider, Link, Card, Price og IconBadge samt TaskCard som feature-komponent.
+    \item \textbf{Formularer:} HelperText, TextInput, TextArea, Checkbox, RadioGroup, Switch, SearchInput og CounterStepper. De dækker Opret opgave, Opret belønning og kontooprettelse.
+    \item \textbf{Feedback og overlays:} Alert, Toast, Loader, Tooltip, Dialog og Popover. De dækker indlæsnings-, fejl- og bekræftelsestilstandene fra UX-principperne.
+    \item \textbf{Navigation og identitet:} Breadcrumb, PageHeader, Avatar, Chip og Stepper.
+    \item \textbf{Komplekse komponenter:} Table (transaktionshistorik) og Calendar (dato for opgaver).
+    \item \textbf{Global styling:} Scrollbar.
+\end{enumerate}
+
+\subsubsection{Eksempel: Button}
+Button er den mest brugte komponent og viser mønsteret for hele biblioteket. API'et er bevidst lille:
+\begin{minted}{typescript}
+export type ButtonType = 'primary' | 'secondary' | 'tertiary';
+
+@Component({
+  selector: 'echo-button',
+  imports: [IconComponent],
+  templateUrl: './button.component.html',
+  styleUrl: './button.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ButtonComponent {
+  readonly label = input.required<string>();
+  readonly labelColor = input<string>('');
+  readonly buttonType = input<ButtonType>('primary');
+  readonly type = input<'button' | 'submit'>('button');
+  readonly trailingIcon = input('');
+  readonly disabled = input(false);
+  readonly clicked = output<void>();
+}
+\end{minted}
+Skabelonen er et almindeligt \texttt{<button>}-element. Varianten sættes som attributten \texttt{data-type}, og CSS'en vælger tokens ud fra den:
+\begin{minted}{css}
+button[data-type='primary'] {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+}
+button[data-type='secondary'] {
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-text);
+  border-color: currentColor;
+}
+button:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+\end{minted}
+Valgene bag komponenten:
+\begin{itemize}
+    \item \textbf{Tre varianter} giver en tydelig visuel rangorden. Der bør kun være én primær handling pr.\ arbejdstrin, jf.\ UX-principperne. Sekundær bruges til handlinger som ``Se opgave'', og tertiær bruges til mindre fremtrædende handlinger.
+    \item \textbf{Standardtypen er \texttt{button}}, ikke \texttt{submit}. Det forhindrer, at en knap i en formular utilsigtet indsender den.
+    \item \textbf{\texttt{trailingIcon}} blev tilføjet, fordi opgavekortets knap i mockupet har en pil.
+    \item \textbf{\texttt{labelColor}} er en kontrolleret undtagelse til farvevalg, eksempelvis rød tekst ved en farlig handling uden at skulle oprette en ny variant.
+    \item \textbf{Deaktiverede knapper} bruger det native \texttt{disabled}-attribut, så de hverken kan klikkes eller fokuseres, og \texttt{clicked} udsendes aldrig.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth,trim=0 90 200 0,clip]{IMG/BILAG/UIUX/button.png}
+    \caption{Testvisningen for Button med varianter, tilstande og ikon.}
+    \label{fig:ui-button}
+\end{figure}
+
+\subsubsection{Eksempel: TaskCard}
+TaskCard viser, hvordan et element fra mockupet bliver til en sammensat komponent. Kortet blev opdelt i dele, og hver del er en delt komponent:
+\begin{itemize}
+    \item \textbf{Card} med slots til header, body og footer giver rammen.
+    \item \textbf{IconBadge} viser opgavetypen, og \textbf{Badge} viser status.
+    \item \textbf{Link} viser afsenderen, så brugeren kan åbne profilen (V03).
+    \item \textbf{Divider} adskiller indhold fra handlinger.
+    \item \textbf{Price} viser beløb og enhed, eksempelvis ``250 kr.\ pr.\ person''.
+    \item \textbf{Button} (sekundær, ``Se opgave'' med pil) åbner opgavedetaljerne (V05).
+\end{itemize}
+TaskCard ligger i \texttt{features/tasks}, fordi den kender opgavens datamodel. Den har inputtet \texttt{task} og udsender \texttt{opened}. Status, ikon og antal ventende deltagere beregnes med \texttt{computed()}, og status oversættes via en fælles tabel i datamodellen (\texttt{TASK\_STATUS}) til en dansk tekst og en tone, eksempelvis ``Afventer svar'' (advarsel), ``Tildelt'' (info) og ``Udført'' (succes). Samme betegnelser bruges i statusfanerne i Mine opgaver, så de er ens overalt. Testvisningen afprøver også lange titler og beskrivelser, så knappen og prisen altid står på linje i bunden af kortet.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth,trim=0 840 190 0,clip]{IMG/BILAG/UIUX/taskcard.png}
+    \caption{Testvisningen for TaskCard med de tre statusværdier.}
+    \label{fig:ui-taskcard}
+\end{figure}
+
+\subsection{Opsamling}
+De fire dele hænger sammen. Views-analysen afgør, hvad der skal tegnes. Mockupene viser, hvilke elementer der gentages, og gennemgangen af dem afslører manglende funktioner og uklare formuleringer. Den centrale styling fastlægger det visuelle udtryk og de fælles tilgængelighedsregler ét sted. Komponentbiblioteket gør mockupenes gentagne elementer til genbrugelige komponenter, som kun bruger tokens. Når en ny side skal bygges, kan den derfor sættes sammen af eksisterende komponenter og får automatisk samme udseende og adfærd.
+
+De største åbne punkter er indløsningsflowet (V10), offentlige profiler (V03), om Opret opgave skal være en side eller en dialog, samt et eventuelt mørkt tema. Hverken mockups eller komponenter er endnu afprøvet med brugere.
 
 \end{document}

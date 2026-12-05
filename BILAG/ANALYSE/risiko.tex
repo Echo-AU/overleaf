@@ -93,7 +93,7 @@ Analysen systematiseres i en risikomatrix, hvor de enkelte risici tildeles en "r
     \rowcolor{gray!30}
     Risiko 2: Kritiske teknologiske begrænsninger opdages sent & Unlikely & Severe & \cellcolor{orange!50}Med Hi & Inden den endelige teknologiske arkitektur fastlægges, udarbejdes en gennemgående teknisk analyse og et tidligt Proof of Concept (PoC) på projektets mest komplekse funktion. \\
     \hline
-    Risiko 3: Visuelle rendering-fejl på tværs af forskellige browsere og skærmstørrelser & Possible & Minor & \cellcolor{green!50}Low Med & Der anvendes et responsivt CSS-framework. Mindre kosmetiske afvigelser accepteres systematisk (Risk Acceptance), så længe systemets kernefunktionalitet er intakt. \\
+    Risiko 3: Visuelle rendering-fejl på tværs af forskellige browsere og skærmstørrelser & Possible & Minor & \cellcolor{green!50}Low Med & Al styling samles i en central styling med design tokens og et eget komponentbibliotek, så responsivt layout håndteres ét sted. Mindre kosmetiske afvigelser accepteres systematisk (Risk Acceptance), så længe systemets kernefunktionalitet er intakt. \\
     \hline
     \rowcolor{gray!30}
     Risiko 4: Udfordringer med opsætning af cloud/deployment-miljø & Likely & Moderate & \cellcolor{yellow!30}Medium & Deployment-pipelinen opsættes i starten af projektet (eks. via GitHub Actions), så koden løbende integreres og testes \\
