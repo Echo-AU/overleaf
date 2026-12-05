@@ -894,7 +894,7 @@ Simon  & Peer         & Hjælp til flytning      & 2 & Rene  \\
 
 % ------------------------------------------------------------
 \scenarie{Opgaven bliver fuld -- resterende ansøgninger afvises automatisk (Organization-opgave)}
-\fejler{Når opgaven er fuld, forbliver de øvrige ansøgninger i status ``Afventer'', og Poster skal afvise dem manuelt (TODO i \texttt{TaskApplicationService.AcceptAsync}).}
+\fejler{Når opgaven er fuld, forbliver de øvrige ansøgninger i status ``Afventer'', og Poster skal afvise dem manuelt.\\
 \Givet{at Torben har publiceret ``Strandrensning i Aarhus'' med 2 maks. deltagere}
 \Og{Peers ``Simon'', ``Rene'' og ``Lasse'' har ansøgt til opgaven}
 \Og{Torben har valgt Simon som deltager}
@@ -980,7 +980,6 @@ Så deres indsats bliver anerkendt, og de modtager deres belønning
 
 % ------------------------------------------------------------
 \scenarie{Bedøm deltager -- bedømmelsen vises på deltagerens profil}
-\fejler{Bedømmelser gemmes, men Peerens gennemsnitlige bedømmelse og antal bedømmelser opdateres ikke endnu, da der ikke findes en Peer-entitet (TODO i \texttt{RatingService}).}
 \Givet{at Torben har bedømt Simon med 4 stjerner og Rene med 5 stjerner}
 \Naar{en anden bruger åbner Simons profil}
 \Saa{bliver Simons gennemsnitlige bedømmelse vist som 4,0 ud fra 1 bedømmelse}

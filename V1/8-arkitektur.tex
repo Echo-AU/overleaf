@@ -1,6 +1,7 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Arkitektur} % Logical View
-\subsection{Domænemodel}
+\subsection{Logical view}
+\subsubsection{Domænemodel}
 For at sikre, at softwaren afspejler virkeligheden, den skal understøtte, udarbejdes en domænemodel. På den måde dannes et overblik over Echo's domæne som helhed og den giver arkitekturen en stabil kerne at bygge omkring:
 
 \begin{figure}[H]
@@ -10,9 +11,15 @@ For at sikre, at softwaren afspejler virkeligheden, den skal understøtte, udarb
     \label{fig:DomainModel}
 \end{figure}
 
-Modellen er bygget op omkring en navneordsanalyse fra de tidligere beskrevet user stories, om en generalisering af Bruger, som har specialiseringerne Organisation, Peer og Belønningspartner. Opgavedomænet består af Opgave med specialiseringerne Organisationsopgave og Peer-opgave.\\
+Modellen er bygget op omkring en navneordsanalyse og opdeling af domæneområder, baseret på de tidligere beskrevet Epics. Dette resulterer i fire domæneområder med samme navn. Denne opdeling i bruger-, opgave-, belønnings- og betalingsdomæne danner udgangspunkt for systemets moduler og klasser.\\
 
-Forløbet går fra Ansøgning Bidrag Bedømmelse. Belønningsdomænet består af Belønning, Belønningskategori og Indløsning. Det økonomiske domæne følger dobbelt bogholderi: en Transaktion består af to Posteringer, der påvirker hver sin Konto. Transaktion er det centrale bindeled mellem domænerne, fordi den belønner bidrag, betaler for indløsninger og holder escrow for peer-opgaver. Denne opdeling i bruger-, opgave-, belønnings- og økonomidomæne danner udgangspunkt for systemets moduler og klasser.
+Bemærkelsesværdigt er generaliseringen Bruger, som har specialiseringerne Organisation, Peer og Belønningspartner. Opgavedomænet består af Opgave som generalisering med specialiseringerne Organisationsopgave og Peer-opgave. Det ses desuden her, hvordan betalingsdomænet fungerer som det centrale bindeled mellem domænerne:
+
+\begin{itemize}
+    \item Den indeholder brugerens konto (brugerdomæne)
+    \item Den holder escrow for peer-opgavens betaling (opgavedomæne)
+    \item Den belønner hvert bidrag
+\end{itemize}fordi den belønner bidrag, betaler for indløsninger og holder escrow for peer-opgaver.
 
 % Systemsevkensdiagrammer
 

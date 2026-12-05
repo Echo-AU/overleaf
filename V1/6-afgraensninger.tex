@@ -1,18 +1,26 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Afgrænsning}
 
-Projektet er afgrænset af den tid og de ressourcer, der er til rådighed i dette semester. Vi har derfor prioriteret de dele af platformen, der er nødvendige for at demonstrere kernekonceptet: at Contributors kan finde og udføre aktiviteter og opgaver, og at de bliver belønnet med enten Karma Koins eller betaling. Nedenstående funktionalitet er bevidst holdt uden for projektets omfang.
+Projektet er afgrænset af den tid og de ressourcer der er til rådighed i dette semester. Der er derfor prioriteret de dele af platformen, der er nødvendige for at demonstrere kernekonceptet: At Peers kan finde og udføre aktiviteter og opgaver, og at de bliver belønnet med enten Karma Koins eller kroner. Projektets MVP omfatter systemets Must-krav og nedenstående funktionalitet er bevidst holdt uden for projektets omfang. Afgrænsningen svarer til et ikke-funktionelt krav prioriteret som Won't i tabel~\ref{tab:moscow}, og kravet et angivet i overskriften. Den fulde begrundelse findes i Bilag $\rightarrow$ Agrænsning.
 
-\paragraph{Mobilapplikation.}
-Platformen udvikles udelukkende som en webapplikation. Vi udvikler ikke en selvstændig mobilapplikation til iOS eller Android, da det ville kræve et separat kodegrundlag, en anden udviklingsproces og distribution gennem app-butikker. Webapplikationen designes responsivt, så den kan anvendes fra en mobil browser, men vi tester ikke platformen på tværs af mobile styresystemer, og vi anvender ikke enhedsspecifikke funktioner som push-notifikationer eller kamera. Notifikationer i systemet vises derfor inde i webapplikationen.
+\paragraph{Mobilapplikation (IFK2.5).}
+Platformen udvikles udelukkende som en webapplikation, da en selvstændig app til iOS eller Android ville kræve et separat kodegrundlag og distribution gennem app-butikker. Webapplikationen kan anvendes fra en mobil browser (IFK2.3), men vi tester ikke på tværs af mobile styresystemer og anvender ikke enhedsspecifikke funktioner som push-notifikationer eller kamera.
 
-\paragraph{Sprogunderstøttelse.}
-Brugergrænsefladen udvikles udelukkende på ét sprog, og vi implementerer ikke en oversættelsesmekanisme eller mulighed for at skifte sprog. Afgrænsningen betyder også, at formater for dato, tid og valuta følger én fast konvention.
+\paragraph{Sprog og valuta (IFK2.2).}
+Brugergrænsefladen udvikles udelukkende på dansk, jf. IFK2.4, og der implementeres ikke en oversættelsesmekanisme eller mulighed for at skifte sprog. Dato, tid og beløb vises derfor efter dansk konvention. Platformen understøtter tilsvarende kun kroner (DKK), da flere valutaer ville kræve valutaveksling og dermed tage stilling til kursudsving mellem reservation og udbetaling af et beløb.
 
-\paragraph{Betalingsservice.}
-Vi integrerer ikke med en reel betalingsløsning som eksempelvis MobilePay, eller et kortbetalingssystem. En sådan integration ville medføre krav til sikkerhed, persondatabehandling og aftaler med en udbyder, som ligger uden for projektets rammer. I stedet mockes betalingsdelen: hver Contributor/Requester har en saldo på platformen, og ind- og udbetalinger simuleres ved, at beløbet skrives til eller trækkes fra denne saldo. Når en Requester opretter en opgave, reserveres beløbet i opgaven og overføres enten til den eller de Contributors, der har udført opgaven, eller tilbage til Requesteren, hvis opgaven annulleres. Systemet håndterer dermed beløb som data og ikke som rigtige pengeoverførsler. Af samme årsag er selve indløsningen af en reward hos en Reward Partner afgrænset til, at brugeren får vist en QR-kode. Vi udvikler ikke et system til at validere koden hos partneren.
+\paragraph{Betalingsudbyder (IFK1.8).}
+Der integreres ikke med en reel betalingsløsning som eksempelvis MobilePay eller et kortbetalingssystem, da det ville medføre krav til sikkerhed, persondatabehandling og en aftale med en udbyder, som ligger uden for projektets rammer. I stedet antages det, at brugeren har registreret et betalingskort hos udbyderen, så Echo aldrig håndterer kortoplysninger (PCI DSS).\newline
 
-\paragraph{Chatfunktion.}
-Vi udvikler ikke en chat eller anden form for direkte beskedudveksling mellem Contributors, Requesters og Organizations. Kommunikation mellem parterne understøttes i stedet gennem de oplysninger, der fremgår af opgaven eller aktiviteten, og gennem de kontaktoplysninger, brugerne vælger at angive på deres profil. En chatfunktion ville kræve håndtering af beskeder i realtid samt moderation af brugergenereret indhold, hvilket vurderes at være et selvstændigt delprojekt.
+Der er desuden fravalgt, at brugeren kan indbetale penge til sin saldo på forhånd. Kroner bruges kun til betalte opgaver, og det manglende beløb trækkes allerede, når opgaven offentliggøres, så en separat indbetaling ville ikke give brugeren en ny mulighed. 
+
+\paragraph{Indløsning af rewards.}
+Indløsningen af en reward er afgrænset til, at Karma Koins trækkes fra Peerens saldo, og at Peeren får vist en kode på otte tegn. Der udvikles ikke et system, hvor Reward Partneren validerer koden. Fordi Karma Koins trækkes ved indløsningen, kan en Peer ikke bruge de samme Karma Koins to gange, men platformen forhindrer ikke, at den samme kode fremvises hos partneren flere gange.
+
+\paragraph{Udstedelse af Karma Koins.}
+Karma Koins udstedes af platformen når en Organization godkender et bidrag, og der er ikke et loft over, hvor mange Karma Koins en Organization kan få udstedt. Der er blevet fravalgt et budget pr. Organization, da det ville kræve administration og fejlhåndtering, som ingen af projektets user stories dækker. Gruppen er bevidste om, at det åbner for misbrug af belønningssystemet. Da hver udstedelse registreres i ledgeren med reference til det godkendte bidrag, kan misbrug dog spores, og et loft kan tilføjes senere uden at ændre eksisterende posteringer.
+
+\paragraph{Chatfunktion (IFK1.7).}
+Projektet vil ikke indeholde en chat eller anden form for direkte beskedudveksling mellem brugerne. Kommunikation understøttes i stedet gennem beskrivelsen af opgaven eller aktiviteten og de kontaktoplysninger, brugerne vælger at angive på deres profil (US-03). En chatfunktion ville kræve håndtering af beskeder i realtid samt moderation af brugergenereret indhold, hvilket vurderes at være et selvstændigt delprojekt.
 
 \end{document}
