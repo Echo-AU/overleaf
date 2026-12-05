@@ -1,113 +1,245 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
-\section{Requirement Specification}
-For the requirement specifications, the group used Scrum's Epics \& User Stories.
+\section{Kravspecifikation}
+Til kravspecifikationen har gruppen anvendt Scrums Epics \& User Stories. De ikke-funktionelle krav er inddelt efter FURPS+, og alle krav er prioriteret efter MoSCoW-modellen. Den fulde kravspecifikation findes i Bilag $\rightarrow$ Kravspecifikation.
 
 \subsection{Funktionelle krav}
 
-\subsubsection{Aktør-Kontekst Diagram}
-Følgende diagram repræsenterer systemets forskellige aktører [Peer, Organization, Reward Partner]. Her skal en Peer anses som en rolle der kan påtage to forskellige funktioner - enten som en bidragsyder eller en bidragsanmoder. 
-
-\subsubsection{Epics}
-The following Epics have been defined for the developmenmt of a Echo MVP.
-\begin{itemize}
-    \item \textbf{Epic-1: AAA} - 
-    \item \textbf{Epic-2: BBB} - 
-    \item \textbf{Epic-3: CCC} - 
-\end{itemize}
-
-\subsubsection{User Stories}
+\subsubsection{Aktør-kontekst diagram}
+Følgende tabel beskriver systemets forskellige aktører [Peer, Organization, Reward Partner]. Her skal en Peer anses som en rolle, der kan påtage sig to forskellige funktioner - enten som bidragsyder eller som bidragsanmoder. \textbf{User} bruges som samlet betegnelse for alle aktører, og den, der har oprettet en opgave eller aktivitet, kaldes \textbf{Poster}.
 
 \begin{table}[H]
     \centering
-    \begin{tabularx}{\textwidth}{|l|r|}
+    \begin{tabularx}{\textwidth}{|l|X|}
         \hline
         \rowcolor{gray!50}
         \textbf{Aktør} & \textbf{Rolle} \\
         \hline
-        Admin & Rolle 1 \\
+        Peer & Privatperson, der opretter opgaver, når vedkommende har brug for hjælp, og udfører opgaver og frivillige aktiviteter for andre \\
         \hline
         \rowcolor{gray!20}
-        Organization & Rolle 2 \\
+        Organization & Forening, NGO, kommune mv., der opretter frivillige aktiviteter og belønner deltagerne med Karma Koins \\
         \hline
-        Aktør 2 & Rolle 2 \\
-        \hline
-        \rowcolor{gray!20}
-        Aktør 2 & Rolle 2 \\
-        \hline
-        Aktør 2 & Rolle 2 \\
+        Reward Partner & Virksomhed, der tilbyder belønninger, som kan indløses for Karma Koins \\
         \hline
     \end{tabularx}
     \caption{Aktører og deres roller}
     \label{tab:ac-diagram}
 \end{table}
 
+\subsubsection{Epics}
+Følgende Epics er defineret til udviklingen af en MVP af Echo.
 \begin{itemize}
-    \item \textbf{Epic-1: AAA}
+    \item \textbf{Epic-1: Konto} - Oprettelse af konto, login og vedligeholdelse af profil.
+    \item \textbf{Epic-2: Opgaver} - Oprettelse af opgaver og aktiviteter, ansøgning, accept og bedømmelse.
+    \item \textbf{Epic-3: Transaktioner} - Belønning med Karma Koins, betaling mellem Peers, saldo og udbetaling.
+    \item \textbf{Epic-4: Belønninger} - Oprettelse og indløsning af belønninger hos Reward Partners.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{IMG/BILAG/ac-diagram.png}
+    \caption{Aktører og deres relation til systemets Epics}
+    \label{fig:epics}
+\end{figure}
+
+\subsubsection{User Stories}
+
+\begin{itemize}
+    \item \textbf{Epic-1: Konto}
     \begin{itemize}
-        \item \textbf{US-1.1: ---}: \newline
-        Lorem ipsum
-        
-        \item \textbf{US-1.2: ---}: \newline
-        Lorem ipsum
-        
-        \item \textbf{US-1.3: ---}: \newline
-        Lorem ipsum
+        \item \textbf{US-01: Opret konto}: \newline
+        Som User skal jeg kunne oprette en konto som Peer eller Organization og verificere min email, så jeg har en profil, jeg kan anvende.
+
+        \item \textbf{US-02: Log ind}: \newline
+        Som User skal jeg kunne logge ind på min konto, så jeg kan deltage på platformen.
+
+        \item \textbf{US-03: Vedligehold profil}: \newline
+        Som User kan jeg vedligeholde en profil med relevante oplysninger om mig selv, så andre Peers og Organizations kan træffe en informeret beslutning om at interagere med mig.
     \end{itemize}
 
-    \item \textbf{Epic-2: BBB}
+    \item \textbf{Epic-2: Opgaver}
     \begin{itemize}
-        \item \textbf{US-2.1: ---}: \newline
-        Lorem ipsum
-        
+        \item \textbf{US-04a: Opret aktivitet}: \newline
+        Som Organization skal jeg kunne oprette og offentliggøre aktiviteter, så Peers kan finde og tilmelde sig dem for at bidrage til min organisations formål.
+
+        \item \textbf{US-04b: Opret opgave}: \newline
+        Som Peer bør jeg kunne oprette opgaver, der beskriver den hjælp, jeg har brug for, så andre Peers kan finde og tilmelde sig dem.
+
+        \item \textbf{US-05: Find og ansøg}: \newline
+        Som Peer skal jeg kunne gennemse tilgængelige opgaver fra Posters (Organization/Peer) og ansøge om dem, der er relevante for mig.
+
+        \item \textbf{US-06: Træk ansøgning tilbage}: \newline
+        Som Peer bør jeg kunne trække min ansøgning tilbage, hvis jeg ikke længere ønsker at deltage.
+
+        \item \textbf{US-07: Accepter ansøgninger}: \newline
+        Som Poster skal jeg kunne gennemgå ansøgninger og acceptere dem, jeg ønsker hjælp fra.
+
+        \item \textbf{US-08: Bedøm hjælpere}: \newline
+        Som Poster skal jeg kunne bedømme de Peers, der har hjulpet, når jeg afslutter en opgave.
     \end{itemize}
 
-    \item \textbf{Epic-3: CCC}
+    \item \textbf{Epic-3: Transaktioner}
     \begin{itemize}
-        \item \textbf{US-3.1: ---}: \newline
-        Lorem ipsum
-        
-        \item \textbf{US-3.2: ---}: \newline
-        Lorem ipsum
-        
-        \item \textbf{US-3.3: ---}: \newline
-        Lorem ipsum
+        \item \textbf{US-09: Beløn med Karma Koins}: \newline
+        Som Organization skal jeg kunne belønne en Peer med Karma Koins, når jeg godkender vedkommendes bidrag til en udført aktivitet, så den frivillige indsats anerkendes digitalt, uden at jeg skal benytte likvide midler.
+
+        \item \textbf{US-10: Betal for opgave}: \newline
+        Som Peer bør jeg kunne betale en anden Peer med rigtige penge for en udført opgave, så jeg nemt og sikkert kan kompensere den Peer, der har hjulpet mig.
+
+        \item \textbf{US-11: Saldo og historik}: \newline
+        Som User skal jeg kunne gennemgå min saldo og transaktionshistorik, så jeg har et overblik over mine tidligere handlinger.
+
+        \item \textbf{US-12: Udbetaling}: \newline
+        Som Peer bør jeg kunne udbetale mine kroner til min bankkonto, så jeg kan bruge pengene uden for Echo.
+    \end{itemize}
+
+    \item \textbf{Epic-4: Belønninger}
+    \begin{itemize}
+        \item \textbf{US-13: Administrer belønninger}: \newline
+        Som Reward Partner skal jeg kunne oprette, opdatere og tilbagetrække belønninger, så Peers kan indløse deres Karma Koins.
+
+        \item \textbf{US-14: Indløs belønning}: \newline
+        Som Peer skal jeg kunne gennemse og indløse tilgængelige belønninger, så jeg får goder for mit arbejde.
     \end{itemize}
 \end{itemize}
 
-\subsection{Non-functional Requirements}
+\subsection{Ikke-funktionelle krav}
 \begin{itemize}
     \item \textbf{Functionality}
     \begin{itemize}
-        \item \textbf{NFR1.1: AAA}: \newline
-        Lorem ipsum
+        \item \textbf{IFK1.1: Adgangskodebeskyttelse}: \newline
+        Adgangskoder skal lagres som salted hash vha. PBKDF2 eller stærkere.
 
-        \item \textbf{NFR1.2: BBB}: \newline
-        Lorem ipsum
+        \item \textbf{IFK1.2: Sessionshåndtering}: \newline
+        Systemet skal anvende token-baserede sessioner, der udløber efter 60 minutter.
+
+        \item \textbf{IFK1.3: Rollebaseret adgang}: \newline
+        Brugere skal kun have adgang til den funktionalitet, deres rolle giver ret til.
+
+        \item \textbf{IFK1.4: Email-verifikation}: \newline
+        En bruger skal bekræfte sin email, før vedkommende kan logge ind.
+
+        \item \textbf{IFK1.5: Log ud}: \newline
+        Når en bruger logger ud, kan alle brugerens sessioner på alle enheder ophøre.
+
+        \item \textbf{IFK1.6: Krypteret forbindelse}: \newline
+        Al kommunikation mellem frontend og backend kan ske over HTTPS.
+
+        \item \textbf{IFK1.7: Chatfunktionalitet}: \newline
+        Systemet skal ikke understøtte chat eller anden direkte beskedudveksling mellem brugerne.
+
+        \item \textbf{IFK1.8: Betalingsservice}: \newline
+        Systemet skal ikke integrere med en reel betalingsservice. Betalinger med rigtige penge mockes.
     \end{itemize}
 
     \item \textbf{Usability}
     \begin{itemize}
-        \item \textbf{NFR2.1: AAA}: \newline
-        Lorem ipsum
+        \item \textbf{IFK2.1: Intuitivt design}: \newline
+        En ny bruger skal intuitivt kunne navigere og anvende siden uden nogen form for introduktion.
+
+        \item \textbf{IFK2.2: Flere sprog}: \newline
+        Platformen skal ikke understøtte flere sprog eller automatisk oversættelse af indhold.
+
+        \item \textbf{IFK2.3: Mobilunderstøttelse}: \newline
+        Systemet kan understøttes i mobilvisning i browseren.
+
+        \item \textbf{IFK2.4: Fejlbeskeder}: \newline
+        Fejl skal vises for brugeren som forståelige beskeder på dansk.
+
+        \item \textbf{IFK2.5: Mobilapplikation}: \newline
+        Der skal ikke udvikles en mobilapplikation. Systemet tilgås udelukkende via browseren.
     \end{itemize}
 
     \item \textbf{Reliability}
     \begin{itemize}
-        \item \textbf{NFR3.1: AAA}: \newline
-        Lorem ipsum
+        \item \textbf{IFK3.1: Fejltolerance}: \newline
+        Systemet skal kunne håndtere fejl uden at crashe. Ved fejl er den tilhørende funktionalitet utilgængelig, mens resten af systemet fungerer som normalt.
+
+        \item \textbf{IFK3.2: Concurrency}: \newline
+        Samtidige ansøgninger kan håndteres, så en opgave ikke får flere deltagere, end den har plads til.
     \end{itemize}
 
     \item \textbf{Performance}
     \begin{itemize}
-        \item \textbf{NFR4.1: AAA}: \newline
-        Lorem ipsum
+        \item \textbf{IFK4.1: Sideindlæsningstid}: \newline
+        Systemet bør indlæse sider inden for 5 sekunder under normale netværksforhold.
+
+        \item \textbf{IFK4.2: API-responstid}: \newline
+        API-kald fra frontend til backend bør besvares inden for 500 ms.
+
+        \item \textbf{IFK4.3: Email-leveringstid}: \newline
+        Mails til brugeren bør leveres inden for 2 minutter.
     \end{itemize}
 
     \item \textbf{Supportability}
     \begin{itemize}
-        \item \textbf{NFR5.1: AAA}: \newline
-        Lorem ipsum
+        \item \textbf{IFK5.1: Dokumentation}: \newline
+        Systemet og dets API'er kan være dokumenteret på GitHub.
+
+        \item \textbf{IFK5.2: Testdækning}: \newline
+        Systemet bør have minimum 85\,\% testdækning for backenden.
+
+        \item \textbf{IFK5.3: Continuous Integration}: \newline
+        Hver pull request skal bygges og testes automatisk, før den kan merges.
+
+        \item \textbf{IFK5.4: Continuous Delivery}: \newline
+        En ny release skal automatisk bygges som Docker-images og udrulles uden manuelle trin.
+
+        \item \textbf{IFK5.5: Deployment}: \newline
+        Systemet skal køre som Docker-containere på Kubernetes, med den ønskede tilstand beskrevet i et GitOps-repository.
     \end{itemize}
 \end{itemize}
+
+\subsection{FURPS+}
+FURPS+ anvendes som en overordnet prioritering af de ikke-funktionelle kvalitetsområder. Prioriteringen foretages på en skala fra 1-5, hvor 5 angiver den højeste betydning for projektets succes.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|c|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Faktor} & \textbf{Vigtighed} & \textbf{Begrundelse} \\
+        \hline
+        Functionality & 3 & Echo består af flere sammenhængende kernefunktioner på tværs af aktørtyperne. Særligt adgangskontrol og korrekt håndtering af transaktioner er nødvendige for platformens tillids- og belønningsmekanismer. \\
+        \hline
+        \rowcolor{gray!20}
+        Usability & 5 & Echo henvender sig til en bred målgruppe med varierende tekniske kompetencer. En høj grad af brugervenlighed reducerer adgangsbarrieren og understøtter brugerengagement. \\
+        \hline
+        Reliability & 4 & Echo håndterer betalinger og Karma Koins, hvor fejl direkte påvirker brugernes tillid. Transaktioner skal behandles konsistent og sporbart, og fejl skal så vidt muligt isoleres. \\
+        \hline
+        \rowcolor{gray!20}
+        Performance & 1 & Platformen skal opleves responsiv, men forventes ikke at håndtere trafik på produktionsskala i MVP-fasen. Arkitekturen bør dog ikke forhindre senere skalering. \\
+        \hline
+        Supportability & 2 & Echo skal kunne videreudvikles med nye aktørtyper, aktiviteter og belønninger. Kodebasen skal derfor være modulær, veldokumenteret og testbar. \\
+        \hline
+    \end{tabularx}
+    \caption{FURPS+ prioritering for Echo}
+    \label{tab:furps}
+\end{table}
+
+\subsection{MoSCoW}
+Tabellen nedenfor viser prioriteringen af user stories og ikke-funktionelle krav efter MoSCoW-modellen.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|X|X|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Must} & \textbf{Should} & \textbf{Could} & \textbf{Won't} \\
+        \hline
+        US-01, US-02, US-04a, US-05, US-07, US-08, US-09, US-11, US-13, US-14
+        & US-04b, US-06, US-10, US-12
+        & US-03
+        & \\
+        \hline
+        IFK1.1, IFK1.2, IFK1.3, IFK1.4, IFK2.1, IFK2.4, IFK3.1, IFK5.3, IFK5.4, IFK5.5
+        & IFK2.3, IFK4.1, IFK4.2, IFK4.3, IFK5.1
+        & IFK1.5, IFK1.6, IFK3.2, IFK5.2
+        & IFK1.7, IFK1.8, IFK2.2, IFK2.5 \\
+        \hline
+    \end{tabularx}
+    \caption{MoSCoW-prioritering af user stories og ikke-funktionelle krav}
+    \label{tab:moscow}
+\end{table}
 
 \end{document}
