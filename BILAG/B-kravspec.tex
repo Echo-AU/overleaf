@@ -320,20 +320,37 @@ Forneden er et eksempel. Skal rettes til som vi inddeler resten
     \label{tab:moscow}
 \end{table}
 
-\section{Afgrænsning}
+\subsubsection{Brugergrænseflade}
+For at præcisere hvordan de funktionelle krav skal opleves af brugeren, har gruppen udarbejdet skitser af udvalgte skærmbilleder i Excalidraw. Skitserne er bevidst holdt simple og viser layout og placering af centrale elementer som lister, knapper og saldooversigter. Formålet er at skabe en fælles forståelse af platformens centrale områder, inden de implementeres. Da Usability er prioriteret højest i FURPS+ (tabel~\ref{tab:furps}), er skitserne desuden lavet med udgangspunkt i IFK2.1, så en ny bruger kan anvende siden uden introduktion.
 
-Projektet er afgrænset af den tid og de ressourcer, der er til rådighed i dette semester. Vi har derfor prioriteret de dele af platformen, der er nødvendige for at demonstrere kernekonceptet: at Contributors kan finde og udføre aktiviteter og opgaver, og at de bliver belønnet med enten Karma Koins eller betaling. Nedenstående funktionalitet er bevidst holdt uden for projektets omfang.
+Følgende to skærmbilleder er udvalgt, da de dækker platformens to kerneområder: at finde og udføre opgaver, og at blive belønnet for dem. Skitser af de øvrige skærmbilleder findes i Bilag $\rightarrow$ Kravspecifikation.
 
-\paragraph{Mobilapplikation.}
-Platformen udvikles udelukkende som en webapplikation. Vi udvikler ikke en selvstændig mobilapplikation til iOS eller Android, da det ville kræve et separat kodegrundlag, en anden udviklingsproces og distribution gennem app-butikker. Webapplikationen designes responsivt, så den kan anvendes fra en mobil browser, men vi tester ikke platformen på tværs af mobile styresystemer, og vi anvender ikke enhedsspecifikke funktioner som push-notifikationer eller kamera. Notifikationer i systemet vises derfor inde i webapplikationen.
 
-\paragraph{Sprogunderstøttelse.}
-Brugergrænsefladen udvikles udelukkende på ét sprog, og vi implementerer ikke en oversættelsesmekanisme eller mulighed for at skifte sprog. Afgrænsningen betyder også, at formater for dato, tid og valuta følger én fast konvention.
+\paragraph{Find opgaver}
+Figur~\ref{fig:ui-find-opgaver} viser oversigten, hvor en \textbf{Peer} kan gennemse tilgængelige opgaver og aktiviteter fra \textbf{Posters}. 
 
-\paragraph{Betalingsservice.}
-Vi integrerer ikke med en reel betalingsløsning som eksempelvis MobilePay, eller et kortbetalingssystem. En sådan integration ville medføre krav til sikkerhed, persondatabehandling og aftaler med en udbyder, som ligger uden for projektets rammer. I stedet mockes betalingsdelen: hver Contributor/Requester har en saldo på platformen, og ind- og udbetalinger simuleres ved, at beløbet skrives til eller trækkes fra denne saldo. Når en Requester opretter en opgave, reserveres beløbet i opgaven og overføres enten til den eller de Contributors, der har udført opgaven, eller tilbage til Requesteren, hvis opgaven annulleres. Systemet håndterer dermed beløb som data og ikke som rigtige pengeoverførsler. Af samme årsag er selve indløsningen af en reward hos en Reward Partner afgrænset til, at brugeren får vist en QR-kode. Vi udvikler ikke et system til at validere koden hos partneren.
 
-\paragraph{Chatfunktion.}
-Vi udvikler ikke en chat eller anden form for direkte beskedudveksling mellem Contributors, Requesters og Organizations. Kommunikation mellem parterne understøttes i stedet gennem de oplysninger, der fremgår af opgaven eller aktiviteten, og gennem de kontaktoplysninger, brugerne vælger at angive på deres profil. En chatfunktion ville kræve håndtering af beskeder i realtid samt moderation af brugergenereret indhold, hvilket vurderes at være et selvstændigt delprojekt.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{IMG/BILAG/brugergraenseflaedesketch/findopgave.png}
+    \caption{Skitse af skærmbilledet ``Find opgaver''}
+    \label{fig:ui-find-opgaver}
+\end{figure}
+Øverst er en søgelinje, hvor der kan søges på titel, sted eller organisation, samt en dropdown til filtrering. Under dette vises antallet af tilgængelige opgaver. \newline
+
+Hver opgave vises som et kort med titel, Poster, beskrivelse, lokation og tidsrum, så en peer har relevant information om en aktivitet uden nødvendigvis at skulle klikke ind på den. Et mærkat viser derudover også om opgaven er \textit{Frivillig} eller \textit{Betalt}, og belønningen vises enten i Karma Koins (KK) eller kronter (DKK). På den måde kan aktiviteter fra de forskellige postere vises i samme oversigt, mens det stadig er tydeligt for brugeren, hvilken type hjælp der er tale om. 
+
+\paragraph{Saldo og historik}
+Figur~\ref{fig:ui-saldo} viser transaktionsoversigten, hvor en \textbf{User} kan gennemgå sin saldo og transaktionshistorik (\textcolor{green!60!black}{US-11}). 
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{IMG/BILAG/brugergraenseflaedesketch/saldo.png}
+    \caption{Skitse af skærmbilledet ``Saldo og historik''}
+    \label{fig:ui-saldo}
+\end{figure}
+
+Øverst vises saldoen for Karma Koins og kroner hver for sig, da de to valutaer ikke kan veksles til hinanden. Herunder er en list over brugerens transaktioner med handling, dato, bekøb og status. Beløb der lægges til saldoen vises med grønt, og beløb der trækkes fra, vises med rødt. Status viser om en transaktion er gennemført, afventer eller er fejlet. Hver række kan foldes ud, så brugeren kan se flere detaljer om transaktionen. 
 
 \end{document}

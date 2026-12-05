@@ -389,7 +389,7 @@ Sidetyperne blev tegnet som wireframes i Excalidraw, hvor den håndtegnede stil 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{IMG/BILAG/UIUX/mocks/con-req.png}
+     \includegraphics[width=\textwidth]{IMG/BILAG/UIUX/mocks/con-req.png}
     \caption{Mock UI for Contributor og Requester. Grøn tekst er kommentarer fra gruppens gennemgang.}
     \label{fig:v1-mock-conreq}
 \end{figure}
@@ -414,25 +414,14 @@ Komponentbiblioteket består af 33 genbrugelige Angular-komponenter. De er stand
 \paragraph{Eksempel: fra mockup til opgavekort}
 Opgavekortet i mockupet blev opdelt i dele, og hver del blev en delt komponent: \textbf{Card} giver rammen med header, body og footer, \textbf{IconBadge} viser opgavetypen, \textbf{Badge} viser status, \textbf{Link} viser afsenderen, \textbf{Divider} adskiller indhold fra handlinger, \textbf{Price} viser beløb og enhed, og \textbf{Button} åbner opgaven. TaskCard sætter delene sammen og ligger under \texttt{features/tasks}, fordi den kender opgavens datamodel. Status oversættes via en fælles tabel til en dansk tekst og en tone, så ``Afventer svar'', ``Tildelt'' og ``Udført'' vises ens overalt (figur~\ref{fig:v1-taskcard}).
 
-Button er den grundlæggende komponent, og dens API er bevidst lille:
-\begin{minted}{typescript}
-export class ButtonComponent {
-  readonly label = input.required<string>();
-  readonly buttonType = input<'primary' | 'secondary' | 'tertiary'>('primary');
-  readonly type = input<'button' | 'submit'>('button');
-  readonly trailingIcon = input('');
-  readonly disabled = input(false);
-  readonly clicked = output<void>();
-}
-\end{minted}
-De tre varianter giver en tydelig rangorden, så hvert arbejdstrin kan have én primær handling. Standardtypen er \texttt{button}, så en knap i en formular ikke indsender den ved en fejl, og \texttt{trailingIcon} blev tilføjet, fordi opgavekortets knap i mockupet har en pil. Varianten sættes som en attribut, og CSS'en vælger de tilsvarende tokens. Knappen indeholder derfor ingen farver selv.
-
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.7\textwidth,trim=0 840 190 0,clip]{IMG/BILAG/UIUX/taskcard.png}
     \caption{TaskCard i komponentbibliotekets testvisning med de tre statusværdier.}
     \label{fig:v1-taskcard}
 \end{figure}
+
+De tre varianter giver en tydelig rangorden, så hvert arbejdstrin kan have én primær handling. Standardtypen er \texttt{button}, så en knap i en formular ikke indsender den ved en fejl, og \texttt{trailingIcon} blev tilføjet, fordi opgavekortets knap i mockupet har en pil. Varianten sættes som en attribut, og CSS'en vælger de tilsvarende tokens. Knappen indeholder derfor ingen farver selv.
 
 \subsubsection{Opsamling}
 De tre dele hænger sammen: Mockupene viser, hvad der skal bygges, og hvilke elementer der gentages. Den centrale styling fastlægger udtrykket og tilgængelighedsreglerne ét sted, og komponentbiblioteket gør de gentagne elementer til genbrugelige komponenter. En ny side kan derfor sættes sammen af eksisterende komponenter og får automatisk samme udseende og adfærd. De største åbne punkter er indløsningsflowet for belønninger, offentlige profiler og en afprøvning af mockupene med brugere.

@@ -1,7 +1,7 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Arkitektur} % Logical View
 \subsection{Domænemodel}
-En domænemodel er udabejdet for at danne et overblik over Echo's domæne som helhed. Den er til for, at softwaren afspejler virkeligheden, den skal understøtte, og den giver arkitekturen en stabil kerne at bygge omkring.
+For at sikre, at softwaren afspejler virkeligheden, den skal understøtte, udarbejdes en domænemodel. På den måde dannes et overblik over Echo's domæne som helhed og den giver arkitekturen en stabil kerne at bygge omkring:
 
 \begin{figure}[H]
     \centering
@@ -9,6 +9,10 @@ En domænemodel er udabejdet for at danne et overblik over Echo's domæne som he
     \caption{Domænemodel for Echo}
     \label{fig:DomainModel}
 \end{figure}
+
+Modellen beskriver de centrale begreber og deres relationer uden at tage stilling til teknologi. Modellen er bygget op om en generalisering af Bruger, som har specialiseringerne Organisation, Peer og Belønningspartner. Opgavedomænet består af Opgave med specialiseringerne Organisationsopgave og Peer-opgave.\\
+
+Forløbet går fra Ansøgning over Bidrag til Bedømmelse. Belønningsdomænet består af Belønning, Belønningskategori og Indløsning. Det økonomiske domæne følger dobbelt bogholderi: en Transaktion består af to Posteringer, der påvirker hver sin Konto. Transaktion er det centrale bindeled mellem domænerne, fordi den belønner bidrag, betaler for indløsninger og holder escrow for peer-opgaver. Denne opdeling i bruger-, opgave-, belønnings- og økonomidomæne danner udgangspunkt for systemets moduler og klasser.
 
 % Systemsevkensdiagrammer
 
