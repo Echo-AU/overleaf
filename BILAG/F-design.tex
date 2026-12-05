@@ -1,5 +1,183 @@
-\documentclass[../main.tex]{subfiles}\begin{document}
+\documentclass[../main.tex]{subfiles}
+% Kun til dette bilag: liggende side til ER-diagrammet
+\usepackage{pdflscape}
+\begin{document}
 \section{Metode og process}
 
 \section{Data view}
+\label{sec:f-data-view}
+Data view beskriver, hvordan data er struktureret og opbevaret i Echo. Afsnittet tager udgangspunkt i backenden, da det er her data ejes, valideres og gemmes. Frontenden har ingen egen persistens; den modtager data som JSON fra API'et og spejler API'ets DTO'er i TypeScript-typer.
+
+Afsnittet er bygget op i fire dele. Først beskrives, hvordan databasen bygges og vedligeholdes ud fra koden. Derefter gennemgås ER-diagrammet og tabellerne modul for modul. Dernæst følger de tværgående valg for nøgler, typer og integritet, og til sidst hvordan data formes, når det forlader backenden. Afslutningsvis sammenholdes ER-diagrammet med den implementerede kode.
+
+% =====================================================================
+\subsection{Fra domænemodel til database}
+Databasen er PostgreSQL, og den tilgås med Entity Framework Core og Npgsql-provideren. Modellen er \emph{code first}: Domæneklasserne (eksempelvis \texttt{Task}, \texttt{Transaction} og \texttt{Reward}) er kilden, og hver tabel er beskrevet i en konfigurationsklasse, der implementerer \texttt{IEntityTypeConfiguration<T>}. Konfigurationen fastlægger nøgler, længder, præcision, indekser, relationer og CHECK-constraints. Ud fra den genererer EF Core migrations, som er versioneret sammen med koden.
+
+Backenden er en Modular Monolith (ADR 0003), og det afspejles direkte i databasen. Hvert modul har sin egen \texttt{DbContext}, sit eget PostgreSQL-skema og sine egne migrations (tabel~\ref{tab:f-skemaer}). API-værten anvender alle fire modulers migrations ved opstart, så databasen altid svarer til den kode, der kører.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llP{7.4cm}@{}}
+\toprule
+\textbf{Modul} & \textbf{Skema} & \textbf{Tabeller} \\
+\midrule
+Users & \texttt{users} & ASP.NET Core Identity: \texttt{AspNetUsers}, \texttt{AspNetRoles}, \texttt{AspNetUserRoles} m.fl. \\
+Tasks & \texttt{tasks} & \texttt{Tasks}, \texttt{OrganizationTasks}, \texttt{PeerTasks}, \texttt{TaskCategories}, \texttt{TaskApplications}, \texttt{Contributions}, \texttt{Ratings} \\
+Payments & \texttt{payments} & \texttt{Accounts}, \texttt{Transactions}, \texttt{LedgerEntries} \\
+Rewards & \texttt{rewards} & \texttt{Rewards}, \texttt{RewardCategories} \\
+\bottomrule
+\end{tabular}
+\caption{Moduler, skemaer og tabeller.}
+\label{tab:f-skemaer}
+\end{table}
+
+Opdelingen betyder, at et modul kun må læse og skrive sine egne tabeller. Data, der krydser moduler, refereres udelukkende med id. Der findes derfor ingen foreign keys mellem skemaer: \texttt{Tasks.CreatedByUserId} peger på en bruger i \texttt{users}-skemaet, men databasen håndhæver det ikke. Inden for et skema bruges foreign keys normalt. Konsekvenserne er beskrevet under \hyperref[sec:f-tvaergaaende]{Tværgående valg}.
+
+% =====================================================================
+\subsection{ER-diagram}
+Figur~\ref{fig:f-er-diagram} viser systemets ER-diagram. Diagrammet er tegnet i Chen-notation med rudeformede relationer og kardinaliteter (1, N, M) samt cirkler for valgfri deltagelse. Hver entitet er vist som en tabel med kolonner, datatyper og markering af primærnøgle (PK), foreign key (FK) og unikhed (UQ). Farverne følger modulerne: grøn for Users, blå for Tasks, gul for interaktioner på opgaver (ansøgninger, bidrag og vurderinger), rød for Payments og lilla for Rewards. Enum-typer og constraints, der ikke kan ses af kolonnerne alene, er vist som noter.
+
+Diagrammet viser den logiske model på tværs af moduler. Relationer mellem moduler, eksempelvis \emph{User opretter Task}, er derfor logiske relationer, som i databasen er implementeret som et id uden foreign key.
+
+\begin{landscape}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth,height=0.93\textheight,keepaspectratio]{IMG/er-diagram.png}
+    \caption{ER-diagram for Echo.}
+    \label{fig:f-er-diagram}
+\end{figure}
+\end{landscape}
+
+% =====================================================================
+\subsection{Users}
+Brugere gemmes med ASP.NET Core Identity. \texttt{ApplicationUser} udvider Identitys bruger med to felter: \texttt{Name} (påkrævet, højst 100 tegn) og \texttt{Cvr} (valgfri, højst 8 tegn, unik), som kun bruges af Organizations. Identity leverer selv e-mail, password-hash, bekræftelse af e-mail og låsning af kontoen.
+
+Brugertyperne Peer, Organization, Reward Partner og Admin er ikke modelleret som selvstændige tabeller, men som Identity-roller. Rollerne er seedet med faste id'er i en migration, og koblingen mellem bruger og rolle er en N:M-relation gennem \texttt{AspNetUserRoles}. Valget betyder, at alle brugere har samme struktur, og at rettigheder kan tjekkes med rollebaseret autorisation uden opslag i ekstra tabeller. Prisen er, at rollespecifikke felter som \texttt{Cvr} ligger på den fælles brugertabel og er tomme for de andre roller.
+
+% =====================================================================
+\subsection{Tasks}
+\subsubsection{Specialisering af opgaver}
+En opgave er enten en \emph{Organization Task}, der belønnes med Karma Koins, eller en \emph{Peer Task}, der betales med kroner. Det er modelleret som en total og disjunkt specialisering med tabellen \texttt{Tasks} som fælles supertype og \texttt{OrganizationTasks} og \texttt{PeerTasks} som subtyper (\emph{table per type}). Subtyperne deler primærnøgle med deres opgave, så \texttt{TaskId} er både PK og FK, og en subtype slettes sammen med sin opgave (\texttt{ON DELETE CASCADE}).
+
+Fælles oplysninger som titel, beskrivelse, sted, tidsrum, status, kategori og maksimalt antal deltagere ligger i \texttt{Tasks}. Kun belønningen er forskellig og ligger i subtypen:
+\begin{itemize}
+    \item \texttt{OrganizationTasks.RewardPointsPerContributor} er et heltal med CHECK $\geq 1$.
+    \item \texttt{PeerTasks.RewardAmount} er \texttt{NUMERIC(12,2)} med CHECK mellem 10 og 50.000, og \texttt{Currency} skal være \texttt{DKK}. Kolonnen bruger den fælles \texttt{Asset}-enum, men en CHECK-constraint udelukker Karma Koins, da en Peer Task altid betales i kroner.
+\end{itemize}
+Alternativet var én tabel med nullable belønningskolonner for begge typer. Det ville gøre det muligt at gemme en opgave med begge eller ingen belønninger. Med separate subtyper har hver kolonne præcis én betydning og kan være \texttt{NOT NULL}.
+
+\subsubsection{Fra ansøgning til vurdering}
+Forløbet på en opgave er modelleret som en kæde af tabeller, hvor hvert trin kun kan opstå fra det forrige:
+\begin{enumerate}
+    \item \textbf{TaskApplication:} En Peer ansøger om en opgave. Et unikt indeks på (\texttt{TaskId}, \texttt{PeerId}) sikrer, at en Peer kun kan ansøge én gang pr.\ opgave, uanset hvad der siden sker med ansøgningen.
+    \item \textbf{Contribution:} Når en ansøgning accepteres, opstår et bidrag. \texttt{ApplicationId} er unik, så en ansøgning højst giver ét bidrag (1:1).
+    \item \textbf{Rating:} Når opgaven er udført, kan opgavestilleren vurdere bidraget. \texttt{ContributionId} er unik, så et bidrag vurderes højst én gang, og \texttt{Score} har CHECK mellem 1 og 5.
+\end{enumerate}
+Relationerne bruger \texttt{ON DELETE RESTRICT}, så en opgave med ansøgninger eller et bidrag med en vurdering ikke kan slettes ved en fejl. Kategorier (\texttt{TaskCategories}) har et unikt navn og kan heller ikke slettes, mens de er i brug.
+
+\subsubsection{Statusværdier}
+Opgaver, ansøgninger og bidrag har hver sin livscyklus, som er gemt som en enum (tabel~\ref{tab:f-enums}). Overgangene mellem værdierne styres af domæneklasserne, ikke af databasen.
+
+% =====================================================================
+\subsection{Payments}
+Payments-modulet ejer alle saldi i både Karma Koins og kroner. Modellen bygger på to arkitekturbeslutninger: En saldo gemmes aldrig, men er summen af posteringer (ADR 0001), og enhver bevægelse er en dobbeltpostering, der summerer til nul (ADR 0002).
+
+\subsubsection{Account}
+En konto er én saldo i én valuta (\texttt{Asset}: \texttt{KK} eller \texttt{DKK}), ikke en bruger. En Peer kan derfor have to konti. Ud over brugerkonti findes tre systemkonti uden ejer, som er seedet med faste id'er: udstedelseskontoen, som alle Karma Koins kommer fra, escrowkontoen, der holder kroner, mens en Peer Task er i gang, og en ekstern konto, der repræsenterer alt uden for Echo (kort og bankkonti). Reglerne håndhæves i databasen:
+\begin{itemize}
+    \item En CHECK-constraint kræver, at netop konti af typen \texttt{USER} har en ejer.
+    \item Et unikt indeks på (\texttt{OwnerUserId}, \texttt{Asset}) giver højst én konto pr.\ bruger pr.\ valuta.
+    \item Et filtreret unikt indeks på (\texttt{Type}, \texttt{Asset}) for konti uden ejer giver højst én systemkonto af hver slags. Det er nødvendigt, fordi PostgreSQL behandler \texttt{NULL}-værdier som forskellige i et almindeligt unikt indeks.
+\end{itemize}
+En brugers konto oprettes først ved den første overførsel til brugeren, i samme databasetransaktion som overførslen. Users-modulet behøver derfor ikke at vide, at Payments findes, og der kan ikke opstå en bruger, hvis kontooprettelse er gået tabt mellem to commits.
+
+\subsubsection{Transaction og LedgerEntry}
+En \texttt{Transaction} er én overførsel mellem to konti og består af præcis to \texttt{LedgerEntry}-rækker: en negativ på kontoen, værdien forlader, og en positiv på kontoen, den ankommer til. Domænemetoden \texttt{Transaction.Initiate} opretter altid begge posteringer på én gang og afviser beløb $\leq 0$, ens konti og konti i forskellig valuta. En saldo er summen af kontoens posteringer i bogførte (\texttt{POSTED}) transaktioner, og summen af alle posteringer i systemet er altid nul. Udstedelseskontoens saldo viser dermed direkte, hvor mange Karma Koins der er i omløb.
+
+Beløb gemmes som \texttt{NUMERIC(20,2)} sammen med valutaen. I koden er de en \texttt{Money}-værdi, som håndhæver det, kolonnen ikke kan: Karma Koins er hele enheder, og kroner har højst to decimaler.
+
+Transaktionen har en type (otte værdier, tabel~\ref{tab:f-enums}) og en status. Karma Koin-overførsler er \texttt{POSTED} med det samme, mens kroneoverførsler starter som \texttt{PENDING}, fordi en ekstern betalingsudbyder skal bekræfte dem. Ud over typen kan transaktionen pege på sin oprindelse: en opgave, et bidrag eller en indløsning. De tre kolonner er nullable, og en CHECK-constraint (\texttt{num\_nonnulls(...) <= 1}) sikrer, at højst én er udfyldt.
+
+\subsubsection{Integritet i databasen}
+Fordi ledgeren er kilden til alle saldi, er den beskyttet i flere lag, også mod fejl i koden:
+\begin{itemize}
+    \item \textbf{Ingen blanding af valutaer:} Konti og transaktioner har en alternativ nøgle på (\texttt{Id}, \texttt{Asset}). Posteringerne refererer til den med sammensatte foreign keys, så en postering ikke kan stå i en anden valuta end sin konto eller sin transaktion. EF Core kan ikke selv bygge nøglen fra et felt i \texttt{Money}, så den er skrevet som SQL i migrationen.
+    \item \textbf{Append-only:} En trigger afviser \texttt{UPDATE}, \texttt{DELETE} og \texttt{TRUNCATE} på posteringer. En rettelse er altid en ny, modsatrettet transaktion.
+    \item \textbf{Låste transaktioner:} En anden trigger forbyder sletning af transaktioner og tillader kun, at en \texttt{PENDING}-transaktion skifter status og tidspunkt. En CHECK-constraint kræver, at \texttt{PostedAt} er udfyldt, netop når status er \texttt{POSTED}.
+    \item \textbf{Idempotens:} \texttt{IdempotencyKey} er unik. Nøglen udledes af hændelsen, eksempelvis \texttt{task-reward:<contributionId>}, så et genforsøg finder den eksisterende overførsel i stedet for at betale to gange (ADR 0004).
+\end{itemize}
+Hver af de håndskrevne regler er dækket af en integrationstest, så de ikke forsvinder ubemærket, hvis migrations genereres igen.
+
+% =====================================================================
+\subsection{Rewards}
+Rewards-modulet har to tabeller. \texttt{RewardCategories} har et unikt navn. \texttt{Rewards} indeholder titel (højst 200 tegn), beskrivelse (højst 2000 tegn), pris i Karma Koins (\texttt{PriceKK}, CHECK $\geq 1$), kategori og status. En belønning slettes aldrig; når en Reward Partner fjerner den, får den status \texttt{WITHDRAWN}. Tidligere indløsninger kan dermed stadig pege på belønningen, og en kategori kan ikke slettes, så længe en belønning, også en tilbagetrukket, bruger den.
+
+Indløsning (\emph{Redemption}) er endnu ikke implementeret som en tabel. \texttt{Transactions.RedemptionId} og transaktionstypen \texttt{REWARD\_REDEMPTION} er forberedt, så indløsninger kan tilføjes uden at ændre ledgeren.
+
+% =====================================================================
+\subsection{Tværgående valg}
+\label{sec:f-tvaergaaende}
+\subsubsection{Nøgler og typer}
+\begin{itemize}
+    \item \textbf{UUID som primærnøgle:} Alle tabeller bruger UUID. Id'er kan dannes i applikationen, før rækken gemmes, og de afslører ikke, hvor mange rækker der findes. Nye id'er dannes som UUID version 7 (\texttt{Guid.CreateVersion7}), der er tidsordnede. Nye rækker havner derfor i slutningen af indekset frem for spredt, hvilket giver mindre fragmentering end tilfældige UUID'er.
+    \item \textbf{Enums som tekst:} Alle enums gemmes som tekst (\texttt{HasConversion<string>}) og ikke som tal. Rækkerne kan læses direkte i databasen, og det er ufarligt at tilføje eller omsortere værdier i koden.
+    \item \textbf{Tidspunkter i UTC:} Alle tidspunkter er \texttt{timestamptz} i UTC. \texttt{CreatedAt} får databasens \texttt{now()} som standard. For opgaver sætter \texttt{TasksDbContext} både \texttt{CreatedAt} og \texttt{UpdatedAt} fra samme \texttt{TimeProvider} ved hver gemning, så de kan styres i tests.
+    \item \textbf{Længder i databasen:} De fleste tekstfelter har en maksimal længde i databasen, der svarer til \texttt{[StringLength]}-valideringen på endpointenes requests. Databasen er dermed sidste forsvarslinje, hvis valideringen fejler.
+\end{itemize}
+
+\subsubsection{Ingen foreign keys mellem moduler}
+Fordi hvert modul har sit eget skema, kan databasen ikke sikre, at et bruger-id i \texttt{tasks}- eller \texttt{rewards}-skemaet findes. Det er accepteret af to grunde. Bruger-id'er i Tasks kommer fra den indloggede brugers token og findes derfor, når de skrives. Og der er endnu ingen funktion til at slette brugere; når den bygges, skal de moduler, der holder id'erne, håndtere sletningen.
+
+Konsekvensen er også, at et modul ikke kan joine på en anden moduls tabeller. Navne, der skal vises sammen med data fra et andet modul, gemmes derfor som et øjebliksbillede: \texttt{Tasks.PostedByName}, \texttt{TaskApplications.ApplicantName} og \texttt{Rewards.PartnerName}. Det er bevidst denormalisering. Navnet afspejler tidspunktet for oprettelsen og opdateres ikke, hvis brugeren senere skifter navn.
+
+\subsubsection{Samtidighed}
+Flere brugere kan handle på de samme data samtidig. Følgende greb sikrer, at data forbliver konsistente:
+\begin{itemize}
+    \item \textbf{Serializable isolation:} Accept af ansøgninger og vurdering af bidrag kører i transaktioner med isolationsniveauet \texttt{Serializable}. To samtidige accept kan derfor ikke begge passere kapacitetstjekket og overfylde en opgave.
+    \item \textbf{Rækkelås:} En overførsel fra en brugerkonto låser kontoen med \texttt{SELECT ... FOR UPDATE}, før saldoen tjekkes. To samtidige overførsler fra samme konto kan derfor ikke bruge den samme saldo to gange.
+    \item \textbf{Unikke indekser:} Hvor der ikke låses, er det unikke indeks den sidste vagt. Opretter to samtidige overførsler den samme konto eller bruger samme idempotensnøgle, slipper kun den ene igennem, og den anden genlæser resultatet.
+\end{itemize}
+
+\subsubsection{Enums}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lP{8.6cm}@{}}
+\toprule
+\textbf{Enum} & \textbf{Værdier} \\
+\midrule
+\texttt{TaskStatus} & DRAFT, OPEN, IN\_PROGRESS, COMPLETED, CANCELLED \\
+\texttt{ApplicationStatus} & PENDING, ACCEPTED, REJECTED, WITHDRAWN \\
+\texttt{ContributionStatus} & IN\_PROGRESS, COMPLETED, CANCELLED \\
+\texttt{Asset} & KK, DKK \\
+\texttt{AccountType} & USER, KARMA\_ISSUANCE, ESCROW, EXTERNAL \\
+\texttt{TransactionType} & TASK\_REWARD, REWARD\_REDEMPTION, ESCROW\_HOLD, ESCROW\_RELEASE, ESCROW\_REFUND, DEPOSIT, PAYOUT, ADJUSTMENT \\
+\texttt{TransactionStatus} & PENDING, POSTED, FAILED \\
+\texttt{RewardStatus} & ACTIVE, WITHDRAWN \\
+\bottomrule
+\end{tabular}
+\caption{Enums, der gemmes i databasen.}
+\label{tab:f-enums}
+\end{table}
+
+% =====================================================================
+\subsection{Data i API'et}
+Entiteterne sendes aldrig direkte ud af backenden. Hvert endpoint returnerer en DTO, defineret som en uforanderlig C\#-\texttt{record}. DTO'en former data efter, hvad klienten skal bruge, og skjuler den interne struktur. Eksempelvis samler \texttt{TaskDto} en opgave og dens subtype i ét objekt: Feltet \texttt{Kind} (\texttt{PEER} eller \texttt{ORGANIZATION}) angiver typen, og kun de relevante belønningsfelter er udfyldt. DTO'en indeholder også afledte værdier som kategoriens navn og antallet af aktive bidrag (\texttt{ContributorCount}), så frontenden ikke skal lave flere kald.
+
+Lister, eksempelvis opgaver, ansøgninger og transaktionshistorik, returneres som JSON-arrays af DTO'er. Saldi gemmes ikke, men beregnes ved hver forespørgsel som summen af posteringer og sendes som ét tal pr.\ valuta (\texttt{BalanceResponse} med \texttt{KarmaKoins} og \texttt{Kroner}). Frontenden har tilsvarende TypeScript-typer, så den samme struktur er beskrevet i begge ender af API'et.
+
+% =====================================================================
+\subsection{ER-diagram og kode}
+ER-diagrammet blev tegnet før og under implementeringen og er derfor gennemgået felt for felt mod EF Core-konfigurationerne. Koden er behandlet som kilden, og diagrammet i figur~\ref{fig:f-er-diagram} er rettet til at følge den:
+\begin{itemize}
+    \item \textbf{User:} \texttt{name} og \texttt{cvr} (unik) er tilføjet, og \texttt{email\_verification\_token}, \texttt{created\_at}, \texttt{updated\_at} og \texttt{is\_admin} er fjernet. E-mailbekræftelse er Identitys \texttt{email\_confirmed}, og admin er en rolle.
+    \item \textbf{Role:} Tabellen viser nu Identitys roller med \texttt{id} og et unikt \texttt{name}. Koblingen til brugere er N:M-relationen \emph{har}, som i databasen er tabellen \texttt{AspNetUserRoles}.
+    \item \textbf{Task og TaskApplication:} \texttt{location}, \texttt{time\_slot} og \texttt{posted\_by\_name} på \texttt{Task} samt \texttt{applicant\_name} på \texttt{TaskApplication} er tilføjet.
+    \item \textbf{PeerTask:} \texttt{currency} bruger den fælles \texttt{ASSET}-enum i stedet for \texttt{VALUTA}.
+    \item \textbf{Relationer på tværs af moduler:} En note forklarer, at FK-kolonner, der peger ind i et andet modul, er logiske referencer uden foreign key-constraint, jf.\ ADR 0003.
+\end{itemize}
+Payments- og Rewards-delen svarede allerede til koden. Indløsning (\emph{Redemption}) er ikke tegnet, da den endnu ikke findes i koden.
+
 \end{document}

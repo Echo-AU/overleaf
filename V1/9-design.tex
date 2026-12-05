@@ -13,14 +13,44 @@
 % REST - minimal API
 
 \subsection{Data view}
-% Data view
-% ER diagrammer - TODO: erstat med opdatering når nowack har fixet sit User
+\label{sec:v1-data-view}
+Data view beskriver, hvordan data er struktureret og opbevaret i Echo. Fokus er på backenden, som ejer og gemmer alle data; frontenden har ingen egen persistens og arbejder kun med de DTO'er, API'et returnerer. Den fulde gennemgang af alle tabeller, constraints og datatyper findes i Bilag F -- Design.
+
+\subsubsection{Database og moduler}
+Data gemmes i PostgreSQL og tilgås med Entity Framework Core. Modellen er \emph{code first}: Domæneklasserne er kilden, hver tabel er konfigureret i en \texttt{IEntityTypeConfiguration}, og databasen bygges og opdateres med versionerede migrations, som anvendes ved opstart.
+
+Arkitekturvalget af en Modular Monolith afspejles direkte i databasen. Hvert modul har sin egen \texttt{DbContext} og sit eget skema: \texttt{users}, \texttt{tasks}, \texttt{payments} og \texttt{rewards}. Et modul må kun skrive i sit eget skema, og data, der krydser moduler, refereres kun med id. Der er derfor ingen foreign keys mellem skemaer. Det giver klare ejerskabsgrænser, så eksempelvis kun Payments kan ændre en saldo, men det betyder også, at databasen ikke kan sikre, at et bruger-id i \texttt{tasks} findes. Navne, der skal vises på tværs af moduler, gemmes derfor som et øjebliksbillede, eksempelvis \texttt{PostedByName} på en opgave.
+
+\subsubsection{ER-diagram}
+Figur~\ref{fig:er-diagram} viser systemets ER-diagram i Chen-notation. Farverne angiver modulerne: grøn for Users, blå for Tasks, gul for interaktioner på opgaver, rød for Payments og lilla for Rewards. Diagrammet er gennemgået mod koden, så det viser de tabeller og felter, der faktisk findes i databasen.
+
 \begin{figure}[H]
     \centering
      \includegraphics[width=\textwidth]{IMG/er-diagram}
-    \caption{ER diagram for Echo systemet}
+    \caption{ER-diagram for Echo.}
     \label{fig:er-diagram}
 \end{figure}
+
+De vigtigste designvalg i modellen er:
+\begin{itemize}
+    \item \textbf{Roller frem for subtyper af brugere:} Peer, Organization, Reward Partner og Admin er roller i ASP.NET Core Identity og ikke selvstændige tabeller. Alle brugere har derfor samme struktur, og rettigheder tjekkes med rollebaseret autorisation.
+    \item \textbf{Specialisering af opgaver:} En opgave er enten en Organization Task, der belønnes med Karma Koins, eller en Peer Task, der betales med kroner. Fælles felter ligger i \texttt{Tasks}, og belønningen ligger i en subtype, som deler primærnøgle med opgaven. Dermed kan en opgave ikke have begge eller ingen belønninger.
+    \item \textbf{Fra ansøgning til vurdering:} \texttt{TaskApplication}, \texttt{Contribution} og \texttt{Rating} danner en kæde, hvor unikke nøgler sikrer, at en Peer kun ansøger én gang pr.\ opgave, at en ansøgning højst giver ét bidrag, og at et bidrag højst vurderes én gang.
+    \item \textbf{Saldi som ledger:} En saldo gemmes aldrig. Hver værdibevægelse er en \texttt{Transaction} med præcis to \texttt{LedgerEntry}-rækker, en negativ og en positiv, som summerer til nul. En saldo er summen af kontoens posteringer. En konto er én saldo i én valuta, så Karma Koins og kroner aldrig blandes, og systemkonti for udstedelse, escrow og eksterne betalinger gør, at værdi aldrig opstår ud af ingenting.
+\end{itemize}
+
+\subsubsection{Dataintegritet}
+Fordi Echo håndterer saldi i både Karma Koins og kroner, håndhæves de vigtigste regler i selve databasen og ikke kun i koden:
+\begin{itemize}
+    \item CHECK-constraints sikrer gyldige værdier, eksempelvis at en vurdering er mellem 1 og 5, og at en Peer Task betales i kroner.
+    \item Sammensatte foreign keys på (\texttt{Id}, \texttt{Asset}) gør det umuligt at bogføre en postering i en anden valuta end kontoen.
+    \item Triggere gør posteringer append-only: En rettelse er altid en ny, modsatrettet transaktion, så historikken bevares.
+    \item En unik idempotensnøgle på hver transaktion sikrer, at et genforsøg ikke betaler to gange.
+\end{itemize}
+Samtidige handlinger håndteres med transaktioner. Accept af ansøgninger og vurderinger kører med isolationsniveauet \texttt{Serializable}, så to samtidige accept ikke kan overfylde en opgave. En overførsel låser afsenderens konto med \texttt{SELECT ... FOR UPDATE}, så den samme saldo ikke kan bruges to gange. Dermed opfylder datamodellen det krav, der var styrende for valget af PostgreSQL i analysen: at opgavestatus, saldo og transaktionshistorik altid er konsistente.
+
+\subsubsection{Data i API'et}
+Entiteterne sendes aldrig direkte ud af backenden. Hvert endpoint returnerer en DTO, som er en uforanderlig C\#-\texttt{record}. \texttt{TaskDto} samler eksempelvis en opgave og dens subtype i ét objekt med feltet \texttt{Kind} og afledte værdier som kategorinavn og antal deltagere. Lister returneres som JSON-arrays af DTO'er, og frontenden har tilsvarende TypeScript-typer.
 
 % Security view
 
