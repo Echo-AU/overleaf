@@ -26,14 +26,16 @@ Følgende tabel beskriver systemets forskellige aktører [Peer, Organization, Re
     \label{tab:ac-diagram}
 \end{table}
 
+
 \subsubsection{Epics}
-Følgende Epics er defineret til udviklingen af en MVP af Echo.
-\begin{itemize}
-    \item \textbf{Epic-1: Konto} - Oprettelse af konto, login og vedligeholdelse af profil.
-    \item \textbf{Epic-2: Opgaver} - Oprettelse af opgaver og aktiviteter, ansøgning, accept og bedømmelse.
-    \item \textbf{Epic-3: Transaktioner} - Belønning med Karma Koins, betaling mellem Peers, saldo og udbetaling.
-    \item \textbf{Epic-4: Belønninger} - Oprettelse og indløsning af belønninger hos Reward Partners.
-\end{itemize}
+Følgende Epics er opsat til at inddele udviklingen af projektet i:
+
+\begin{enumerate}
+    {\color{blue}\item Registrering og vedligeholdelse af konto}
+    {\color{red}\item Opgaver}
+    {\color{green!60!black}\item Transaktioner}
+    {\color{yellow!60!black}\item Belønninger}
+\end{enumerate}
 
 \begin{figure}[H]
     \centering
@@ -43,65 +45,56 @@ Følgende Epics er defineret til udviklingen af en MVP af Echo.
 \end{figure}
 
 \subsubsection{User Stories}
+Forneden er de user stories, som projektet skal kunne opfylde, inddelt i de opsatte Epics. \textbf{User} bruges som samlet betegnelse for alle typer af brugere i scenarier, hvor alle kan udnytte user storien.
 
-\begin{itemize}
-    \item \textbf{Epic-1: Konto}
-    \begin{itemize}
-        \item \textbf{US-01: Opret konto}: \newline
-        Som User skal jeg kunne oprette en konto som Peer eller Organization og verificere min email, så jeg har en profil, jeg kan anvende.
+\subsubsection*{\color{blue}Epic 1 -- Registrering og vedligeholdelse af konto}
+\paragraph{US-01}
+Som \textbf{User} skal jeg kunne oprette en konto som \textbf{Peer} eller \textbf{Organization} og verificere min email, så jeg har en profil jeg kan anvende.
 
-        \item \textbf{US-02: Log ind}: \newline
-        Som User skal jeg kunne logge ind på min konto, så jeg kan deltage på platformen.
+\paragraph{US-02}
+Som \textbf{User} skal jeg kunne logge ind på min konto, så jeg kan deltage på platformen.
 
-        \item \textbf{US-03: Vedligehold profil}: \newline
-        Som User kan jeg vedligeholde en profil med relevante oplysninger om mig selv, så andre Peers og Organizations kan træffe en informeret beslutning om at interagere med mig.
-    \end{itemize}
+\paragraph{US-03}
+Som \textbf{User} kan jeg vedligeholde en profil med relevante oplysninger om mig selv, så andre \textbf{Peers} og \textbf{Organizations} kan træffe en informeret beslutning om at interagere med mig.
 
-    \item \textbf{Epic-2: Opgaver}
-    \begin{itemize}
-        \item \textbf{US-04a: Opret aktivitet}: \newline
-        Som Organization skal jeg kunne oprette og offentliggøre aktiviteter, så Peers kan finde og tilmelde sig dem for at bidrage til min organisations formål.
+\subsubsection*{\color{red}Epic 2 -- Opgaver}
+\paragraph{US-04a}
+Som en \textbf{Organization} skal jeg kunne oprette og offentliggøre aktiviteter, så \textbf{Contributors} kan finde og tilmelde sig dem for at bidrage til min organisations formål.
 
-        \item \textbf{US-04b: Opret opgave}: \newline
-        Som Peer bør jeg kunne oprette opgaver, der beskriver den hjælp, jeg har brug for, så andre Peers kan finde og tilmelde sig dem.
+\paragraph{US-04b}
+Som \textbf{Peer} bør jeg kunne oprette opgaver, der beskriver den hjælp, jeg har brug for, så \textbf{Contributors} kan finde og tilmelde sig dem.
 
-        \item \textbf{US-05: Find og ansøg}: \newline
-        Som Peer skal jeg kunne gennemse tilgængelige opgaver fra Posters (Organization/Peer) og ansøge om dem, der er relevante for mig.
+\paragraph{US-05}
+Som en \textbf{Peer} skal jeg kunne gennemse tilgængelige opgaver fra \textbf{Posters (Org/Peer)}, og ansøge til dem, som er relevante for mig.
 
-        \item \textbf{US-06: Træk ansøgning tilbage}: \newline
-        Som Peer bør jeg kunne trække min ansøgning tilbage, hvis jeg ikke længere ønsker at deltage.
+\paragraph{US-06}
+Som \textbf{Peer} bør jeg kunne trække min ansøgning tilbage, hvis jeg ikke længere ønsker at deltage.
 
-        \item \textbf{US-07: Accepter ansøgninger}: \newline
-        Som Poster skal jeg kunne gennemgå ansøgninger og acceptere dem, jeg ønsker hjælp fra.
+\paragraph{US-07}
+Som \textbf{Poster} af en opgave skal jeg kunne gennemgå ansøgninger og acceptere dem, jeg ønsker hjælp fra.
 
-        \item \textbf{US-08: Bedøm hjælpere}: \newline
-        Som Poster skal jeg kunne bedømme de Peers, der har hjulpet, når jeg afslutter en opgave.
-    \end{itemize}
+\paragraph{US-08}
+Som \textbf{Poster} skal jeg kunne bedømme de \textbf{Peers}, der har hjulpet, når jeg afslutter en opgave.
 
-    \item \textbf{Epic-3: Transaktioner}
-    \begin{itemize}
-        \item \textbf{US-09: Beløn med Karma Koins}: \newline
-        Som Organization skal jeg kunne belønne en Peer med Karma Koins, når jeg godkender vedkommendes bidrag til en udført aktivitet, så den frivillige indsats anerkendes digitalt, uden at jeg skal benytte likvide midler.
+\subsubsection*{\color{green!60!black}Epic 3 -- Transaktioner}
+\paragraph{US-09}
+Som en \textbf{Organization} skal jeg kunne belønne en \textbf{Peer} med Karma Koins, når jeg godkender vedkommendes bidrag til en udført aktivitet, så den frivillige indsats anerkendes digitalt, uden at jeg skal benytte likvide midler.
 
-        \item \textbf{US-10: Betal for opgave}: \newline
-        Som Peer bør jeg kunne betale en anden Peer med rigtige penge for en udført opgave, så jeg nemt og sikkert kan kompensere den Peer, der har hjulpet mig.
+\paragraph{US-10}
+Som en \textbf{Peer} bør jeg kunne betale en anden \textbf{Peer} med rigtige penge for en udført opgave, så jeg nemt og sikkert kan kompensere den \textbf{Peer}, der har hjulpet mig.
 
-        \item \textbf{US-11: Saldo og historik}: \newline
-        Som User skal jeg kunne gennemgå min saldo og transaktionshistorik, så jeg har et overblik over mine tidligere handlinger.
+\paragraph{US-11}
+Som \textbf{User} skal jeg kunne gennemgå min saldo \& transaktionshistorik, så jeg har et overblik over mine tidligere handlinger.
 
-        \item \textbf{US-12: Udbetaling}: \newline
-        Som Peer bør jeg kunne udbetale mine kroner til min bankkonto, så jeg kan bruge pengene uden for Echo.
-    \end{itemize}
+\paragraph{US-12}
+Som en \textbf{Peer} bør jeg kunne udbetale mine kroner til min bankkonto, så jeg kan bruge pengene uden for Echo.
 
-    \item \textbf{Epic-4: Belønninger}
-    \begin{itemize}
-        \item \textbf{US-13: Administrer belønninger}: \newline
-        Som Reward Partner skal jeg kunne oprette, opdatere og tilbagetrække belønninger, så Peers kan indløse deres Karma Koins.
+\subsubsection*{\color{yellow!60!black}Epic 4 -- Belønninger}
+\paragraph{US-13}
+Som en \textbf{Reward Partner} skal jeg kunne oprette/opdatere/tilbagetrække rewards, så \textbf{Peers} kan indløse deres Karma Koins.
 
-        \item \textbf{US-14: Indløs belønning}: \newline
-        Som Peer skal jeg kunne gennemse og indløse tilgængelige belønninger, så jeg får goder for mit arbejde.
-    \end{itemize}
-\end{itemize}
+\paragraph{US-14}
+Som \textbf{Peer} skal jeg kunne gennemse og indløse tilgængelige belønninger, så jeg får goder for mit arbejde.
 
 \subsection{Ikke-funktionelle krav}
 \begin{itemize}
@@ -191,7 +184,7 @@ Følgende Epics er defineret til udviklingen af en MVP af Echo.
 \end{itemize}
 
 \subsection{FURPS+}
-FURPS+ anvendes som en overordnet prioritering af de ikke-funktionelle kvalitetsområder. Prioriteringen foretages på en skala fra 1-5, hvor 5 angiver den højeste betydning for projektets succes.
+FURPS+ anvendes som en overordnet prioritering af de ikke-funktionelle kvalitetsområder. Prioriteringen foretages på en skala fra 1-5, hvor 5 angiver den højeste betydning for projektets succes. For de fuldbyrdede begrundelser henvises til bilag $\rightarrow$ Kravspecifikation.
 
 \begin{table}[H]
     \centering
@@ -217,6 +210,7 @@ FURPS+ anvendes som en overordnet prioritering af de ikke-funktionelle kvalitets
     \label{tab:furps}
 \end{table}
 
+\newpage
 \subsection{MoSCoW}
 Tabellen nedenfor viser prioriteringen af user stories og ikke-funktionelle krav efter MoSCoW-modellen.
 
@@ -225,17 +219,58 @@ Tabellen nedenfor viser prioriteringen af user stories og ikke-funktionelle krav
     \begin{tabularx}{\textwidth}{|X|X|X|X|}
         \hline
         \rowcolor{gray!50}
-        \textbf{Must} & \textbf{Should} & \textbf{Could} & \textbf{Won't} \\
+        \centering\textbf{Must} &
+        \centering\textbf{Should} &
+        \centering\textbf{Could} &
+        \centering\arraybackslash\textbf{Won't} \\
         \hline
-        US-01, US-02, US-04a, US-05, US-07, US-08, US-09, US-11, US-13, US-14
-        & US-04b, US-06, US-10, US-12
-        & US-03
-        & \\
-        \hline
-        IFK1.1, IFK1.2, IFK1.3, IFK1.4, IFK2.1, IFK2.4, IFK3.1, IFK5.3, IFK5.4, IFK5.5
-        & IFK2.3, IFK4.1, IFK4.2, IFK4.3, IFK5.1
-        & IFK1.5, IFK1.6, IFK3.2, IFK5.2
-        & IFK1.7, IFK1.8, IFK2.2, IFK2.5 \\
+
+        \textcolor{blue}{US-01} \newline
+        \textcolor{blue}{US-02} \newline
+        \textcolor{red}{US-04a} \newline
+        \textcolor{red}{US-05} \newline
+        \textcolor{red}{US-07} \newline
+        \textcolor{red}{US-08} \newline
+        \textcolor{green!60!black}{US-09} \newline
+        \textcolor{green!60!black}{US-11} \newline
+        \textcolor{yellow!60!black}{US-13} \newline
+        \textcolor{yellow!60!black}{US-14} \newline
+        \newline
+        IFK1.1 \newline
+        IFK1.2 \newline
+        IFK1.3 \newline
+        IFK1.4 \newline
+        IFK2.1 \newline
+        IFK2.4 \newline
+        IFK3.1 \newline
+        IFK5.3 \newline
+        IFK5.4 \newline
+        IFK5.5 \newline
+        &
+        \textcolor{red}{US-04b} \newline
+        \textcolor{red}{US-06} \newline
+        \textcolor{green!60!black}{US-10} \newline
+        \textcolor{green!60!black}{US-12} \newline
+        \newline
+        IFK2.3 \newline
+        IFK4.1 \newline
+        IFK4.2 \newline
+        IFK4.3 \newline
+        IFK5.1 \newline
+        &
+        \textcolor{blue}{US-03} \newline
+        \newline
+        IFK1.5 \newline
+        IFK1.6 \newline
+        IFK3.2 \newline
+        IFK5.2
+        &
+        IFK1.7 \newline
+        IFK1.8 \newline
+        IFK2.2 \newline
+        IFK2.5
+        \\
+
         \hline
     \end{tabularx}
     \caption{MoSCoW-prioritering af user stories og ikke-funktionelle krav}
