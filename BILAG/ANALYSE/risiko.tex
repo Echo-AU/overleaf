@@ -2,11 +2,13 @@
 \section{Risikoanalyse}
 For at sikre projektets fremdrift udføres en risikoanalyse, der kortlægger de mest kritiske forhindringer. Målet er at etablere klare strategier for risikohåndtering, hvilket kan indebære alt fra direkte problemløsning til en justering af projektets samlede omfang.\newline
 
-Analysen systematiseres i en risikomatrix, hvor de enkelte risici tildeles en "risk score". Denne vurdering er resultatet af en direkte afvejning mellem sandsynligheden for, at udfordringen opstår, og konsekvensens alvor, såfremt risikoen realiseres
+Analysen systematiseres i en risikomatrix, hvor de enkelte risici tildeles en "risk score". Denne vurdering er resultatet af en direkte afvejning mellem sandsynligheden for, at udfordringen opstår, og konsekvensens alvor, såfremt risikoen realiseres. Analysen er opdelt i processmæssige og teknologiske forhold, og hver risiko tildeles en konkret response, der enten forebygger risikoen eller begrænser konsekvensen.
+
+\subsection{Risikomatrix}
 %TC:ignore
 \begin{table}[H]
     \caption{Risiko matrix}
-    \label{tab:risikomatrirex}
+    \label{tab:risikomatrix}
     \centering
     \renewcommand{\arraystretch}{1.5}
     \begin{tabular}{|c|c|c|c|c|c|}
@@ -24,7 +26,7 @@ Analysen systematiseres i en risikomatrix, hvor de enkelte risici tildeles en "r
 \end{table}
 %TC:endignore
 \newpage
-\subsection*{Processmæssige forhold}
+\subsection{Processmæssige forhold}
 %TC:ignore
 \begin{longtable}{| P{3.5cm} | P{2cm} | P{2cm} | P{2.5cm} | P{3cm} |}
     \caption{Risiko tabel - Processmæssige forhold} \\
@@ -61,7 +63,7 @@ Analysen systematiseres i en risikomatrix, hvor de enkelte risici tildeles en "r
 \end{longtable}
 %TC:endignore
 \newpage
-\subsection*{Teknologiske forhold}
+\subsection{Teknologiske forhold}
 %TC:ignore
 
 \begin{longtable}{| P{3.5cm} | P{2cm} | P{2cm} | P{2.5cm} | P{3cm} |}
@@ -101,14 +103,20 @@ Analysen systematiseres i en risikomatrix, hvor de enkelte risici tildeles en "r
     \rowcolor{gray!30}
     Risiko 6: Sikkerhedsbrister i brugerhåndtering (Autentificering/Autorisation) & Unlikely & Significant & \cellcolor{yellow!30}Medium & I stedet for at bygge et system fra bunden, integreres en anerkendt standardløsning (f.eks. OAuth2 eller et etableret bibliotek). \\
     \hline
-    Risiko 7: Inkonsistens i data ved samtidige forespørgsler (Concurrency) & Possible & moderate & \cellcolor{yellow!30}Medium & Databasen designes med eksplicitte transaktioner og korrekte isolationsniveauer. \\
+    Risiko 7: Inkonsistens i data ved samtidige forespørgsler (Concurrency) & Possible & Moderate & \cellcolor{yellow!30}Medium & Databasen designes med eksplicitte transaktioner og korrekte isolationsniveauer. \\
     \hline
 \end{longtable}
 %TC:endignore
 \newpage
 
-\subsection*{Risici Konklusion}
+\subsection{Konklusion på risikoanalysen}
+Analysen identificerer elleve risici: fire processmæssige og syv teknologiske. Ingen risici vurderes som High, to vurderes som Medium High, otte som Medium og én som Low Medium. Det overordnede risikobillede vurderes derfor som acceptabelt, på betingelse af at mitigeringsstrategierne integreres aktivt i arbejdsgangen.\\
 
-Eftersom ingen af de identificerede risici overstiger niveauet "Medium High", vurderes det overordnede risikobillede at være acceptabelt. Projektet kan derfor fortsætte inden for de overordnede rammer, dog med den betingelse, at de definerede mitigeringsstrategier integreres aktivt i arbejdsgangen. Risikoanalysen viser, at gruppens primære opmærksomhedspunkt er udvælgelsen og valideringen af teknologistakken.
+De to højeste risici kræver særlig opmærksomhed:
+\begin{itemize}
+    \item \textbf{Samarbejdsudfordringer (proces, Medium High)} håndteres gennem samarbejdskontrakten og løbende standup-møder, hvor udfordringer opdages tidligt.
+    \item \textbf{Kritiske teknologiske begrænsninger opdages sent (teknologi, Medium High)} håndteres gennem en grundig teknisk analyse og et tidligt proof of concept af projektets mest komplekse funktion.
+\end{itemize}
+Fem af de syv teknologiske risici knytter sig direkte til valget af teknologistak: grænsefladen mellem frontend og backend, sene teknologiske begrænsninger, sikkerhed i brugerhåndtering, skemakonflikter og samtidighed i data. Risikoanalysen peger derfor på teknologivalget som gruppens primære opmærksomhedspunkt, hvilket er baggrunden for den tekniske analyse i de følgende afsnit.
 
 \end{document}

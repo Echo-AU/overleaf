@@ -11,10 +11,8 @@ Databasen skal også understøtte effektiv filtrering og opslag. Contributors sk
 
 De ikke-funktionelle krav betyder desuden, at databasen skal kunne understøtte API-responstider på under 500 ms under normale forhold, sikker håndtering af data og en struktur, der gør test og dokumentation mulig. Da Echo indeholder økonomi-lignende data i form af Karma Koins og eventuelle betalinger, er auditability og historik særligt vigtigt.\\
 
-% Kriterier
+\subsection{Kriterier}
 For at analysere databasekandidaterne er der opstillet kriterier, som vægter datakonsistens og relationel modellering højt, fordi disse områder er centrale for Echo.
-
-% Kræver biblatex (eller natbib) og kilder.bib
 
 \begin{table}[H]
     \centering
@@ -54,57 +52,58 @@ For at analysere databasekandidaterne er der opstillet kriterier, som vægter da
     \label{tab:database-kriterier}
 \end{table}
 
-\subsection*{Egnethed til projektet (20\%)}
+\subsection{Vurdering}
+\subsubsection{Egnethed til projektet (20\%)}
 Echos centrale data er stærkt forbundet: brugere har roller, opgaver har ejere og Contributors, betalinger knyttes til opgaver, rewards indløses af brugere, og ratings bør kun kunne oprettes efter fuldførte opgaver. Det taler for en relationel database, og både PostgreSQL og MySQL kan modellere domænet direkte. Egnetheden afhænger desuden af samspillet med den valgte backend. PostgreSQL har en veludviklet EF Core-provider, Npgsql, som følger EF Core's udgivelser tæt~\cite{npgsql-efcore}. Den mest udbredte MySQL-provider, Pomelo, er communitydrevet, og understøttelsen af EF Core 10 har været under udvikling siden august 2025~\cite{pomelo-efcore10}. MongoDB har en officiel EF Core-provider, men den understøtter hverken foreign keys, migrations eller joins~\cite{mongodb-efcore-limitations}, hvilket passer dårligt til Echos mest kritiske domæner.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 10 \quad MySQL: 8 \quad MongoDB: 5
 
-\subsection*{Maintainability (10\%)}
+\subsubsection{Maintainability (10\%)}
 I en relationel database er datamodellen eksplicit defineret i skemaet, hvilket gør den let at dokumentere, f.eks. med ER-diagrammer. Med EF Core-migrations kan skemaændringer versioneres sammen med koden~\cite{ef-migrations}. PostgreSQL understøtter transaktionel DDL, så en migration, der fejler halvvejs, rulles helt tilbage~\cite{pg-transactional-ddl}. I MySQL medfører DDL-sætninger derimod et implicit commit~\cite{mysql-implicit-commit}, og en fejlet migration kan derfor efterlade skemaet delvist opdateret. MongoDB er skemafrit, så strukturen lever primært i applikationskoden. Skemavalidering kan tilføjes~\cite{mongodb-schema-validation}, men da EF Core-provideren ikke understøtter migrations, skal ændringer i dokumentstrukturen håndteres manuelt.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 9 \quad MySQL: 8 \quad MongoDB: 6
 
-\subsection*{Performance (5\%)}
+\subsubsection{Performance (5\%)}
 Alle tre databaser er modne og yder rigeligt til Echos forventede belastning, hvor indeksering og forespørgselsdesign vil betyde mere end valget af database. PostgreSQL tilbyder flere indekstyper, herunder partielle indekser, som f.eks. kun indekserer aktive opgaver~\cite{pg-partial-indexes}. MongoDB er hurtig til at læse hele dokumenter, men forespørgsler på tværs af collections er dyrere. Kriteriet adskiller derfor ikke kandidaterne væsentligt.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 8 \quad MySQL: 8 \quad MongoDB: 8
 
-\subsection*{Kompetencer i gruppen (10\%)}
+\subsubsection{Kompetencer i gruppen (10\%)}
 Gruppens erfaring med PostgreSQL vurderes som middel og er dermed den højeste af de tre. Erfaringen med MySQL er mere begrænset, og MongoDB har gruppen mindst erfaring med. Et valg af MongoDB ville desuden kræve, at gruppen lærer at modellere data som dokumenter frem for tabeller, hvilket er et større skift end mellem to relationelle databaser.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 6 \quad MySQL: 4 \quad MongoDB: 3
 
-\subsection*{Ecosystem/tooling (5\%)}
+\subsubsection{Ecosystem/tooling (5\%)}
 PostgreSQL er den mest anvendte database i Stack Overflows udviklerundersøgelse fra 2025, og MySQL er ligeledes blandt de mest udbredte~\cite{so-survey-2025}. Begge har modne administrationsværktøjer som pgAdmin og MySQL Workbench, officielle Docker-images og bred ORM-understøttelse. MongoDB har gode værktøjer som Compass og Atlas, men integrationen med EF Core er begrænset, som beskrevet under egnethed.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 9 \quad MySQL: 9 \quad MongoDB: 8
 
-\subsection*{Fremtidig skalerbarhed (5\%)}
+\subsubsection{Fremtidig skalerbarhed (5\%)}
 MongoDB er designet til horisontal skalering og kan fordele data på flere servere via sharding~\cite{mongodb-sharding}. PostgreSQL og MySQL skaleres typisk vertikalt og med read replicas, mens horisontal opdeling kræver udvidelser eller ekstra værktøjer. For Echo ligger den forventede datamængde dog langt inden for, hvad én relationel databaseinstans kan håndtere.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 8 \quad MySQL: 8 \quad MongoDB: 9
 
-\subsection*{Relationel integritet og transaktioner (15\%)}
+\subsubsection{Relationel integritet og transaktioner (15\%)}
 Saldo, opgavestatus, betalinger og reward-indløsning kræver, at data altid er konsistente. PostgreSQL håndhæver forretningsregler direkte i databasen med foreign keys, unique- og check-constraints~\cite{pg-constraints}, så f.eks. en saldo aldrig kan blive negativ. PostgreSQL tilbyder desuden ægte serialiserbar isolation, som forhindrer samtidighedsfejl ved parallelle saldoændringer~\cite{pg-isolation}. MySQL med InnoDB er også fuldt ACID-kompatibel~\cite{mysql-acid} og har understøttet check-constraints siden version 8.0.16~\cite{mysql-check}. MongoDB har understøttet transaktioner på tværs af dokumenter siden version 4.0~\cite{mongodb-transactions}, men har ingen foreign keys, så referentiel integritet skal sikres i applikationskoden. Det øger risikoen for inkonsistente data i netop de flows, hvor Echo har mindst tolerance for fejl.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 10 \quad MySQL: 9 \quad MongoDB: 5
 
-\subsection*{Datamodel-fit til Echo (10\%)}
+\subsubsection{Datamodel-fit til Echo (10\%)}
 Mange af Echos relationer er mange-til-mange, f.eks. mellem opgaver og Contributors eller mellem brugere og roller, og de modelleres naturligt med koblingstabeller. PostgreSQL kombinerer den relationelle model med datatypen JSONB, der kan indekseres og bruges til mere varierede felter som reward-beskrivelser eller aktivitetsmetadata~\cite{pg-json}. MySQL har også en JSON-datatype~\cite{mysql-json}, men færre muligheder for at indeksere og forespørge på JSON-data. MongoDB passer godt til selvstændige dokumenter som profiler, men mange-til-mange-relationer kræver enten referencer eller duplikering af data~\cite{mongodb-data-modeling}.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 10 \quad MySQL: 8 \quad MongoDB: 6
 
-\subsection*{Søgning, filtrering og query-fleksibilitet (5\%)}
+\subsubsection{Søgning, filtrering og query-fleksibilitet (5\%)}
 Både PostgreSQL og MySQL 8 understøtter joins, common table expressions og window functions~\cite{mysql-window}, hvilket gør det let at filtrere opgaver, rewards og transaktioner på tværs af tabeller. PostgreSQL har desuden indbygget fuldtekstsøgning med rangering af resultater~\cite{pg-textsearch}, som kan bruges til at søge i opgavebeskrivelser. MySQL har også fuldtekstindekser, men med færre muligheder. MongoDB har et fleksibelt forespørgselssprog og en aggregation pipeline, men forespørgsler på tværs af collections kræver \texttt{\$lookup}~\cite{mongodb-lookup}, og den avancerede søgefunktion Atlas Search er kun tilgængelig i MongoDB's cloudtjeneste.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 9 \quad MySQL: 7 \quad MongoDB: 6
 
-\subsection*{Auditability og historik (10\%)}
+\subsubsection{Auditability og historik (10\%)}
 Alle saldoændringer i Echo skal kunne spores og forklares. I en relationel database kan det modelleres som en transaktionstabel, hvor der kun tilføjes rækker, og hvor foreign keys sikrer, at hver transaktion peger på en gyldig bruger og opgave. PostgreSQL kan desuden automatisk logge ændringer med triggers~\cite{pg-triggers}. MySQL understøtter også triggers, men de aktiveres ikke af kaskaderende foreign key-handlinger~\cite{mysql-fk}, så f.eks. sletninger, der sker via kaskade, ikke bliver logget. MongoDB kan registrere ændringer via change streams~\cite{mongodb-change-streams}, men uden foreign keys afhænger sporbarheden af, at applikationen konsekvent skriver historikken korrekt.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 10 \quad MySQL: 8 \quad MongoDB: 5
 
-\subsection*{Drift og cloud-understøttelse (5\%)}
+\subsubsection{Drift og cloud-understøttelse (5\%)}
 Alle tre databaser kan køres lokalt via officielle Docker-images og tilbydes som administrerede cloudtjenester. PostgreSQL og MySQL udbydes bl.a. af Azure og AWS, hvor Azure Database for PostgreSQL passer naturligt til en .NET-baseret backend~\cite{azure-postgresql}. MongoDB tilbydes primært via MongoDB Atlas, som kan køre hos alle de store cloududbydere~\cite{mongodb-atlas}. Kriteriet adskiller derfor ikke kandidaterne.
 
 \medskip\noindent\textbf{Score:} PostgreSQL: 8 \quad MySQL: 8 \quad MongoDB: 8
@@ -150,8 +149,18 @@ Scoringen er baseret på en skala fra 1 til 10, hvor 10 er bedst. Den vægtede s
     \label{tab:database-scoring}
 \end{table}
 
-\subsection*{Beslutning}
-På baggrund af analysen vurderes PostgreSQL som det bedste databasevalg for Echo. Databasen passer stærkt til projektets relationelle datamodel og de transaktionskritiske workflows omkring opgaver, betalinger, Karma Koins, rewards og ratings. PostgreSQL gør det muligt at arbejde med foreign keys, constraints og transaktioner, hvilket styrker systemets datakonsistens og brugernes tillid til platformen.\\
+\subsection{Beslutning}
+\textbf{PostgreSQL} opnår den højeste vægtede score (9,10) og fører med 1,35 point over MySQL (7,75) og 3,40 point over MongoDB (5,70). PostgreSQL scorer højest eller delt højest i ti af elleve kriterier og taber kun fremtidig skalerbarhed til MongoDB, et kriterium der vægter 5\% og ikke er relevant ved Echos forventede datamængde.\\
 
-Selvom gruppens kompetence i PostgreSQL kun vurderes middel, opvejes dette af teknologiens egnethed til produktet. PostgreSQL giver samtidig et godt grundlag for rapporten, fordi gruppen kan dokumentere datamodel, relationer, transaktionsflows og centrale designvalg tydeligt gennem ER-diagrammer og databaseanalyse.
+MongoDB er fravalgt, fordi manglen på foreign keys og en EF Core-provider uden migrations og joins rammer de kriterier, Echo er mest afhængig af: egnethed, relationel integritet og auditability. MySQL er et realistisk alternativ, men adskiller sig på fire konkrete punkter: en mindre moden EF Core-provider, ingen transaktionel DDL, triggers der ikke aktiveres af kaskaderende foreign keys, og svagere JSON-understøttelse. Gruppens kompetencer bidrager kun med 0,20 af forspringet til MySQL.
+
+\subsubsection{Konsekvenser for det videre arbejde}
+\begin{itemize}
+    \item \textbf{Integration:} PostgreSQL tilgås via EF Core med Npgsql-provideren, og skemaændringer versioneres med migrations. Det adresserer teknologisk risiko 5.
+    \item \textbf{Forretningsregler i databasen:} Centrale regler håndhæves også som constraints, f.eks. at en saldo ikke kan blive negativ, og at transaktioner altid refererer til en gyldig bruger og opgave.
+    \item \textbf{Sporbarhed:} Saldoændringer modelleres som en transaktionstabel, hvor der kun tilføjes rækker, så enhver saldo kan forklares ud fra historikken.
+    \item \textbf{Samtidighed:} Saldoændringer udføres med et passende isolationsniveau, så parallelle forespørgsler ikke giver inkonsistente data. Det adresserer teknologisk risiko 7.
+\end{itemize}
+Selvom gruppens kompetence i PostgreSQL kun vurderes middel, opvejes det af teknologiens egnethed. Datamodellen kan desuden dokumenteres tydeligt i rapporten gennem ER-diagrammer og beskrivelse af transaktionsflows.
+
 \end{document}

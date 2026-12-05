@@ -7,7 +7,7 @@ Echo er en domænetung platform med flere brugerroller (Contributors, Requesters
 
 Samtidig skal arkitekturen understøtte projektets ikke-funktionelle krav. Koden skal være testbar og bygget på SOLID-principper, og systemet skal besidde en grad af fejltolerance ved integrationer, såsom afsendelse af emails eller eksterne betalinger. Endelig skal arkitekturen være realistisk at implementere og deploye inden for bachelorprojektets tidsramme, uden at den arkitektoniske kompleksitet overskygger udviklingen af kernefunktionaliteten.\newline
 
-% Kriterier
+\subsection{Kriterier}
 For at analysere arkitekturerne er de oprindelige krav samlet i syv vægtede kriterier. Kriterier som absolut performance og tooling er udeladt her, da disse i højere grad bestemmes af det valgte kodesprog og framework (se afsnittet om Backend).
 
 \begin{table}[H]
@@ -40,41 +40,41 @@ For at analysere arkitekturerne er de oprindelige krav samlet i syv vægtede kri
     \label{tab:systemarkitektur-kriterier}
 \end{table}
 
-\subsection*{Transaktionssikkerhed og datakonsistens (20\%)}
+\subsection{Vurdering}
+\subsubsection{Transaktionssikkerhed og datakonsistens (20\%)}
 I en standard monolith og modular monolith afvikles alle domæner i samme proces, oftest mod en delt relationel database. Dette gør det trivielt at anvende ACID-transaktioner. En overførsel af Karma Koins og et statusskift på en opgave kan gennemføres atomisk via Entity Framework Core. I en microservices-arkitektur distribueres disse handlinger over netværket til separate services. Datakonsistens skal her håndteres via eventual consistency og mønstre som Saga, hvilket introducerer en voldsom mængde kompleksitet og risiko for inkonsistent data ved netværksfejl. \newline
 
 \medskip\noindent\textbf{Score:} Monolith: 10 \quad Microservices: 4 \quad Modular Monolith: 10
 
-\subsection*{Domæneopdeling og egnethed (20\%)}
+\subsubsection{Domæneopdeling og egnethed (20\%)}
 Microservices tvinger en ultimativ domæneopdeling frem gennem fysiske grænser. Hvis task-servicen og payment-servicen skal tale sammen, skal det ske via definerede API-kontrakter. Modular monolith tilbyder en stærk logisk opdeling internt i samme kodebase, hvor namespaces og interne interfaces forhindrer tæt kobling. En klassisk monolith starter ofte opdelt, men manglen på håndhævede grænser fører over tid ofte til "spaghetti-kode", hvor domænerne flyder sammen, hvilket gør den uegnet til Echos mængde af tværgående workflows.\newline
 
 \medskip\noindent\textbf{Score:} Monolith: 4 \quad Microservices: 10 \quad Modular Monolith: 9
 
-\subsection*{Maintainability og testbarhed (15\%)}
+\subsubsection{Maintainability og testbarhed (15\%)}
 Modular monolith giver et fremragende grundlag for maintainability. Hvert domæne har sit eget ansvar og sine egne test-suiter, uden ulemperne ved at skulle spinne infrastruktur op lokalt. Microservices er individuelt nemme at vedligeholde, men systemet som helhed kræver komplekse integrationstests på tværs af netværk, API-gateways og beskedkøer. En almindelig monolith er nem at teste i starten, men mister hurtigt sin maintainability, når projektets størrelse vokser.\newline
 
 \medskip\noindent\textbf{Score:} Monolith: 5 \quad Microservices: 7 \quad Modular Monolith: 9
 
-\subsection*{Udviklingshastighed og kompetencer (15\%)}
+\subsubsection{Udviklingshastighed og kompetencer (15\%)}
 En almindelig monolith giver den absolut hurtigste start. Koden ligger i ét projekt, og deployment kræver kun én CI/CD pipeline og ét hostingmiljø. Modular monolith kræver lidt mere indledende disciplin i arkitekturen, men hastigheden bibeholdes i udviklingsfasen. Microservices er en dræber for udviklingshastigheden i et 4-måneders bachelorprojekt. Tiden vil i høj grad gå med DevOps, Docker Compose-opsætning, routing, netværksfejl og synkronisering mellem services, frem for at bygge forretningsværdi, hvilket også udfordrer gruppens aktuelle kompetencer.\newline
 
 \medskip\noindent\textbf{Score:} Monolith: 10 \quad Microservices: 3 \quad Modular Monolith: 8
 
-\subsection*{Fejlisolering og asynkrone processer (10\%)}
+\subsubsection{Fejlisolering og asynkrone processer (10\%)}
 Her skinner microservices. Hvis reward-servicen eller email-integrationen løber tør for hukommelse og crasher, fortsætter task-servicen. I både monolith og modular monolith deler alle moduler den samme memory-pool og proces. En fatal memory leak i notifikationsmodulet vil trække hele platformen ned. Asynkrone processer kan håndteres i alle tre (via f.eks. background workers), men fysisk fejlisolering opnås kun for alvor i distribuerede systemer.\newline 
 
 \medskip\noindent\textbf{Score:} Monolith: 4 \quad Microservices: 10 \quad Modular Monolith: 5
 
-\subsection*{Sikkerhed og adgangskontrol (10\%)}
+\subsubsection{Sikkerhed og adgangskontrol (10\%)}
 Rollebaseret adgangskontrol (RBAC) er markant nemmere at implementere, når alle domæner deler hukommelse og authentication-lag. I en modular monolith kan brugerens claims læses og verificeres direkte ved et funktionskald. I microservices skal identitet og adgangskontrol distribueres. Hvert API-kald mellem services skal typisk validere tokens og scopes (Zero Trust), hvilket øger både den kodemæssige kompleksitet og risikoen for sikkerhedshuller i intern servicekommunikation.\newline
 
 \medskip\noindent\textbf{Score:} Monolith: 9 \quad Microservices: 6 \quad Modular Monolith: 9
 
-\subsection*{Fremtidig skalerbarhed (10\%)}
+\subsubsection{Fremtidig skalerbarhed (10\%)}
 Microservices tillader uafhængig skalering. Hvis belønningssystemet får massiv trafik op til en kampagne, kan kun reward-servicen skaleres horisontalt. Monolith-arkitekturer (både traditionel og modulær) skaleres altid som én samlet klods, hvilket er mindre ressourceeffektivt. Dog har en modular monolith den store fordel over den klassiske monolith, at dens tydelige snitflader gør det relativt nemt at trække et modul ud til en selvstændig microservice, når behovet reelt opstår.\newline
 
 \medskip\noindent\textbf{Score:} Monolith: 5 \quad Microservices: 10 \quad Modular Monolith: 8
-
 
 \subsection{Scoring}
 Scoringen er baseret på en skala fra 1 til 10, hvor 10 er bedst. Den vægtede score er beregnet ud fra kriteriets vægt.
@@ -109,8 +109,21 @@ Scoringen er baseret på en skala fra 1 til 10, hvor 10 er bedst. Den vægtede s
     \label{tab:systemarkitektur-scoring}
 \end{table}
 
-\subsection*{Beslutning}
-På baggrund af den tekniske analyse vurderes \textbf{Modular Monolith} som det absolut mest hensigtsmæssige valg for Echo. Arkitekturen leverer en ideel balance for en MVP i et akademisk projekt: Den undgår infrastruktur-overhead fra microservices og tillader atomiske transaktioner på tværs af kritiske workflows (opgaver, belønning og betaling), samtidig med at den fremtvinger en ren domæneopdeling, som den klassiske monolith mangler.\newline
+\subsection{Beslutning}
+\textbf{Modular Monolith} opnår den højeste vægtede score (8,55) og fører med 1,70 point over den klassiske monolith (6,85) og 1,65 point over microservices (6,90). Forspringet skyldes ikke ét enkelt kriterium, men at Modular Monolith er den eneste kandidat uden en markant svaghed i de højest vægtede kriterier:
+\begin{itemize}
+    \item \textbf{Over for microservices} kommer forspringet primært fra transaktionssikkerhed (+1,20) og udviklingshastighed (+0,75). Microservices' fordele i fejlisolering og skalerbarhed (samlet +0,70) opvejer ikke den kompleksitet, som distribuerede transaktioner påfører Echos tæt koblede workflows.
+    \item \textbf{Over for den klassiske monolith} kommer forspringet fra domæneopdeling (+1,00), maintainability (+0,60) og skalerbarhed (+0,30), som opvejer monolithens hurtigere opstart ($-$0,30).
+\end{itemize}
+Det er værd at bemærke, at de to yderpunkter ender næsten lige (6,85 og 6,90). Monolithen taber på struktur, mens microservices taber på kompleksitet. Modular Monolith er dermed ikke et kompromis, der ligger midt imellem, men den løsning, der kombinerer de stærke sider fra begge.
 
-Fra et proces- og rapportperspektiv anerkendes det, at microservices potentielt kunne tilbyde et bredere akademisk diskussionsgrundlag vedrørende distribuerede systemer og netværksfejl. Valget af Modular Monolith er dog truffet ud fra den betragtning, at den reducerede driftskompleksitet frigiver tid til at skrive software af højere kvalitet med bedre testdækning. Arkitekturen giver fortsat rig mulighed for akademisk dybde gennem udarbejdelsen af C4-komponentdiagrammer og definitionen af skarpe API-kontrakter internt mellem modulerne. Dermed fungerer modular monolith både som en driftsikker produktarkitektur og som et solidt teknisk fundament for bachelorprojektet.
+\subsubsection{Svagheder og afbødning}
+\begin{itemize}
+    \item \textbf{Fejlisolering (5/10)} er arkitekturens svageste punkt, da alle moduler deler proces. Afbødes ved at afvikle email og notifikationer som baggrundsjobs adskilt fra request-flowet, så en fejl i en integration ikke afbryder opgave- og betalingsflowet.
+    \item \textbf{Modulgrænser håndhæves ikke automatisk.} Gruppen skal definere eksplicitte grænseflader mellem modulerne (f.eks. brugere, opgaver, rewards og transaktioner), så moduler ikke tilgår hinandens data direkte. Ellers glider arkitekturen tilbage mod en klassisk monolith.
+    \item \textbf{Skalerbarhed} sker som én samlet enhed. Det er acceptabelt for en MVP, og de tydelige modulgrænser gør det muligt at udskille et modul til en selvstændig service, hvis behovet senere opstår.
+\end{itemize}
+
+Fra et rapportperspektiv kunne microservices have givet et bredere diskussionsgrundlag om distribuerede systemer. Gruppen vurderer dog, at den reducerede driftskompleksitet frigiver tid til højere kodekvalitet og testdækning, og at arkitekturen fortsat giver akademisk dybde gennem C4-diagrammer og veldefinerede kontrakter mellem modulerne.
+
 \end{document}

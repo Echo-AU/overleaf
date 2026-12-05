@@ -15,6 +15,7 @@
 \usepackage{ltablex}
 \usepackage{longtable}
 \usepackage{array}
+\usepackage{ragged2e} % \RaggedRight i tabeller (6-afgraensninger)
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \keepXColumns
 \usepackage{minted}
@@ -208,7 +209,7 @@
 
 
 \newpage
-\bibliographystyle{plain}
+\bibliographystyle{plainurl}
 \bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
 \end{document}
 

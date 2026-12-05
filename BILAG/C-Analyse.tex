@@ -1,7 +1,7 @@
 \documentclass[12pt,a4paper]{article}
 
 % --- Core Layout & Language ---
-\usepackage[english]{babel}
+\usepackage[danish]{babel}
 \usepackage[utf8]{inputenc}
 \usepackage{geometry}
 \geometry{margin=1in}
@@ -186,84 +186,179 @@
 
 \subfile{BILAG/ANALYSE/risiko}
 
-% Intro til teknisk analyse
-\section{Teknisk analyse}
-Følgende dokument indeholder den fulde tekniske analyse lavet i forbindelse med Echo projektet. Følgende skala er blevet brugt til og lave en vurdering for hver teknologi analyseret:
+\newpage
+\section{Metode for teknisk analyse}
+Den tekniske analyse dækker fire domæner: systemarkitektur, backend, frontend og database. For hvert domæne sammenlignes tre kandidater, der alle er realistiske for en platform som Echo. Alle domæner følger samme struktur:
 \begin{enumerate}
-    \item Ekstremt dårligt
-    \item Meget dårligt
-    \item Dårligt
-    \item Under middel
-    \item Acceptabelt
-    \item Tilfredsstillende
-    \item Godt
-    \item Meget godt
-    \item Fremragende
-    \item Enestående
+    \item \textbf{Krav:} De funktionelle og ikke-funktionelle krav fra kravspecifikationen, som er relevante for domænet.
+    \item \textbf{Kriterier:} Kravene omsættes til vægtede kriterier, der tilsammen udgør 100\%.
+    \item \textbf{Vurdering:} Hver kandidat vurderes pr. kriterium med begrundelse og kildehenvisning.
+    \item \textbf{Scoring:} Scorerne samles i en tabel med en vægtet totalscore.
+    \item \textbf{Beslutning:} Valget begrundes ud fra, hvilke kriterier der afgør resultatet, og hvilke svagheder der skal håndteres.
 \end{enumerate}
 
-Hver afsnit er analyseret og vil få en score baseret på følgende kriterier. Hver kriterie inkluderer også en vægt for den samlet score:
+\subsection{Skala og beregning}
+Hvert kriterium scores på en skala fra 1 til 10:
 
-% TODO: Fix table
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
-    \caption{Vægtning af kriterier}
-    \label{tab:kriterier-vaegt}
-    \begin{tabular}{l c}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|l||c|l|}
         \hline
-        \textbf{Kriterium} & \textbf{Vægt} \\
+        \rowcolor{gray!30}
+        \textbf{Score} & \textbf{Betydning} & \textbf{Score} & \textbf{Betydning} \\
         \hline
-        Egnethed til projektet & 15\% \\
-        Udviklingshastighed & 10\% \\
-        Maintainability & 10\% \\
-        Performance & 5\% \\
-        Kompetencer i gruppen & 10\% \\
-        Ecosystem/tooling & 5\% \\
-        Fremtidig skalerbarhed & 5\% \\
-        Teknologi specifikke kriterier & 40\% \\
+        1 & Ekstremt dårligt & 6 & Tilfredsstillende \\
+        \hline
+        2 & Meget dårligt & 7 & Godt \\
+        \hline
+        3 & Dårligt & 8 & Meget godt \\
+        \hline
+        4 & Under middel & 9 & Fremragende \\
+        \hline
+        5 & Acceptabelt & 10 & Enestående \\
         \hline
     \end{tabular}
-\end{table} 
+    \caption{Skala for vurdering af kandidater}
+    \label{tab:skala}
+\end{table}
 
-\subfile{BILAG/ANALYSE/systemark2}
-\subfile{BILAG/ANALYSE/backend}
-\subfile{BILAG/ANALYSE/frontend}
-\subfile{BILAG/ANALYSE/database}
+Den samlede score for en kandidat $k$ beregnes som den vægtede sum af scorerne, hvor $w_i$ er kriteriets vægt og $s_{i,k}$ er kandidatens score:
+\[
+    S_k = \sum_{i} w_i \cdot s_{i,k}
+\]
 
-% Konklusion på teknisk analyse
+\subsection{Kriterier og vægtning}
+Backend, frontend og database vurderes ud fra seks generelle kriterier med samme vægt i alle tre domæner. De udgør tilsammen 55\% og sikrer, at domænerne vurderes på et sammenligneligt grundlag. De resterende 45\% fordeles på domænespecifikke kriterier, der afspejler de krav, som er særlige for netop det domæne, f.eks. transaktionsunderstøttelse for databasen eller formularhåndtering for frontenden.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|X|c|}
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Generelt kriterium} & \textbf{Vægt} \\
+        \hline
+        Egnethed til projektet & 20\% \\
+        \hline
+        Maintainability & 10\% \\
+        \hline
+        Kompetencer i gruppen & 10\% \\
+        \hline
+        Performance & 5\% \\
+        \hline
+        Ecosystem/tooling & 5\% \\
+        \hline
+        Fremtidig skalerbarhed & 5\% \\
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Generelle kriterier i alt} & \textbf{55\%} \\
+        \hline
+        Domænespecifikke kriterier & 45\% \\
+        \hline
+    \end{tabularx}
+    \caption{Vægtning af generelle og domænespecifikke kriterier}
+    \label{tab:kriterier-vaegt}
+\end{table}
+
+Systemarkitekturen afviger fra denne fordeling. Performance og tooling bestemmes her i højere grad af det valgte sprog og framework end af arkitekturen, og arkitekturen vurderes derfor ud fra syv egne kriterier, der er beskrevet i afsnittet om systemarkitektur.
+
+\subsection{Fortolkning og begrænsninger}
+Scorerne er gruppens kvalitative vurderinger, understøttet af dokumentation og kilder. Kompetencescorerne er gruppens egen vurdering af erfaringen i gruppen. Den vægtede score er derfor et værktøj til at gøre afvejningen gennemsigtig og ikke en eksakt måling. Små forskelle i totalscoren skal tolkes med forsigtighed, og derfor fremhæver hver beslutning, hvilke kriterier der bidrager mest til forskellen mellem kandidaterne.
+
 \newpage
-Følgende table indeholder gruppens samledet valg af tekniske værktøjer til udførsel af projektet:\\
-\begin{tabular}{|l|l|l|l|}
-    \hline
-    \rowcolor{gray!30}
-    \textbf{Domæne} & \textbf{Valgte teknologi} & \textbf{Score} & \textbf{Begrundelse} \\
-    \hline
-    % Q: Kan vi lave dette som stjerner?
-    Arkitektur & - & - & - \\
-    \hline
-    Backend & - & - & - \\
-    \hline
-    Frontend & - & - & - \\
-    \hline
-    Database & - & - & - \\
-    \hline
-    API ? & - & - & - \\
-    \hline
-    Auth ? & - & - & - \\
-    \hline
-    Containerization ? & - & - & - \\
-    \hline
-    Hosting ? & - & - & - \\
-    \hline
-    CI/CD ? & - & - & - \\
-    \hline
-    Repository ? & - & - & - \\
-    \hline
-\end{tabular}
+\subfile{BILAG/ANALYSE/systemark2}
+\newpage
+\subfile{BILAG/ANALYSE/backend}
+\newpage
+\subfile{BILAG/ANALYSE/frontend}
+\newpage
+\subfile{BILAG/ANALYSE/database}
 
 % \subfile{BILAG/ANALYSE/ui-ux}
 
-\bibliographystyle{plain}
-\bibliography{bibliography/external,bibliography/libraries}
-\end{document}
+\newpage
+\section{Konklusion}
+Analysen har haft to formål: at kortlægge projektets væsentligste risici og at træffe et begrundet valg af teknologier til Echo. Dette afsnit samler resultaterne og de fund, der går på tværs af de enkelte analyser.
 
+\subsection{Samlet teknologivalg}
+Tabel \ref{tab:samlet-valg} viser det valgte teknologisk fundament. Scoren er den vægtede score fra domænets scoringstabel, og det nærmeste alternativ er kandidaten med næsthøjeste score.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|P{2.1cm}|P{2.4cm}|c|P{2.3cm}|X|}
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Domæne} & \textbf{Valg} & \textbf{Score} & \textbf{Nærmeste alternativ} & \textbf{Afgørende begrundelse} \\
+        \hline
+        Arkitektur & Modular Monolith & 8,55 & Microservices (6,90) & ACID-transaktioner på tværs af moduler og håndhævet domæneopdeling uden infrastruktur-overhead. \\
+        \hline
+        Backend & ASP.NET Core (C\#) & 8,85 & Node.js (7,10) & Indbygget Identity, JWT og policy-baseret autorisation, transaktioner via EF Core, indbygget OpenAPI og gruppens erfaring med C\#. \\
+        \hline
+        Frontend & Angular & 8,35 & React (7,40) & Indbygget routing, typede formularer, route guards og en fast struktur, der kompenserer for gruppens begrænsede frontend-erfaring. \\
+        \hline
+        Database & PostgreSQL & 9,10 & MySQL (7,75) & Constraints, serialiserbar isolation, transaktionel DDL og en moden EF Core-provider (Npgsql). \\
+        \hline
+    \end{tabularx}
+    \caption{Samlet valg af teknologier}
+    \label{tab:samlet-valg}
+\end{table}
+
+\subsection{Afledte valg}
+Ud over de fire domæner fastlægger analyserne en række valg, der følger direkte af de valgte teknologier og af risikoanalysens responses:
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|P{3.2cm}|X|P{3.6cm}|}
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Område} & \textbf{Valg} & \textbf{Grundlag} \\
+        \hline
+        API & REST-API dokumenteret med OpenAPI, der fungerer som kontrakt mellem frontend og backend. & Backend; teknologisk risiko 1 \\
+        \hline
+        Authentication og autorisation & ASP.NET Core Identity med JWT samt rolle- og policy-baseret autorisation. Rollebaseret navigation i frontend er kun en del af brugeroplevelsen. & Backend, frontend; teknologisk risiko 6 \\
+        \hline
+        Dataadgang & Entity Framework Core med Npgsql-provideren og versionerede migrations. & Backend, database; teknologisk risiko 5 \\
+        \hline
+        Samtidighed og konsistens & Saldoændringer i én transaktion med passende isolationsniveau og constraints i databasen. & Arkitektur, database; teknologisk risiko 7 \\
+        \hline
+        Baggrundsjobs & Email og notifikationer afvikles via \texttt{BackgroundService} adskilt fra request-flowet. & Arkitektur, backend \\
+        \hline
+        UI-komponenter & Angular Material som komponentbibliotek. & Frontend; teknologisk risiko 3 \\
+        \hline
+        CI/CD & Deployment-pipeline opsættes tidligt i projektet, f.eks. med GitHub Actions. & Teknologisk risiko 4 \\
+        \hline
+    \end{tabularx}
+    \caption{Afledte teknologivalg}
+    \label{tab:afledte-valg}
+\end{table}
+
+Containerisering, hosting og versionsstyring er ikke analyseret i dette bilag og fastlægges i forbindelse med arkitektur og opsætning af udviklingsmiljøet.
+
+\subsection{Opsamling af fund}
+
+\subsubsection{Risikobilledet er acceptabelt, men peger på teknologivalget}
+Risikoanalysen identificerede elleve risici, hvoraf ingen vurderes som High. De to Medium High-risici er samarbejdsudfordringer og kritiske teknologiske begrænsninger, der opdages sent. Fem af de syv teknologiske risici knytter sig direkte til teknologistakken, hvilket gjorde en grundig teknisk analyse til det vigtigste tiltag. Den tekniske analyse adresserer nu direkte fire af disse risici: grænsefladen mellem frontend og backend (OpenAPI), sikkerhed i brugerhåndtering (ASP.NET Core Identity), skemakonflikter (EF Core migrations) og samtidighed i data (PostgreSQL-transaktioner og isolationsniveauer).
+
+\subsubsection{Transaktionssikkerhed er det styrende krav}
+Det samme krav har haft afgørende betydning i alle fire domæner: Når en opgave markeres som udført, skal opgavestatus, saldo, Karma Koins og transaktionshistorik ændres samlet og konsistent. Kravet er årsagen til, at microservices er fravalgt (distribuerede transaktioner), at ASP.NET Core vinder på databaseunderstøttelse (EF Core-transaktioner), og at PostgreSQL vinder over både MySQL og MongoDB (constraints, isolation og sporbarhed). MongoDB opnår den laveste score i hele analysen (5,70), netop fordi manglen på foreign keys rammer dette krav.
+
+\subsubsection{Valgene understøtter hinanden}
+De fire valg danner en sammenhængende stak. En Modular Monolith afvikler alle moduler i én proces mod én PostgreSQL-database, hvilket gør det muligt at gennemføre én ACID-transaktion på tværs af moduler via EF Core. ASP.NET Core leverer den dependency injection og de interne grænseflader, som modulopdelingen bygger på, og Npgsql-provideren giver tæt integration mellem backend og database. Angular og ASP.NET Core forbindes gennem en OpenAPI-kontrakt, og begge bygger på statisk typede sprog, hvilket reducerer risikoen for datakonflikter i grænsefladen.
+
+\subsubsection{Resultaterne er robuste}
+Det valgte alternativ fører med mindst 0,95 point i alle fire domæner. Forspringet skyldes primært egnethed og domænespecifikke kriterier, ikke gruppens forudgående erfaring. Gruppens kompetencer bidrager kun med 0,30 af backendens forspring på 1,75 point og 0,20 af databasens forspring på 1,35 point. I frontend trækker kompetencer endda i den modsatte retning, da React scorer højere end Angular på dette kriterium. Valgene er dermed ikke et udtryk for, at gruppen blot har valgt det kendte.
+
+\subsubsection{Frontend er det svageste led}
+Frontend er det domæne, hvor gruppens kompetencer er lavest, og Angular er valgt på trods af en lav kompetencescore (4/10). Det er den største tilbageværende risiko efter analysen og kobler direkte til teknologisk risiko 2. Den håndteres ved at bygge et tidligt proof of concept af et centralt flow og ved at udnytte Angulars indbyggede struktur og Angular Material, så gruppen ikke selv skal fastlægge konventioner og design system.
+
+\subsubsection{Accepterede svagheder}
+Analysen har bevidst accepteret svagheder, der først bliver relevante ved en skala ud over en MVP: begrænset fejlisolering i en Modular Monolith (5/10), PostgreSQL's mere begrænsede horisontale skalering sammenlignet med MongoDB og ASP.NET Core's højere hukommelsesforbrug sammenlignet med Go. Fejlisoleringen afbødes ved at afvikle integrationer som baggrundsjobs, og modulgrænserne gør det muligt senere at udskille moduler til selvstændige services.
+
+\bibliographystyle{plainurl}
+\bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
+\end{document}
