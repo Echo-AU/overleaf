@@ -1,13 +1,34 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
-\section{Metode og Process}
-\subsection{Process}
+\section{Metode og proces}
 
-Projektets arbejdsgang er bygget op omkring en hybrid agil udviklingsmodel, der kombinerer langsigtet planlægning med iterativ eksekvering. Til den overordnede styring anvendes et Gantt-diagram, som definerer projektets primære milepæle og sikrer fremdrift inden for den tildelte tidsramme.\newline
+Dette afsnit beskriver kort, hvordan projektet er planlagt og styret, og hvilke metoder der er anvendt for at komme fra krav til dokumenteret og verificeret kode. Den fulde beskrivelse, herunder mødestruktur, samarbejdsaftale og arbejdsfordeling, findes i Bilag $\rightarrow$ Procesbeskrivelse.
 
-Selve kodeudviklingen og den daglige opgavehåndtering drives via et digitalt Kanban-board. Dette visualiserer opgavernes status fra backlog til fuldført implementering og minimerer forvirring omkring ansvarsfordeling. For at fastholde momentum og sikre integrationen af koden anvender gruppen et Scrum-inspireret workflow med ugentlige standup-møder. Her synkroniseres den tekniske udvikling, og eventuelle arkitektoniske problemer identificeres og løses iterativt.\newline
+\subsection{Proces}
 
-Kvalitetssikring og retningskontrol opretholdes gennem faste ugentlige vejledermøder. Formålet med disse er at evaluere forrige uges tekniske mål, validere implementerede løsninger og fastlægge de konkrete opgaver for den kommende uge.\newline
+\paragraph{Udviklingsmodel.}
+Projektet følger en hybrid udviklingsmodel, der kombinerer langsigtet planlægning med iterativ udvikling. Afleveringsfristen og semesterets milepæle ligger fast, og den overordnede tidsplan er derfor fastlagt i et Gantt-diagram. Omfanget og rækkefølgen af de enkelte User Stories kunne derimod ikke fastlægges præcist ved projektets start, og den daglige opgavehåndtering styres derfor via et digitalt Kanban-board. Opgaverne udledes af kravspecifikationen og flyttes gennem faste kolonner fra backlog til færdig implementering, så det til enhver tid er synligt, hvad det enkelte gruppemedlem arbejder på.
 
-En fuld beskrivelse af arbejdsgangene, herunder den detaljerede mødestruktur og tidsregistrering, findes i Bilag $\rightarrow$ Procesbeskrivelse.
+\paragraph{Koordinering.}
+Gruppen afholder ugentlige statusmøder inspireret af Scrums standup-møder, hvor den tekniske udvikling synkroniseres, og hvor arkitektoniske problemstillinger drøftes og løses i fællesskab. Derudover afholdes ugentlige vejledermøder med en fast dagsorden, hvor forrige uges mål evalueres, og opgaverne for den kommende uge fastlægges.
+
+\paragraph{Arbejdsfordeling.}
+Gruppen består af tre medlemmer og arbejder uden formaliserede roller. I stedet har hvert gruppemedlem det fulde tekniske ejerskab over udvalgte User Stories og er ansvarlig for at implementere og teste funktionaliteten gennem alle systemets lag. Strukturen holder den organisatoriske overhead nede og giver en entydig ansvarsfordeling for den enkelte feature.
+
+\paragraph{Prioritering.}
+For at sikre en realistisk eksekvering inden for tidsrammen er projektets MVP afgrænset til systemets Must-krav, jf. afsnittet Afgrænsning. Krav prioriteret som Should eller Could udgør en backlog, der implementeres i det omfang, tiden tillader det.
+
+\paragraph{Kvalitetssikring.}
+Kodebasen versionsstyres i GitHub, hvor main-branchen er beskyttet af et GitHub Ruleset. Direkte commits til main er blokeret, og ny funktionalitet udvikles på separate feature-branches, der integreres via en Pull Request. En Pull Request kræver godkendelse fra mindst ét andet gruppemedlem, og en CI-pipeline i GitHub Actions skal bygge og teste koden uden fejl, før den kan merges.
+
+\subsection{Metode}
+
+\paragraph{Accepttestspecifikation.}
+Acceptkriterierne for hver User Story er formuleret som scenarier i Gherkin-syntaks. Strukturen \textit{Givet--Når--Så} omsætter forretningskravene til testbare scenarier i naturligt sprog og danner grundlaget for accepttesten, jf. afsnittet Test.
+
+\paragraph{Arkitekturdokumentation.}
+Arkitekturen dokumenteres med en kombination af C4-modellen og N+1-modellen. Fra C4 anvendes udelukkende kontekstdiagrammet (C1), som viser systemets samspil med brugere og eksterne systemer. Container- og komponentniveauet (C2 og C3) er udeladt, da den interne struktur i stedet beskrives gennem N+1-modellens views: logical, process, deployment, data, security, implementation og development view.
+
+\paragraph{Fra arkitektur til design.}
+Applikationsmodellerne udarbejdes iterativt for hver User Story. Først skitseres kontrolflowet i et konceptuelt sekvensdiagram, og de nødvendige klasser identificeres i et klassediagram uden metoder. Herefter implementeres og verificeres funktionaliteten mod accepttestene, hvorefter diagrammerne opdateres, så de afspejler den faktiske kode. Den detaljerede fremgangsmåde findes i Bilag $\rightarrow$ Procesbeskrivelse.
 
 \end{document}
