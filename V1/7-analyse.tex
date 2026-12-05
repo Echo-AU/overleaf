@@ -91,7 +91,9 @@ Den tekniske analyse dækker fire domæner: systemarkitektur, backend, frontend 
 \]
 hvor $w_i$ er kriteriets vægt og $s_{i,k}$ er kandidatens score på kriteriet. Backend, frontend og database deler seks generelle kriterier, der tilsammen vægter 55\%: egnethed til projektet (20\%), maintainability (10\%), kompetencer i gruppen (10\%), performance (5\%), ecosystem/tooling (5\%) og fremtidig skalerbarhed (5\%). De resterende 45\% er domænespecifikke kriterier. Systemarkitekturen vurderes ud fra syv egne kriterier, da performance og tooling i højere grad afhænger af sprog og framework end af arkitekturen.\\
 
-Scorerne er gruppens kvalitative vurderinger, understøttet af dokumentation og kilder. Den vægtede score er derfor et værktøj til at gøre afvejningen gennemsigtig, ikke en eksakt måling, og hver beslutning fremhæver de kriterier, der afgør forskellen mellem kandidaterne.
+Scorerne er gruppens kvalitative vurderinger, understøttet af dokumentation og kilder. Den vægtede score er derfor et værktøj til at gøre afvejningen gennemsigtig, ikke en eksakt måling, og hver beslutning fremhæver de kriterier, der afgør forskellen mellem kandidaterne.\\
+
+Gruppen vil gå i dybden med analysen af valget af \textbf{systemarkitektur}, og resterende analyer er og finde i Bilag C - Analyse.
 
 % ---------------------------------------------------------------------
 \subsubsection{Systemarkitektur}
@@ -103,7 +105,7 @@ Systemarkitekturen er det første og mest grundlæggende valg, fordi den sætter
 \end{itemize}
 
 \paragraph{Krav}
-Echo er en domænetung platform med flere brugerroller (Contributors, Requesters, Organizations og Reward Partners). Arkitekturen skal understøtte tydelig adgangskontrol og komplekse workflows, hvor handlinger er tæt koblede. Når en opgave markeres som udført, påvirker det betaling, saldo, Karma Koin-overførsler og muligheden for efterfølgende ratings. Det stiller strenge krav til transaktionssikkerhed og datakonsistens.\\
+Echo er en domænetung platform med flere brugerroller (Peers, Organizations og Reward Partners). Arkitekturen skal understøtte tydelig adgangskontrol og komplekse workflows, hvor handlinger er tæt koblede. Når en opgave markeres som udført, påvirker det \textit{betaling}, \textit{saldo}, \textit{Karma Koin-overførsler} og muligheden for efterfølgende \textit{ratings}. Det stiller strenge krav til transaktionssikkerhed og datakonsistens.\\
 
 Samtidig skal arkitekturen understøtte de ikke-funktionelle krav: Koden skal være testbar og bygget på SOLID-principper, og systemet skal være fejltolerant ved integrationer som afsendelse af emails eller eksterne betalinger. Endelig skal arkitekturen være realistisk at implementere og deploye inden for projektets tidsramme, uden at den arkitektoniske kompleksitet overskygger udviklingen af kernefunktionaliteten. Kravene er samlet i syv vægtede kriterier i tabel \ref{tab:v1-ark-kriterier}.
 

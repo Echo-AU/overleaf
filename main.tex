@@ -17,6 +17,14 @@
 \usepackage{array}
 \usepackage{ragged2e} % \RaggedRight i tabeller (6-afgraensninger)
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% \paragraph som selvstændig overskrift (ikke run-in), så teksten starter på ny linje
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+    {3.25ex \@plus 1ex \@minus .2ex}%
+    {1ex \@plus .2ex}%
+    {\normalfont\normalsize\bfseries}}
+\makeatother
 \keepXColumns
 \usepackage{minted}
 \usepackage[table]{xcolor}
