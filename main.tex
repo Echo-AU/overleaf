@@ -24,6 +24,11 @@
     {3.25ex \@plus 1ex \@minus .2ex}%
     {1ex \@plus .2ex}%
     {\normalfont\normalsize\bfseries}}
+% \subparagraph ligeså (bruges til Backend/Frontend CPU i Bilag E), så den ikke havner efter [H]-figurer
+\renewcommand\subparagraph{\@startsection{subparagraph}{5}{\z@}%
+    {2.5ex \@plus 1ex \@minus .2ex}%
+    {0.75ex \@plus .2ex}%
+    {\normalfont\normalsize\itshape\bfseries}}
 \makeatother
 \keepXColumns
 \usepackage{minted}
