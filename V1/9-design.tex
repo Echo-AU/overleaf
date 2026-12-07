@@ -9,7 +9,7 @@ Herunder beskrives de processer og tråde Echo består af i drift, hvordan de sa
 \subsection*{Processer i drift}
 Echo kører på én server med k3s, hvor hver proces afvikles som en container i sin egen pod. Tabel~\ref{tab:processer} viser systemets processer.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \begin{tabularx}{\textwidth}{lXc}
 \toprule
@@ -118,10 +118,19 @@ Kubernetes starter ikke processerne i en fast rækkefølge. Rækkefølgen nedenf
 \end{enumerate}
 
 Når backend er startet, betyder opdelingen i readiness og liveness, at en midlertidigt utilgængelig database ikke får Kubernetes til at genstarte backend, men blot til at stoppe trafikken til den, indtil forbindelsen er genetableret.
-
+%=============================================================
 % Deployment view
 % Kommunikationsprotokoller
 % REST - minimal API
+\subsection{Deployment View}
+\label{sec:deployment}
+Dette view beskriver hvilke fysiske noder Echo udrulles på, og hvilke protokoller noderne og de eksterne tjenester kommunikerer med. Processerne på serveren og deres samarbejde er beskrevet i Process view, og sikringen af forbindelserne er beskrevet i Security View. \\
+% TODO (Rene): Indsæt et UML-deploymentdiagram med noderne Klient (browser) og Server (k3s med pods for Traefik, nginx, backend og PostgreSQL) samt de eksterne tjenester GitHub/GHCR, Let's Encrypt og Resend. Forbindelserne mærkes med protokollen fra tabel~\ref{tab:forbindelser}.
+\subsubsection*{Noder}
+Alle Echos processer på serversiden kører som pods i en k3s-klynge, der består af én node, dvs. én virtuel server. Angular-applikationen afvikles derimod 
+
+
+%=============================================================
 \newpage
 \subsection{Data view}
 \label{sec:v1-data-view}
@@ -257,10 +266,10 @@ Systemets processer og kæden fra klient over Traefik og nginx til backend er be
 
 Fordi backend kun nås gennem Traefik og nginx, ser den ikke brugerens IP-adresse direkte. Rate limiting pr. IP forudsætter derfor to ting. Traefik er konfigureret til at bevare brugerens IP (\texttt{externalTrafficPolicy: Local}), og backend læser adressen fra \texttt{X-Forwarded-For}-headeren, hvor kun adresser fra clusterets private netværk betragtes som proxies. En klient kan derfor ikke undgå begrænsningen ved selv at skrive en falsk adresse i headeren.\\
 
-Inputvalidering, integritet i det økonomiske system og håndtering af hemmeligheder i drift er beskrevet i [Bilag X].
-
 \subsubsection{Adgang til serveren}
 
 Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle. Øvrige tiltag og fravalg er beskrevet i Bilag $\rightarrow$ Implementation View.
+
+En dybere dokumentation af ovenstående punkter samt afsnit om inputvalidering og håndtering af hemmeligheder i drift er beskrevet i bilag.
 
 \end{document}
