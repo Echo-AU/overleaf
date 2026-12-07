@@ -10,10 +10,7 @@
 % Skærmbilleder deles af begge guider (stien er relativ til projektets rod)
 \newcommand{\billedmappe}{IMG/BILAG/GUIDES/drawio}
 
-\maketitle
-\newpage
-\tableofcontents
-\newpage
+\guideoverskrift
 
 \section{Indledning}
 Diagrammerne i dette bilag er tegnet i værktøjet draw.io (også kendt som diagrams.net). Diagrammerne er vist som billeder i bilagets PDF, men de originale tegninger er også vedlagt som filer med endelsen \fil{.drawio}. Ved at åbne de originale filer kan man zoome ind på detaljer, som kan være svære at læse i PDF'en, fx i store sekvens- og klassediagrammer.\newline
@@ -85,26 +82,25 @@ Klik på en af \fil{.drawio}-filerne, fx \fil{\eksempelfil}. Filen åbnes som et
 \section{Metode 2: Browseren}
 draw.io kan bruges direkte i browseren uden installation. Når filen åbnes fra computeren, indlæses den lokalt i browseren og gemmes ikke i skyen.
 
-\subsection{Trin 1: Gå til diagrams.net}
-Åbn \url{https://app.diagrams.net} i en browser, fx Chrome, Edge eller Firefox. Første gang siden åbnes, vises en dialog, hvor man vælger, hvor diagrammer skal gemmes.
-
+\subsection{Trin 1: Gå til diagrams.net og vælg Åbn fra enhed}
 \begin{enumerate}
-    \item Vælg \knap{Device} (\textit{Enhed}), så filerne læses fra din egen computer.
-    \item Klik på \knap{Open Existing Diagram}.
+    \item Åbn \url{https://app.diagrams.net} i en browser, fx Chrome, Edge eller Firefox. Siden åbner med et tomt diagram.
+    \item Klik på menuen \knap{Fil} øverst til venstre.
+    \item Vælg \knap{Åbn fra} $\rightarrow$ \knap{Enhed\dots}, så filen læses fra din egen computer.
 \end{enumerate}
 
 \skaermbillede{\billedmappe/browser-1-forside.png}
-    {Startdialogen på app.diagrams.net}
-    {Startdialogen. Markér valget Device og knappen Open Existing Diagram.}
+    {Menuen Fil $\rightarrow$ Åbn fra $\rightarrow$ Enhed på app.diagrams.net}
+    {Menuen Fil foldet ud med Åbn fra og Enhed markeret.}
 
-\tip{Åbner siden direkte med et tomt diagram i stedet for startdialogen, kan filen åbnes via menuen \knap{File} $\rightarrow$ \knap{Open from} $\rightarrow$ \knap{Device\dots}.}
+\tip{Vises siden på engelsk, hedder menupunkterne \knap{File} $\rightarrow$ \knap{Open from} $\rightarrow$ \knap{Device\dots}. Første gang siden åbnes, kan der også blive vist en startdialog. Vælg da \knap{Enhed} (\textit{Device}) og \knap{Åbn eksisterende diagram} (\textit{Open Existing Diagram}).}
 
 \subsection{Trin 2: Vælg filen}
-Find mappen \fil{\bilagmappe} i filvælgeren, vælg en \fil{.drawio}-fil, og klik på \knap{Åbn}.
+Find mappen \fil{\bilagmappe} i filvælgeren, vælg en \fil{.drawio}-fil, og klik på \knap{Åbn} (\knap{Open}).
 
 \skaermbillede{\billedmappe/browser-2-vaelg-fil.png}
     {Valg af fil i Windows' filvælger}
-    {Filvælgeren med bilagets mappe åben. Markér en .drawio-fil og knappen Åbn.}
+    {Filvælgeren med bilagets mappe åben. Markér en .drawio-fil og knappen Open.}
 
 \tip{Du kan også trække en \fil{.drawio}-fil fra Stifinder direkte ind i browservinduet.}
 

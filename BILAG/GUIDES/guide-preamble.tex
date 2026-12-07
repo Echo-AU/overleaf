@@ -1,5 +1,5 @@
 % =====================================================================
-% Fælles preamble og forside for guiderne i BILAG/GUIDES.
+% Fælles preamble for guiderne i BILAG/GUIDES.
 % Bruges med \input{BILAG/GUIDES/guide-preamble} lige efter \documentclass.
 % Før \input skal \guidetitel være defineret, fx:
 %   \newcommand{\guidetitel}{Bilag D - Guide til visning af Excalidraw-filer}
@@ -87,27 +87,11 @@
     \end{figure}%
 }
 
-% --- Forside (samme opbygning som de øvrige bilag) ---
-\title{
-    \vspace*{2cm}
-    \textbf{Echo}\\
+% --- Titel øverst på første side (ingen forside) ---
+\newcommand{\guideoverskrift}{%
+    \begin{center}
+        {\LARGE\bfseries \guidetitel}\\[4pt]
+        {\large Echo -- Group 45}
+    \end{center}
     \vspace{0.5cm}
-    \guidetitel
-}
-\author{Group: 45}
-\date{mm dd, 2026\\
-    \vspace{2cm}
-    \textbf{Group Members}\\
-    \vspace{0.5cm}
-    \begin{tabular}{|l|l|}
-        \hline
-        \textbf{Name} & \textbf{Student Number} \\
-        \hline
-        Lasse Fink Hansen & 202306755 \\
-        \hline
-        Rene Sand Schumacher & 202305367 \\
-        \hline
-        Simon Bøjgård Nowack & 202308256 \\
-        \hline
-    \end{tabular}
 }
