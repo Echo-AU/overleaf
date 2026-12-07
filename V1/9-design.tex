@@ -127,7 +127,11 @@ Når backend er startet, betyder opdelingen i readiness og liveness, at en midle
 Dette view beskriver hvilke fysiske noder Echo udrulles på, og hvilke protokoller noderne og de eksterne tjenester kommunikerer med. Processerne på serveren og deres samarbejde er beskrevet i Process view, og sikringen af forbindelserne er beskrevet i Security View. \\
 % TODO (Rene): Indsæt et UML-deploymentdiagram med noderne Klient (browser) og Server (k3s med pods for Traefik, nginx, backend og PostgreSQL) samt de eksterne tjenester GitHub/GHCR, Let's Encrypt og Resend. Forbindelserne mærkes med protokollen fra tabel~\ref{tab:forbindelser}.
 \subsubsection*{Noder}
-Alle Echos processer på serversiden kører som pods i en k3s-klynge, der består af én node, dvs. én virtuel server. Angular-applikationen afvikles derimod 
+Alle Echos processer på serversiden kører som pods i en k3s-klynge, der består af én node, dvs. én virtuel server. At hele systemet kører på én server, er valgt ud fra projektets omfang, og konsekvenserne for tilgængelighed og skalering er beskrevet Process View. Opsætningen af serveren er beskrevet i bilag $\rightarrow$ Driftsmiljø.\\
+
+Frontend-poden indeholder dog kun nginx, der leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. Selve applikationen afvikles derfor i brugerens browser, og brugerens enhed er dermed også en node i deploymentdiagrammet, selvom den ikke er en del af klyngen. \\
+
+Derudover afhænger systemet af fire eksterne tjenester. 
 
 
 %=============================================================
@@ -184,9 +188,9 @@ Dette afsnit præsenterer et udvalg af de mest centrale sikkerhedsfunktioner, so
 
 \subsubsection{Login og autentificering}
 
-Brugere og adgangskoder håndteres af ASP.NET Core Identity, så systemet ikke bygger på egenudviklet kryptografi. Adgangskoder gemmes som en bevidst langsom, saltet hash (PBKDF2), der gør dem dyre at knække, hvis databasen kompromitteres~\cite{ms_passwordhasheroptions}. Hashing beskytter dog ikke selve login-funktionen mod gætteri. Derfor låses en konto midlertidigt efter gentagne forkerte adgangskoder, og endpoints, der kan kaldes uden login, er begrænset pr. klient-IP. Låsningen er bevidst midlertidig, da en permanent låsning ville gøre det muligt at spærre en anden brugers konto blot ved at kende dennes email. De privilegerede roller Admin og Reward Partner kan ikke oprettes via registreringen, men oprettes ved opstart ud fra miljøvariabler.\\
+Brugere og adgangskoder håndteres af ASP.NET Core Identity~\cite{ms-identity}, så systemet ikke bygger på egenudviklet kryptografi. Adgangskoder gemmes som en bevidst langsom, saltet hash (PBKDF2~\cite{rfc8018}), der gør dem dyre at knække, hvis databasen kompromitteres~\cite{owasp_password_storage}. Hashing beskytter dog ikke selve login-funktionen mod gætteri. Derfor låses en konto midlertidigt efter gentagne forkerte adgangskoder~\cite{ms_identity_configuration}, og endpoints, der kan kaldes uden login, er begrænset pr. klient-IP~\cite{ms_rate_limiting}. Låsningen er bevidst midlertidig, da en permanent låsning ville gøre det muligt at spærre en anden brugers konto blot ved at kende dennes email~\cite{owasp_wstg_lockout}. De privilegerede roller Admin og Reward Partner kan ikke oprettes via registreringen, men oprettes ved opstart ud fra miljøvariabler.\\
 
-Løsningen er holdt op imod OWASP's Authentication Cheat Sheet~\cite{owasp-auth}, og Tabel~\ref{tab:owasp-authentication} viser, hvilke relevante anbefalinger der er overholdt. De væsentligste afvigelser er manglende multifaktor-autentificering, krav til adgangskodens sammensætning frem for længde samt fejlbeskeder, der kan afsløre, om en email er registreret.
+Løsningen er holdt op imod OWASP's Authentication Cheat Sheet~\cite{owasp_authentication}, og Tabel~\ref{tab:owasp-authentication} viser, hvilke relevante anbefalinger der er overholdt. De væsentligste afvigelser er manglende multifaktor-autentificering, krav til adgangskodens sammensætning frem for længde samt fejlbeskeder, der kan afsløre, om en email er registreret.
 
 \begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{4.5cm}|X|r|}    \hline
     \rowcolor{gray!50}
@@ -230,7 +234,7 @@ Løsningen er holdt op imod OWASP's Authentication Cheat Sheet~\cite{owasp-auth}
     \hline
 \end{xltabular}
 
-Anbefalingen om ``ingen krav til sammensætning`` er bevidst ikke overholdt, og det giver én konkret fordel og ulempe:
+Anbefalingen om ``ingen krav til sammensætning`` er bevidst ikke overholdt~\cite{owasp_authentication}, og det giver én konkret fordel og ulempe:
 
 \begin{itemize}
     \item Fordel: De allersimpleste adgangskoder, fx \texttt{password} og \texttt{123456}, afvises, og de ligger typisk øverst på de ordlister, angribere afprøver først.
@@ -239,16 +243,16 @@ Anbefalingen om ``ingen krav til sammensætning`` er bevidst ikke overholdt, og 
 
 \subsubsection{Autorisation}
 
-Systemet har fire roller: Peer, Organization, Reward Partner og Admin. Alle endpoints kræver login, undtagen registrering, login og emailverificering. Endpoints er desuden begrænset til bestemte roller. Det er fx kun Admins, der kan oprette kategorier, og kun Peers, der kan udbetale kroner. Ud over rollen tjekkes ejerskab for at forhindre Broken Access Control (OWASP A01). Endpoints til saldo og transaktioner tager ikke et bruger-id som parameter, men læser brugeren fra tokenet. En opgave kan kun ændres eller slettes af den bruger, der har oprettet den, og en fremmed opgave behandles som ikke-eksisterende (der returneres 404 Not Found), så dens eksistens ikke afsløres. Frontend har route guards, der holder brugere ude af andre rollers sider. På den måde kan en bruger ikke lave kald til endpoints, som deres rolle ikke tillader. De er udelukkende til brugeroplevelsen, da backenden alligevel håndhæver alle rettigheder.
+Systemet har fire roller: Peer, Organization, Reward Partner og Admin. Alle endpoints kræver login, undtagen registrering, login og emailverificering. Endpoints er desuden begrænset til bestemte roller~\cite{ms-authz-roles}. Det er fx kun Admins, der kan oprette kategorier, og kun Peers, der kan udbetale kroner. Ud over rollen tjekkes ejerskab~\cite{cwe_283} for at forhindre Broken Access Control (OWASP A01)~\cite{owasp_top10_a01_2025}. Endpoints til saldo og transaktioner tager ikke et bruger-id som parameter, men læser brugeren fra tokenet. En opgave kan kun ændres eller slettes af den bruger, der har oprettet den, og en fremmed opgave behandles som ikke-eksisterende (der returneres 404 Not Found), så dens eksistens ikke afsløres. Frontend har route guards~\cite{angular-route-guards}, der holder brugere ude af andre rollers sider. På den måde kan en bruger ikke lave kald til endpoints, som deres rolle ikke tillader. De er udelukkende til brugeroplevelsen, da backenden alligevel håndhæver alle rettigheder.
 
 \subsubsection{Sessioner og tokens}
 
-Et vellykket login giver et access token og et refresh token. Frontend sender access tokenet i Authorization-headeren ved hvert kald til API'et. Tokenet er krypteret og signeret med ASP.NET's Data Protection, så klienten hverken kan læse eller ændre indholdet, og det udløber efter en fast periode. Bearer tokens er stateless og kan normalt ikke trækkes tilbage, før de udløber. I Echo er det løst ved, at logout udskifter brugerens security stamp, og en middleware afviser alle tokens med et forældet stamp ved hvert kald. Logout i en browser lukker derfor reelt alle brugerens sessioner.\\
+Et vellykket login giver et access token og et refresh token~\cite{ms_identity_api}. Frontend sender access tokenet i Authorization-headeren ved hvert kald til API'et~\cite{rfc6750}. Tokenet er krypteret og signeret med ASP.NET's Data Protection~\cite{ms_data_protection}, så klienten hverken kan læse eller ændre indholdet, og det udløber efter en fast periode. Bearer tokens er stateless og kan normalt ikke trækkes tilbage, før de udløber. I Echo er det løst ved, at logout udskifter brugerens security stamp, og en middleware afviser alle tokens med et forældet stamp ved hvert kald~\cite{ms_securitystampvalidator}. Logout i en browser lukker derfor reelt alle brugerens sessioner.\\
 
-For nu gemmes tokens i browserens localStorage. Det er simpel løsning, men tokens kan stjæles, hvis der opstår en XSS-sårbarhed. En HttpOnly-cookie ville være mere sikker. Refresh tokenet bruges endnu ikke, så brugeren skal logge ind igen, når access tokenet udløber.
+For nu gemmes tokens i browserens localStorage. Det er simpel løsning, men tokens kan stjæles, hvis der opstår en XSS-sårbarhed~\cite{owasp_html5}. En HttpOnly-cookie ville være mere sikker~\cite{owasp_session_management}. Refresh tokenet bruges endnu ikke, så brugeren skal logge ind igen, når access tokenet udløber.
 
 \subsubsection{Datakommunikation og kryptering}
-Systemets processer og kæden fra klient over Traefik og nginx til backend er beskrevet i tabel~\ref{tab:processer}. Set fra et sikkerhedsperspektiv betyder kæden, at kun Traefik er eksponeret mod internettet. Traefik afslutter TLS med et certifikat fra Let's Encrypt, som cert-manager henter og fornyer automatisk, og omdirigerer \texttt{http://} til \texttt{https://}.
+Systemets processer og kæden fra klient over Traefik og nginx til backend er beskrevet i tabel~\ref{tab:processer}. Set fra et sikkerhedsperspektiv betyder kæden, at kun Traefik~\cite{traefik_docs} er eksponeret mod internettet. Traefik afslutter TLS med et certifikat fra Let's Encrypt~\cite{letsencrypt_how}, som cert-manager henter og fornyer automatisk~\cite{certmanager_acme}, og omdirigerer \texttt{http://} til \texttt{https://}.
 
 \begin{figure}[H]
     \centering
@@ -264,12 +268,15 @@ Systemets processer og kæden fra klient over Traefik og nginx til backend er be
     \label{fig:er-diagram}
 \end{figure}
 
-Fordi backend kun nås gennem Traefik og nginx, ser den ikke brugerens IP-adresse direkte. Rate limiting pr. IP forudsætter derfor to ting. Traefik er konfigureret til at bevare brugerens IP (\texttt{externalTrafficPolicy: Local}), og backend læser adressen fra \texttt{X-Forwarded-For}-headeren, hvor kun adresser fra clusterets private netværk betragtes som proxies. En klient kan derfor ikke undgå begrænsningen ved selv at skrive en falsk adresse i headeren.\\
+Fordi backend kun nås gennem Traefik og nginx, ser den ikke brugerens IP-adresse direkte. Rate limiting pr. IP forudsætter derfor to ting. Traefik er konfigureret til at bevare brugerens IP (\texttt{externalTrafficPolicy: Local})~\cite{k8s_source_ip}, og backend læser adressen fra \texttt{X-Forwarded-For}-headeren, hvor kun adresser fra clusterets private netværk betragtes som proxies~\cite{ms_proxy_load_balancer}. En klient kan derfor ikke undgå begrænsningen ved selv at skrive en falsk adresse i headeren.\\
 
 \subsubsection{Adgang til serveren}
 
 Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle. Øvrige tiltag og fravalg er beskrevet i Bilag $\rightarrow$ Implementation View.
 
 En dybere dokumentation af ovenstående punkter samt afsnit om inputvalidering og håndtering af hemmeligheder i drift er beskrevet i bilag.
+
+\bibliographystyle{plainurl}
+\bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
 
 \end{document}
