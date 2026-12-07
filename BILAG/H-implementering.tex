@@ -1,0 +1,191 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+% Bilagsversion af Implementation View. Samme struktur og underoverskrifter som i rapporten.
+% Kræver pakkerne listings, tabularx, float (til [H]) og xcolor med table-option (til \rowcolor). Kodeudsnit indeholder bevidst ingen æ/ø/å.
+\section{Implementation View}
+\label{bilag:implementation}
+
+Dette bilag uddyber rapportens Implementation View. Strukturen følger rapporten, så hvert afsnit her svarer til afsnittet med samme overskrift i rapporten.
+
+\subsection*{Kodebasens organisering}
+
+\subsubsection*{Backend}
+Backend er en .NET-løsning (\texttt{EchoBackend.slnx}), hvor hvert modul er et selvstændigt projekt. Opdelingen afspejler den modulære monolit, jf. ADR 0003 og ADR 0004 i afsnittet Arkitektur:
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Projekt / fil} & \textbf{Indhold} \\
+        \hline
+        \texttt{EchoBackend/} & Host: \texttt{Program.cs}, opsætning og health checks \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{EchoBackend.Modules.Users/} & Konti, roller og login (ASP.NET Identity) \\
+        \hline
+        \texttt{EchoBackend.Modules.Tasks/} & Opgaver, ansøgninger og bedømmelser \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{EchoBackend.Modules.Tasks.Contracts/} & Det, andre moduler må referere i Tasks \\
+        \hline
+        \texttt{EchoBackend.Modules.Payments/} & Ledger, konti og overførsler \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{EchoBackend.Modules.Payments.Contracts/} & Det, andre moduler må referere i Payments \\
+        \hline
+        \texttt{EchoBackend.Modules.Rewards/} & Rewards og indløsninger \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{EchoBackend.Shared/} & Fælles typer \\
+        \hline
+        \texttt{EchoBackend.UnitTests/} & Unittests \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{EchoBackend.IntegrationTests/} & Integrationstests mod PostgreSQL i en container (Testcontainers) \\
+        \hline
+        \texttt{Directory.Packages.props} & Alle NuGet-versioner samlet \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{global.json} & .NET SDK-version \\
+        \hline
+        \texttt{dockerfile} & Multi-stage build af image \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{.github/workflows/} & \texttt{ci.yml} og \texttt{release.yml} \\
+        \hline
+    \end{tabularx}
+    \caption{Projekter i \texttt{echo-backend}.}
+    \label{tab:backend-struktur}
+\end{table}
+% TODO (Rene): Tjek kommentarerne i listing ud for hvert projekt.
+
+Opdelingen gælder også data, så hvert modul har sin egen \texttt{DbContext}, sit eget databaseschema og sine egne migrationer. Moduler må kun referere hinandens kontraktprojekter, hvilket håndhæves af projektreferencerne, så en overtrædelse giver en kompileringsfejl.
+% TODO (Rene): Bekræft at det håndhæves via projektreferencer (og evt. arkitekturtests).
+
+\newpage
+\subsubsection*{GitOps-repository}
+\texttt{echo-gitops} er organiseret med Kustomize i en \texttt{base} pr. komponent og ét overlay for produktion. Der findes kun ét miljø, men strukturen gør det muligt at tilføje fx et testmiljø som et nyt overlay uden at ændre i \texttt{base}.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Mappe / fil} & \textbf{Indhold} \\
+        \hline
+        \texttt{base/backend/} & Deployment og service \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{base/frontend/} & Deployment og service \\
+        \hline
+        \texttt{base/database/} & StatefulSet og headless service \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{base/networking/} & Ingress (Traefik), issuer (Let's Encrypt) og redirect til HTTPS \\
+        \hline
+        \texttt{overlays/production/} & Samler alle fire komponenter \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{argocd/application.yaml} & ArgoCD-applikation, der peger på \texttt{overlays/production} \\
+        \hline
+    \end{tabularx}
+    \caption{Struktur i \texttt{echo-gitops}.}
+    \label{tab:gitops-struktur}
+\end{table}
+
+Ved et release skal CI opdatere, hvilket image klyngen kører. Image-tagget for hver applikation står derfor kun ét sted, nemlig i den pågældende \texttt{deployment.yaml}, så der ikke kan opstå uoverensstemmelse mellem flere steder.
+
+\newpage
+\subsection*{Anvendte teknologier}
+
+Tabel~\ref{tab:bilag-versioner} viser de væsentligste frameworks, biblioteker og værktøjer med versioner, som de var ved aflevering.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Teknologi} & \textbf{Version} & \textbf{Anvendelse} \\
+        \hline
+        .NET SDK / ASP.NET Core & 10.0 & Backend og webserveren Kestrel \\
+        \hline
+        \rowcolor{gray!20}
+        ASP.NET Core Identity, EF Core & 10.0.12 & Brugere, login og dataadgang \\
+        \hline
+        Npgsql.EntityFrameworkCore.PostgreSQL & 10.0.3 & EF Core-driver til PostgreSQL \\
+        \hline
+        \rowcolor{gray!20}
+        Resend & 0.23.0 & Afsendelse af bekræftelsesmails \\
+        \hline
+        xUnit v3, Shouldly, NSubstitute & 4.0.1, 4.3.0, 6.2.0 & Unit- og integrationstests \\
+        \hline
+        \rowcolor{gray!20}
+        Testcontainers.PostgreSql & 4.15.0 & PostgreSQL i en container under integrationstests \\
+        \hline
+        Angular & \textit{TODO} & Frontend \\
+        \hline
+        \rowcolor{gray!20}
+        Node.js & 24 & Build af frontend \\
+        \hline
+        nginx (\texttt{nginx-unprivileged}) & \textit{TODO} & Levering af frontend og proxy af \texttt{/api} \\
+        \hline
+        \rowcolor{gray!20}
+        PostgreSQL & 16 (alpine) & Database \\
+        \hline
+        k3s & \textit{TODO} & Kubernetes-distribution på serveren \\
+        \hline
+        \rowcolor{gray!20}
+        ArgoCD & \textit{TODO} & GitOps-udrulning \\
+        \hline
+        cert-manager & \textit{TODO} & TLS-certifikater fra Let's Encrypt \\
+        \hline
+        \rowcolor{gray!20}
+        Ubuntu & 26.04 LTS & Serverens styresystem \\
+        \hline
+    \end{tabularx}
+    \caption{Anvendte teknologier og versioner.}
+    \label{tab:bilag-versioner}
+\end{table}
+% TODO (Rene): Udfyld versioner. På serveren: k3s --version, kubectl -n argocd get deploy argocd-server -o jsonpath='{..image}', kubectl -n cert-manager get deploy cert-manager -o jsonpath='{..image}'. Angular fra echo-frontend/package.json.
+
+\subsection{Repræsentation af beløb}
+
+Echo håndterer to valutaer, kroner (DKK) og Karma Koins (KK), i samme ledger. Valutaerne er defineret som enum'en \texttt{Asset}, der ligger i det delte projekt, da også Tasks anvender den til prisen på en Peer-opgave. Kun DKK understøttes som rigtig valuta, da hver ekstra valuta ville kræve egne konti og escrowkonti pr. bruger og valutaveksling ved udbetaling, hvilket ikke giver værdi for en dansk platform.
+
+\subsubsection{Decimal frem for kommatal}
+\texttt{double} og \texttt{float} gemmer tal binært og kan derfor ikke repræsentere fx $0{,}1$ præcist. Ved beregninger med penge giver det små afrundingsfejl, der over mange posteringer kan få ledgeren til ikke at summere til nul. \texttt{decimal} regner i titalssystemet og er præcis for de beløb, Echo håndterer. I C\# skrives et decimaltal med suffikset \texttt{m}, fx \texttt{45.50m}.
+
+Samme præcision er nødvendig i databasen, hvor beløbskolonnen er \texttt{NUMERIC(20,2)} for begge valutaer. Databasen afviser dermed flere decimaler end nødvendigt for kroner, men den kan ikke vide, at Karma Koins er hele enheder, da kolonnen er fælles. Den regel håndhæves af \texttt{Money}.
+
+\subsubsection{Money som værdiobjekt}
+\texttt{Money} følger mønstret \textit{Money} fra Fowler~\cite{Fowler2002} og er et værdiobjekt i Evans' forstand~\cite{Evans2003}. De fire kendetegn ved et værdiobjekt findes alle i implementeringen:
+
+\begin{itemize}
+    \item \textbf{Ingen identitet:} To beløb på 120 KK er det samme beløb og ikke to forskellige ting, der tilfældigvis er ens.
+    \item \textbf{Uforanderligt:} Typen er \texttt{readonly}, så et beløb ikke kan ændres, efter det er oprettet.
+    \item \textbf{Lighed på indhold:} Som \texttt{record} sammenlignes to beløb på valuta og beløb.
+    \item \textbf{Selvvaliderende:} Konstruktøren afviser ugyldige beløb, så et \texttt{Money}, der findes, altid er gyldigt.
+\end{itemize}
+
+Forskellen bliver tydelig ved sammenligning med en konto (\texttt{Account}), der er en entitet: To konti med præcis samme indhold er stadig to forskellige konti, da de tilhører hver sin ejer. \texttt{Account} er derfor en klasse med et \texttt{Id}, mens \texttt{Money} er en \texttt{readonly record struct} uden.
+
+Fowlers udgave af mønstret indeholder desuden en operation til at fordele et beløb mellem flere modtagere uden at tabe øre ved afrunding. Den er ikke nødvendig i Echo, da et beløb aldrig divideres. Belønningen for en frivillig aktivitet er defineret pr. bidragsyder og deles derfor aldrig op.
+
+\subsubsection{Én konstruktør}
+Kravet om, at et \texttt{Money} altid er gyldigt, kunne opfyldes på flere måder. Typen havde oprindeligt tre fabriksmetoder (\texttt{Money.Of}, \texttt{Money.KK} og \texttt{Money.DKK}) bag en privat konstruktør. \texttt{Money.KK} tog et heltal, så \texttt{Money.KK(0.5m)} gav en kompileringsfejl frem for en fejl under kørsel. Metoderne er erstattet af én offentlig konstruktør, der tager valutaen som parameter, da valutaen ofte først kendes, når en postering læses fra databasen. Garantien mod brøkdele af Karma Koins dækkes i stedet af unittesten \texttt{KK\_cannot\_be\_split}.
+
+\subsubsection{Exception frem for et udfald}
+Ved forventede fejl returnerer backend et resultat med et udfald, fx \texttt{TransferOutcome.InsufficientFunds} ved manglende dækning, som kalderen skal tage stilling til. Et ugyldigt beløb kaster i stedet en exception. Alle Karma Koin-beløb stammer fra heltalskolonner i databasen, så en brøkdel af en Karma Koin kan kun opstå ved en fejl i koden og ikke ved en brugers input. Det er derfor en programmeringsfejl, der skal opdages, og ikke en tilstand, kalderen skal håndtere.
+
+\subsubsection{Money i databasen}
+En postering (\texttt{LedgerEntry}) har et \texttt{Money} som beløb, der gemmes som to kolonner, \texttt{Amount} og \texttt{Asset}. \texttt{Money} sikrer dog kun, at det enkelte beløb kender sin valuta, og ikke at valutaen passer til kontoen. For at forhindre, at en postering i kroner skrives på en konto i Karma Koins, har posteringen derfor sammensatte fremmednøgler på \texttt{(AccountId, Asset)} og \texttt{(TransactionId, Asset)}. Her opstod en begrænsning, da EF Core ikke kan bygge en fremmednøgle, der anvender en del af et værdiobjekt. To løsninger blev overvejet:
+
+\begin{itemize}
+    \item At lade posteringen gemme valuta og beløb som separate felter og bygge \texttt{Money} ud fra dem ved læsning. EF Core kunne så bygge nøglerne, men saldoforespørgslen skulle anvende et beløb uden valuta, hvilket bryder netop det princip, \texttt{Money} skal sikre.
+    \item At skrive nøglerne direkte i SQL i migrationen. \textbf{Valgt.}
+\end{itemize}
+
+Ulempen ved den valgte løsning er, at EF Core ikke kender nøglerne, så de ville forsvinde, hvis migrationerne blev genereret på ny. Integrationstests i \texttt{LedgerPersistenceTests} beskytter dem derfor ved at forsøge at gemme en postering i kroner på en Karma Koin-konto og en Karma Koin-postering på en kronekonto og forvente, at databasen afviser begge.
+
+\end{document}

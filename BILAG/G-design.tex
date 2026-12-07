@@ -432,4 +432,438 @@ ER-diagrammet blev tegnet før og under implementeringen og er derfor gennemgåe
 \end{itemize}
 Payments- og Rewards-delen svarede allerede til koden. Indløsning (\emph{Redemption}) er ikke tegnet, da den endnu ikke findes i koden.
 
+% Bilag: Security view (uddybning)
+% Kræver i preamblen: xltabular, xcolor med [table] (eller colortbl)
+% Kildenøgler (\cite{...}) er pladsholdere og skal rettes til egne bib-nøgler.
+
+\section{Security view}
+\label{app:security-view}
+
+Echo er tilgængelig fra internettet, håndterer personoplysninger og flytter værdi
+(Karma Koins og kroner) mellem brugere. Sikkerheden er derfor især bygget op om tre
+spørgsmål: hvem brugeren er (autentificering), hvad brugeren må (autorisation), og
+hvordan data beskyttes undervejs. Her uddybes security view fra rapporten og
+beskriver desuden inputvalidering, integriteten i det økonomiske system, drift og
+hemmeligheder samt de kendte begrænsninger. Beskrivelsen gælder systemet med
+kontolåsning, rate limiting og Traefik-konfigurationen til bevarelse af klientens
+IP-adresse.
+
+%--------------------------------------------------------------------------------
+\subsection{Login og autentificering}
+\label{app:security-autentificering}
+
+\subsubsection*{Adgangskoder}
+Brugere og adgangskoder håndteres af ASP.NET Core Identity~\cite{ms-identity}, så
+systemet ikke bygger på egenudviklet kryptografi. Adgangskoder gemmes aldrig i
+klartekst, men som en hash lavet med PBKDF2~\cite{rfc8018} (HMAC-SHA512, 100.000
+iterationer) og et tilfældigt salt for hver
+bruger~\cite{ms_identity_passwordhasher,ms_passwordhasheroptions}. Saltet betyder, at
+to brugere med samme adgangskode får forskellige hashes, og at forudberegnede tabeller
+(rainbow tables) ikke kan bruges. De mange iterationer gør hvert gæt bevidst langsomt,
+så det er dyrt at knække adgangskoderne, hvis databasen kompromitteres, og
+adgangskoderne brute forces lokalt~\cite{owasp_password_storage}. Sammenligningen af
+hashes sker i konstant tid, så svartiden ikke afslører, hvor stor en del af en hash der
+matcher~\cite{ms_identity_passwordhasher}.\\
+
+En adgangskode skal have mindst 8 tegn og indeholde et stort bogstav, et lille bogstav
+og et tal. Dette indstilles under konfigurering af ASP.NET Core Identity frameworket~\cite{ms_identity_configuration}. Reglen håndhæves i backend, og frontend
+tjekker den samme regel, så brugeren får besked med det samme. Der er ingen
+maksimumslængde, så lange adgangskoder og passphrases kan bruges.\\
+
+Kravet til sammensætning er et bevidst fravalg af OWASP's anbefaling om ikke at stille
+den slags krav~\cite{owasp_authentication}:
+
+\begin{itemize}
+    \item Fordel: De allersimpleste adgangskoder, fx \texttt{password} og
+    \texttt{123456}, afvises, og de ligger typisk øverst på de ordlister, angribere
+    afprøver først.
+    \item Ulempe: Kravet indsnævrer mængden af mulige adgangskoder. En angriber kan se bort fra alle adgangskoder uden stort bogstav og tal og skal
+    derfor afprøve færre kombinationer. Samtidig gør kravet adgangskoderne mere
+    forudsigelige, da brugere typisk opfylder det med et stort begyndelsesbogstav og et
+    tal til sidst (fx \texttt{Sommer2024}), og netop det mønster afprøver angribere.
+\end{itemize}
+
+\subsubsection*{Registrering og privilegerede roller}
+En ny bruger skal verificere sin email via et signeret, tidsbegrænset link, før der
+kan logges ind. Hver email og hvert CVR-nummer kan kun være knyttet til én konto, så en
+organisation ikke kan oprettes to gange. Registreringen kan kun oprette brugere med
+rollerne Peer og Organization. De privilegerede roller Admin og Reward Partner oprettes
+ved opstart ud fra miljøvariabler, så ingen kan give sig selv en privilegeret rolle
+gennem systemet.
+
+\subsubsection*{Beskyttelse mod gætteri}
+Hashing beskytter ikke selve login-funktionen mod gætteri, så gentagne loginforsøg
+begrænses på to niveauer:
+
+\begin{itemize}
+    \item \textbf{Kontolåsning:} Fem forkerte adgangskoder i træk låser kontoen i 15
+    minutter, og et vellykket login nulstiller tællingen.
+    Det bremser gætteri mod én bestemt konto, uanset hvor mange IP-adresser angriberen
+    bruger, fordi tællingen gemmes på kontoen i databasen. Låsningen er bevidst
+    midlertidig, da en permanent låsning ville gøre det muligt for enhver at spærre en
+    anden brugers konto blot ved at kende dennes
+    email.
+    \item \textbf{Rate limiting:} De endpoints, der kan kaldes uden login (registrering,
+    emailverificering og login), er begrænset til 20 kald i minuttet pr. klient-IP. Det
+    bremser angreb, hvor få adgangskoder afprøves mod mange konti (password
+    spraying)~\cite{owasp_credential_stuffing}, samt masseoprettelse af
+    konti.
+\end{itemize}
+
+Begge mekanismer svarer med HTTP 429 (Too Many Requests). Rate limiting er indbygget i
+ASP.NET Core~\cite{ms_rate_limiting} og konfigureret som et fast tidsvindue pr.
+IP-adresse. Hvordan backend kender klientens IP-adresse bag proxies, er beskrevet længere nede i afsnittet.
+
+\subsubsection*{Fejlbeskeder}
+Forkert email og forkert adgangskode giver samme svar (401, ``Invalid email or
+password''), så login ikke direkte afslører, om en konto findes~\cite{owasp_authentication}.
+Andre svar gør det dog stadig:
+
+\begin{itemize}
+    \item Registrering svarer 409, når emailen allerede er i brug.
+    \item En konto med ubekræftet email får 403, før adgangskoden tjekkes.
+    \item En låst konto får 429 frem for 401.
+    \item Ved en ukendt email svarer login med det samme, mens en kendt email først
+    svarer, når adgangskoden er hashet. Forskellen i svartid kan afsløre, om kontoen
+    findes.
+\end{itemize}
+
+Det gør det lettere at målrette angreb mod eksisterende konti. Svarene ved
+registrering, ubekræftet email og låsning er valgt af hensyn til brugeroplevelsen, mens
+forskellen i svartid kan fjernes ved at hashe en dummy-adgangskode, når emailen ikke
+findes~\cite{owasp_authentication}.
+
+\subsubsection*{Sammenligning med OWASP}
+Tabel~\ref{tab:owasp-authentication-bilag} holder autentificeringen op imod OWASP's
+Authentication Cheat Sheet~\cite{owasp_authentication}.
+
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{4.5cm}|X|r|}    \hline
+    \rowcolor{gray!50}
+    \textbf{OWASP-anbefaling} & \textbf{Løsning i Echo} & \textbf{Status} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{gray!50}
+    \textbf{OWASP-anbefaling} & \textbf{Løsning i Echo} & \textbf{Status} \\
+    \hline
+    \endhead
+    \multicolumn{3}{r}{\textit{Fortsættes på næste side}} \\
+    \endfoot
+    \caption{Echos autentificering sammenholdt med OWASP's Authentication Cheat Sheet}
+    \label{tab:owasp-authentication} \\
+    \endlastfoot
+    Sikker lagring af adgangskoder & PBKDF2-HMAC-SHA512 med salt via ASP.NET Core Identity; sammenligning i konstant tid & Overholdt \\
+    \hline
+    \rowcolor{gray!20}
+    TLS på login og autentificerede sider & Certifikat fra Let's Encrypt og omdirigering fra HTTP til HTTPS & Overholdt \\
+    \hline
+    Lockout pr. konto & Fem forkerte adgangskoder i træk låser kontoen i 15 minutter; derudover rate limiting pr. IP-adresse & Overholdt \\
+    \hline
+    \rowcolor{gray!20}
+    Verificeret email som brugernavn & Login kræver bekræftet email & Overholdt \\
+    \hline
+    Uforudsigelige bruger-id'er & Brugere identificeres med GUID'er frem for fortløbende tal & Overholdt \\
+    \hline
+    \rowcolor{gray!20}
+    Understøttelse af password managers & Standardfelter med \texttt{type="password"} og \texttt{autocomplete} & Overholdt \\
+    \hline
+    Lockout må ikke give varig udelukkelse & Lockout er tidsbegrænset, men der findes ingen ``glemt adgangskode''-funktion som alternativ adgang & Delvist \\
+    \hline
+    \rowcolor{gray!20}
+    Minimumslængde på 15 tegn uden Multifaktor-autentificering & Minimumslængden er 8 tegn; der er ingen Multifaktor-autentificering & Ikke overholdt \\
+    \hline
+    Ingen krav til sammensætning & Adgangskoder skal indeholde mindst ét stort bogstav, ét lille bogstav og ét tal & Ikke overholdt \\
+    \hline
+    \rowcolor{gray!20}
+    Generiske fejlbeskeder & Registrering, login med ubekræftet email og svartiden ved login afslører, om en email er registreret & Ikke overholdt \\
+    \hline
+\end{xltabular}
+
+%--------------------------------------------------------------------------------
+\subsection{Sessioner og tokens}
+
+Et vellykket login giver et access token og et refresh token~\cite{ms_identity_api}.
+Frontend sender access tokenet i \texttt{Authorization}-headeren ved hvert
+kald~\cite{rfc6750}, og kun til systemets eget API. Tokenet er ikke en JWT, men er
+krypteret og signeret med ASP.NET's Data Protection~\cite{ms_data_protection}, så
+klienten hverken kan læse eller ændre indholdet. Det udløber som standard efter en
+time~\cite{ms_identity_api}, og frontend holder selv øje med udløbstidspunktet.
+
+Bearer tokens er stateless og kan normalt ikke trækkes tilbage, før de
+udløber~\cite{rfc6750}. I Echo er det løst ved, at logout udskifter brugerens
+\emph{security stamp}, og en middleware afviser alle tokens med et forældet stamp ved
+hvert kald~\cite{ms_securitystampvalidator,ms_identity_configuration}. Logout lukker
+derfor reelt alle brugerens sessioner, prisen er ét databaseopslag pr. autentificeret
+kald.
+
+Løsningen har tre kendte begrænsninger:
+
+\begin{itemize}
+    \item Tokens gemmes i browserens \texttt{localStorage}. Det er simpelt, men tokens
+    kan stjæles, hvis der opstår en
+    XSS-sårbarhed~\cite{owasp_html5,owasp_wstg_browser_storage}. En
+    \texttt{HttpOnly}-cookie ville være mere sikker, da JavaScript ikke kan læse
+    den~\cite{owasp_session_management}.
+    \item Refresh tokenet bruges endnu ikke, så brugeren skal logge ind igen, når access
+    tokenet udløber.
+    \item Nøglerne, der krypterer og signerer tokens, ligger kun i hukommelsen. Alle
+    brugere logges derfor ud, når backend genstartes, og flere instanser af backend
+    ville ikke kunne læse hinandens tokens~\cite{ms_data_protection}, jf. Process View
+    (afsnit~\ref{sec:process-view}).
+\end{itemize}
+
+%--------------------------------------------------------------------------------
+\subsection{Autorisation}
+
+Systemet har fire roller: Peer, Organization, Reward Partner og Admin. Alle endpoints
+kræver login, undtagen registrering, login, emailverificering og health-endpoints.
+Derudover er endpoints begrænset til bestemte roller~\cite{ms-authz-roles}, som
+tildeles samlet for grupper af endpoints. Det er fx kun Peers, der kan udbetale kroner
+og indløse rewards, og kun Reward Partners, der kan oprette rewards. Admin-rollen har
+bevidst få rettigheder: Admins kan kun oprette og slette kategorier til opgaver og
+rewards (tabel~\ref{tab:admin-endpoints}), og der findes ingen endpoints til at ændre
+brugere eller transaktioner.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Metode} & \textbf{Endpoint} \\
+        \hline
+        \texttt{POST} & \texttt{/api/task-categories} \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{DELETE} & \texttt{/api/task-categories/\{id\}} \\
+        \hline
+        \texttt{POST} & \texttt{/api/reward-categories} \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{DELETE} & \texttt{/api/reward-categories/\{id\}} \\
+        \hline
+    \end{tabularx}
+    \caption{Endpoints, der kun kan kaldes af en Admin}
+    \label{tab:admin-endpoints}
+\end{table}
+
+Ud over rollen tjekkes ejerskab~\cite{cwe_283} for at forhindre \emph{Broken Access
+Control}, som er nummer et på OWASP Top 10~\cite{owasp_top10_a01_2025}:
+
+\begin{itemize}
+    \item Endpoints til saldo, transaktioner og udbetalinger tager ikke et bruger-id som
+    parameter, men læser brugeren fra tokenet. Et ændret id i URL'en kan derfor ikke
+    give adgang til en andens data.
+    \item En opgave kan kun ændres eller slettes af den bruger, der har oprettet den.
+    Det samme gælder håndtering af ansøgninger, bidrag og bedømmelser til opgaven.
+    Opslaget filtrerer på opretteren, og en fremmed opgave behandles som
+    ikke-eksisterende (404), så dens eksistens ikke afsløres. Kladder er kun synlige
+    for den, der har oprettet dem.
+    \item En profil kan kun ændres via \texttt{/profiles/me}, altså den indloggede
+    brugers egen profil.
+\end{itemize}
+
+Frontend har route guards~\cite{angular-route-guards}, der holder brugere ude af andre
+rollers sider. De er udelukkende til brugeroplevelsen, da klienten aldrig kan stoles
+på. Det er backend, der håndhæver alle rettigheder, og et kald direkte til API'et uden
+om frontend møder de samme regler~\cite{owasp_top10_a01_2025}.
+
+%--------------------------------------------------------------------------------
+\subsection{Datakommunikation og kryptering}
+
+Systemets processer og kæden fra klient over Traefik og nginx til backend er beskrevet
+i Process View, jf. afsnit~\ref{sec:process-view} og tabel~\ref{tab:processer}. Set fra
+et sikkerhedsperspektiv betyder kæden, at kun Traefik~\cite{traefik_docs} er eksponeret
+mod internettet. Traefik afslutter TLS med et certifikat fra Let's
+Encrypt~\cite{letsencrypt_how,aas2019letsencrypt}, som cert-manager henter og fornyer
+automatisk via ACME~\cite{certmanager_acme,rfc8555}, og omdirigerer \texttt{http://}
+til \texttt{https://}.
+
+Backendens API kan nås udefra, men udelukkende gennem nginx under \texttt{/api/}, og al
+trafik passerer dermed Traefik med TLS. Selve backend-processen og databasen har ingen
+offentlig adresse: de kører som interne services i clusteret, og serverens firewall
+åbner kun for HTTP, HTTPS og SSH. Databasen kan derfor ikke angribes direkte, fx med
+gætteri mod PostgreSQL-login. Beskyttelsen af API'et ligger dermed ikke i netværket,
+men i autentificering, autorisation og rate limiting.
+
+Da nginx videresender kald til \texttt{/api/} til backend, deler frontend og backend
+origin, og der er derfor ingen CORS-konfiguration, der kan sættes forkert op. Inde i
+clusteret går trafikken over HTTP, og forbindelsen til databasen er ikke krypteret.
+Emails sendes via Resends API over HTTPS.
+
+\subsubsection*{Klientens IP-adresse bag proxies}
+\label{app:security-klient-ip}
+Fordi backend kun nås gennem Traefik og nginx, ser den ikke brugerens IP-adresse
+direkte, men nginx' interne adresse. Rate limiting pr. IP forudsætter derfor to ting:
+
+\begin{enumerate}
+    \item \textbf{Traefik bevarer brugerens IP.} Med k3s' standardopsætning
+    videresendes trafikken til Traefik med NAT, og Traefik ser en intern adresse i
+    stedet for brugerens. Så ville alle brugere dele én kvote. Traefik er derfor
+    konfigureret med \texttt{externalTrafficPolicy: Local}, så brugerens IP
+    bevares~\cite{k8s_source_ip}. Ulempen er, at en node uden en Traefik-instans
+    afviser trafikken, hvilket er uden betydning med én node.
+    \item \textbf{Backend læser IP-adressen fra \texttt{X-Forwarded-For}.} Hver proxy
+    tilføjer den adresse, den modtog kaldet fra, bagerst i
+    headeren~\cite{ms_proxy_load_balancer}. Backend læser headeren fra højre og
+    springer adresser over, så længe de tilhører clusterets private netværk
+    (\texttt{10.0.0.0/8}, \texttt{172.16.0.0/12} og \texttt{192.168.0.0/16}). Den
+    første offentlige adresse er klientens.
+\end{enumerate}
+
+En klient kan selv sende en \texttt{X-Forwarded-For}-header for at udgive sig for en
+anden adresse, fx en af clusterets egne. Det hjælper dog ikke, fordi proxyerne altid
+tilføjer klientens rigtige adresse til højre for det, klienten selv har skrevet:
+
+\begin{center}
+\texttt{X-Forwarded-For: 10.42.0.5, 203.0.113.7, 10.42.0.12}
+\end{center}
+
+Her er \texttt{10.42.0.5} forfalsket af klienten, \texttt{203.0.113.7} er klientens
+rigtige adresse, og \texttt{10.42.0.12} er Traefik. Backend springer Traefiks adresse
+over, stopper ved \texttt{203.0.113.7} og læser aldrig den forfalskede adresse.
+Derudover fjerner Traefik som standard \texttt{X-Forwarded-For}-headere fra klienter,
+den ikke stoler på~\cite{traefik_docs}. Forfalskning ville kun virke, hvis backend
+stolede på alle adresser, eller hvis en angriber kunne kalde backend direkte fra
+clusterets private netværk~\cite{ms_proxy_load_balancer}.
+
+\subsubsection*{Begrænsninger ved rate limiting pr. IP}
+\begin{itemize}
+    \item En angriber, der skifter IP-adresse, fx via VPN eller et botnet, får en ny
+    kvote for hver adresse. Rate limiting beskytter derfor primært mod simple,
+    automatiserede angreb. Kontolåsningen afhænger ikke af IP-adressen, men password
+    spraying fra mange adresser fanges af ingen af de to
+    mekanismer~\cite{owasp_credential_stuffing}.
+    \item Brugere bag samme offentlige IP, fx på et universitetsnetværk, deler kvote.
+    \item Tællerne ligger i backendens hukommelse og gælder derfor pr.
+    instans~\cite{ms_rate_limiting}. Med flere replikaer ganges den reelle grænse med
+    antallet af replikaer, jf. Process View. Kontolåsningen er ikke berørt, da den
+    gemmes i databasen.
+    \item IP-adresser er personoplysninger efter GDPR og skal tænkes ind, hvis de
+    logges.
+\end{itemize}
+
+%--------------------------------------------------------------------------------
+\subsection{Inputvalidering, injection og XSS}
+
+Al databaseadgang går gennem Entity Framework Core, som sender værdier som parametre
+frem for at sætte dem ind i SQL-teksten. Det beskytter mod SQL injection. Input
+valideres i backend med længdegrænser og regler som fx, at en profil højst har fem
+links, og at beløb skal være positive med højst to decimaler. Valideringsfejl
+returneres som standardiserede ProblemDetails.
+
+Angular escaper som standard al data, der vises, og frontend bruger hverken
+\texttt{innerHTML} eller funktioner, der slår Angulars beskyttelse fra. Det beskytter
+mod XSS, hvor en bruger indsætter script i fx en opgavebeskrivelse, der derefter køres
+i andre brugeres browsere. Links på profiler er et særtilfælde, da Angular ikke
+forhindrer et \texttt{javascript:}-link i at blive sat ind i et \texttt{href}. Backend
+tillader derfor kun \texttt{http}- og \texttt{https}-links, og frontend åbner eksterne
+links med \texttt{rel="noopener noreferrer"}, så den åbnede side ikke får adgang til
+Echos vindue.
+
+%--------------------------------------------------------------------------------
+\subsection{Integritet i det økonomiske system}
+
+Karma Koins og kroner registreres efter princippet om dobbelt bogholderi: hver
+transaktion består af posteringer, der tilsammen går i nul, så værdi ikke kan opstå
+eller forsvinde i systemet. En udbetaling har et id, som klienten vælger og sender igen
+ved et nyt forsøg, så den samme udbetaling ikke kan gennemføres to gange, fx hvis
+forbindelsen afbrydes undervejs. Koder til indløsning af rewards dannes med en
+kryptografisk sikker tilfældighedsgenerator, så en kode ikke kan gættes ud fra en
+anden.
+
+Betalingsudbyderen er i den nuværende version simuleret. Med en rigtig udbyder vil der
+komme krav om PCI DSS og om at verificere, at notifikationer fra udbyderen er ægte.
+
+%--------------------------------------------------------------------------------
+\subsection{Drift og hemmeligheder}
+
+\begin{itemize}
+    \item \textbf{Hemmeligheder ligger ikke i Git.} Adgangskoden til databasen,
+    API-nøglen til Resend og adgangskoderne til de seedede Admin- og Reward
+    Partner-konti ligger som Kubernetes-secrets, der oprettes manuelt i clusteret og
+    gives til backend som miljøvariabler. Kubernetes-secrets er dog kun base64-kodede,
+    ikke krypterede, så alle med adgang til clusteret kan læse dem. Adgangen til
+    clusteret er derfor begrænset til projektgruppen.
+    \item \textbf{Mindste rettigheder.} API-nøglen til Resend har kun adgang til at
+    sende mails, og ArgoCD læser gitops-repoet med en deploy key uden skriveadgang.
+    \item \textbf{Containerne kører ikke som root.} Backend kører som en
+    ikke-privilegeret bruger, og frontend bruger et nginx-image, der ikke kører som
+    root. En angriber, der får kontrol over en container, har dermed færre rettigheder.
+    \item \textbf{Udviklingsværktøjer er slået fra i produktion.} API-dokumentationen
+    (OpenAPI~\cite{ms-openapi} og Scalar) og testdata findes kun i udviklingsmiljøet.
+    \item \textbf{Ingen interne detaljer i fejlsvar.} Uventede fejl returneres som
+    ProblemDetails uden stack traces, og en utilgængelig database giver 503.
+    \item \textbf{Adskilte moduler.} Hvert modul i den modulære monolit har sit eget
+    databaseskema og kan ikke tilgå et andet moduls data direkte.
+\end{itemize}
+
+%--------------------------------------------------------------------------------
+\subsection{Kendte begrænsninger og videre arbejde}
+
+Tabel~\ref{tab:security-begraensninger} samler de kendte begrænsninger og et forslag
+til, hvordan hver kan afhjælpes.
+
+\begin{xltabular}{\textwidth}{|X|X|}
+    \hline
+    \rowcolor{gray!50}
+    \textbf{Begrænsning} & \textbf{Mulig afhjælpning} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{gray!50}
+    \textbf{Begrænsning} & \textbf{Mulig afhjælpning} \\
+    \hline
+    \endhead
+    \multicolumn{2}{r}{\textit{Fortsættes på næste side}} \\
+    \endfoot
+    \caption{Kendte sikkerhedsmæssige begrænsninger i Echo}
+    \label{tab:security-begraensninger} \\
+    \endlastfoot
+    Ingen multifaktor-autentificering & MFA, som ASP.NET Core Identity understøtter \\
+    \hline
+    \rowcolor{gray!20}
+    Password spraying fra mange IP-adresser fanges ikke & Blokering af lækkede adgangskoder, CAPTCHA efter gentagne fejl, overvågning \\
+    \hline
+    Svar ved registrering og login afslører, om en email er registreret & Ens svar og svartider uanset om kontoen findes \\
+    \hline
+    \rowcolor{gray!20}
+    Ingen ``glemt password''-funktion & Nulstilling via tidsbegrænset link sendt til brugerens email \\
+    \hline
+    Tokens i \texttt{localStorage} kan stjæles ved XSS & \texttt{HttpOnly}-cookie \\
+    \hline
+    \rowcolor{gray!20}
+    Refresh tokenet bruges ikke & Endpoint til fornyelse af access tokenet \\
+    \hline
+    Data Protection-nøgler kun i hukommelsen & Nøgler gemt i databasen eller et delt volume \\
+    \hline
+    \rowcolor{gray!20}
+    Ingen HSTS og sikkerhedsheaders (fx Content-Security-Policy) & Headers sat i Traefik eller nginx \\
+    \hline
+    Ukrypteret trafik inde i clusteret og til databasen & TLS til databasen; evt. service mesh \\
+    \hline
+    \rowcolor{gray!20}
+    Ingen NetworkPolicies: enhver pod i clusteret kan forbinde til databasen & NetworkPolicy, der kun tillader backend \\
+    \hline
+    Health-endpoints kan kaldes udefra via \texttt{/api/health} & Afvis stien i nginx; Kubernetes kalder backend direkte \\
+    \hline
+    \rowcolor{gray!20}
+    Kubernetes-secrets er kun base64-kodede & Kryptering af secrets, fx Sealed Secrets \\
+    \hline
+    Rate limiting-tællere gælder pr. instans & Fælles lagring af tællere eller rate limiting i Traefik \\
+    \hline
+    \rowcolor{gray!20}
+    Fejlede logins og lockouts overvåges ikke & Logning og alarmer ved mange fejlede forsøg \\
+    \hline
+\end{xltabular}
+
+\subsubsection{Adgang til serveren}
+
+Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle.
+
+\subsubsection{Sikring af server og containere}
+
+Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle. Skulle en angriber alligevel få adgang til en af containerne, begrænses skaden af, at alle containere kører uden root-rettigheder og uden mulighed for at opnå flere rettigheder end ved start. Én beskyttelse er dog lempet for databasen, hvor sikkerhedsmodulet AppArmor er slået fra, da det på serverens styresystem forhindrede databasen i at starte. Databasen kan dog kun nås inde fra klyngen. Øvrige tiltag og fravalg er beskrevet i Bilag $\rightarrow$ Implementation View.
+
+\bibliographystyle{plainurl}
+\bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
 \end{document}

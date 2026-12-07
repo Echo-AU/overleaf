@@ -26,7 +26,7 @@ Kodebasen er fordel på tre repositories, jf. afsnittet versionsstyring. Tabel~\
 
 For at sikre at alle moduler anvender de samme versioner af deres delte (NuGet) pakker, styres disse central i én fil (\texttt{Directory.Packages.props}) - ligeledes styres SDK-versionen i \texttt{global.json}. 
 
-% TODO (gruppen): Indsæt jeres delafsnit her
+% TODO (gruppen): Indsæt jeres delafsnit her =====================
 
 \subsection{Repræsentation af beløb}
 Echo håndterer to valutaer, kroner og Karma Koins, i samme ledger. Et beløb er derfor kun meningsfyldt sammen med sin valuta, og 120 Karma Koins må aldrig kunne forveklses eller lægges sammen. Desuden må et beløb ikke ændre sig ved afrunding, da ledgeren så ikke længere ville summere til nul. Afrunding skal derfor enten undgås eller ske efter eksplicitte regler.
@@ -66,32 +66,5 @@ Et \texttt{Money}-objekt kan derfor kun oprettes gennem én konstruktør, og den
 % Fowler, M. (2002). Patterns of Enterprise Application Architecture. Addison-Wesley.
 % Evans, E. (2003). Domain-Driven Design: Tackling Complexity in the Heart of Software. Addison-Wesley.
 
-\subsection{Infrastruktur som kode}
-Process View beskriver hvilke processer ehco består af i drift, og hvordan de samarbejder. Dette delafsnit beskriver i stedet hvordan selve driftsmiljøet er sat op og udtrykt som kode, og hvordan en ændring kommer fra et release til at køre på echo-au.dk. Målet har været, at serveren kan genopbygges fra Git uden at nogen skal huske, hvordan den blev sat op. 
-
-\subsubsection{Genopbygning af serveren}
-GitOps-princippet og ArgoCD's synkronisering er beskrevet i afsnittet om versionsstyring. Princippet forudsætter at hele driftsmiljøet kan beskrives i GIt, men tre dele holdes bevidst uden for repositoriet, jf. tabel~\ref{tab:ikke-i-git}. De afgør hvad der kræves for at genopbygge serveren. 
-
-\begin{table}[H]
-    \centering
-    \begin{tabularx}{\textwidth}{|l|X|X|}
-        \hline
-        \rowcolor{gray!50}
-        \textbf{Del} & \textbf{Hvorfor ikke i Git} & \textbf{Hvordan den genskabes} \\
-        \hline
-        k3s, ArgoCD og cert-manager & Skal være installeret, før ArgoCD kan læse repositoriet. & Et dokumenteret script med installationskommandoerne i rækkefølge. \\
-        \hline
-        \rowcolor{gray!20}
-        Secrets & Kubernetes-secrets er kun base64-kodet og ville kunne læses af alle med adgang til repositoriet. & Oprettes manuelt ud fra gruppens password manager. \\
-        \hline
-        Databasens indhold & Data er tilstand og ikke konfiguration. & Kan ikke genskabes uden backup, se nedenfor. \\
-        \hline
-    \end{tabularx}
-    \caption{Dele af driftsmiljøet, der ikke ligger i Git.}
-    \label{tab:ikke-i-git}
-\end{table}
-
-Databasen er dermed den eneste del, der ikke kan genskabes. Der er endnu ikke opsat backup, og et tab af serverens disk vil derfor betyde tab af alle brugere og hele ledgeren. Det er acceptabelt for en prototype med testdata, men skal løses, før systemet anvendes af rigtige brugere, jf. Fremtidigt arbejde.
-% TODO (Rene): Tilføj punktet om backup under Fremtidigt arbejde, hvis det ikke allerede står der.
 
 \end{document}

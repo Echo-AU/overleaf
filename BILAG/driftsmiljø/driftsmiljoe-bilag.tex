@@ -1,0 +1,271 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+% Selvstændigt bilag om driftsmiljøet. Kræver pakkerne listings, tabularx, float og xcolor med table-option.
+\section{Driftsmiljø og udrulning}
+\label{bilag:drift}
+
+Dette bilag dokumenterer, hvordan Echo er sat i drift på echo-au.dk. Det uddyber afsnittet Versionsstyring i Metode og proces samt afsnittet Sikring af server og containere i Security View. Opsætningen af driftsmiljøet har strakt sig over hele projektet og omfattet valg af udbyder, opsætning og sikring af serveren, tilpasning af manifesterne fra universitetets klynge og en række fejl ved første udrulning.
+
+\subsection{Driftsmiljøet}
+\textbf{Hvorfor ikke universitetets klynge.} Under udviklingen kørte Echo i en virtuel klynge (vcluster) på universitetets k3s-platform. Platformens indgang har en privat IP-adresse og kan kun nås fra universitetets netværk eller VPN, og universitetets proxy router kun adresser under projektplatformens eget domæne ind til klyngerne. Et eget domæne kan derfor ikke blot pege på klyngen. Tabel~\ref{tab:bilag-driftsloesninger} viser de overvejede løsninger.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|l|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Løsning} & \textbf{Vurdering} & \textbf{Udfald} \\
+        \hline
+        Universitetet router domænet til klyngen & Ingen ekstra infrastruktur, men kræver en offentlig IP-adresse og opsætning hos universitetet. & Afvist af administrator \\
+        \hline
+        \rowcolor{gray!20}
+        Tunnel (Cloudflare Tunnel) fra klyngen & Kræver ingen offentlig IP-adresse, men omgår universitetets netværkssikkerhed. Et sikkerhedshul i Echo ville give adgang til universitetets interne netværk. & Afvist af administrator \\
+        \hline
+        Kun intern adgang & Ingen ændringer, men systemet er hverken offentligt eller på eget domæne. & Fravalgt \\
+        \hline
+        \rowcolor{gray!20}
+        Egen virtuel server & Fuld kontrol og intet ansvar over for universitetets netværk, men koster penge, og gruppen står selv for drift og sikkerhed. & \textbf{Valgt} \\
+        \hline
+    \end{tabularx}
+    \caption{Overvejede løsninger for offentlig adgang til Echo.}
+    \label{tab:bilag-driftsloesninger}
+\end{table}
+
+\textbf{Valg af udbyder og størrelse.} Azure for Students blev undersøgt først, da det giver gratis kredit. Studieabonnementet var dog begrænset til få regioner uden de billige maskintyper, og den billigste maskine med 2 vCPU og 4 GB RAM ville opbruge kreditten på omkring en måned, dvs. før eksamen. Hetzner Cloud blev valgt, da udbyderen har datacentre i EU, afregner pr. time med et månedligt loft, og serveren kan slettes efter eksamen. Hukommelsesbehovet blev estimeret til 1,5--2 GB, hvoraf k3s og ArgoCD alene udgør omkring 1--1,3 GB. Der blev derfor valgt en server med 2 vCPU, 4 GB RAM og 80 GB disk (CPX22), da den mindre plan med 2 GB kun ville have plads, hvis ArgoCD og dermed GitOps blev fravalgt.
+
+\textbf{Valg af k3s.} k3s er en certificeret Kubernetes-distribution, så API, \texttt{kubectl}, Kustomize og ArgoCD fungerer som på enhver anden klynge. Den bruger omkring 0,6 GB RAM mod 1,2--1,5 GB for en fuld installation, og den leveres med ingress-controller (Traefik) og lokal lagring, som ellers skulle sættes op manuelt. Da universitetets klynge også kører k3s, kunne manifesterne genbruges med få ændringer: lagringstypen blev ændret fra \texttt{longhorn} til k3s' indbyggede \texttt{local-path}, og universitetets gateway-konfiguration blev erstattet af en Ingress med HTTPS.
+
+\textbf{Sikring af serveren.} Tabel~\ref{tab:bilag-serversikkerhed} viser tiltagene.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Tiltag} & \textbf{Begrundelse} \\
+        \hline
+        Login kun med SSH-nøgle & Offentlige servere udsættes konstant for automatiserede gætteforsøg på passwords. Password-login er slået helt fra. \\
+        \hline
+        \rowcolor{gray!20}
+        Personlig nøgle pr. gruppemedlem & Mister et gruppemedlem sin computer, fjernes kun den pågældende nøgle. \\
+        \hline
+        Firewall hos Hetzner (kun port 22, 80 og 443) & Ligger uden for serveren og påvirker derfor ikke de iptables-regler, k3s selv skriver. En firewall på selve serveren (\texttt{ufw}) ville kunne komme i konflikt med k3s. \\
+        \hline
+        \rowcolor{gray!20}
+        Kubernetes API (port 6443) lukket & Klyngen tilgås kun gennem en SSH-tunnel, så adgang kræver både en SSH-nøgle og klyngens administratorcertifikat. \\
+        \hline
+        Automatiske sikkerhedsopdateringer & Kendte sårbarheder i styresystemet lukkes uden manuelt arbejde. \\
+        \hline
+        \rowcolor{gray!20}
+        Kun frontend eksponeret & nginx videresender \texttt{/api} til backend, så hverken backend eller database kan nås udefra. \\
+        \hline
+    \end{tabularx}
+    \caption{Sikring af serveren.}
+    \label{tab:bilag-serversikkerhed}
+\end{table}
+
+Personlige nøgler afgør kun, hvem der kan logge ind, og ikke hvilken bruger de logger ind som. Gruppen deler root-brugeren i stedet for at have en Linux-bruger pr. person. Separate brugere ville gøre det muligt at spore, hvem der har gjort hvad, men det er fravalgt ud fra gruppens størrelse og projektets levetid. Login til klyngen via en identitetsudbyder (OIDC) er ligeledes fravalgt, da det kun afgør, hvem brugeren er, og ikke ændrer på, at API'et skal kunne nås. For fire personer, der alligevel har SSH-adgang, ville det kræve flere komponenter uden reel sikkerhedsgevinst.
+
+\subsection{Git som eneste sandhed}
+Princippet om, at Git beskriver det, der kører, håndhæves af ArgoCD-applikationens konfiguration, jf. listing~\ref{lst:argocd}.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, caption={Uddrag af \texttt{argocd/application.yaml}.}, label={lst:argocd}]
+source:
+  repoURL: git@github.com:Echo-AU/echo-gitops.git
+  targetRevision: main
+  path: overlays/production
+destination:
+  server: https://kubernetes.default.svc
+syncPolicy:
+  automated:
+    prune: true
+    selfHeal: true
+\end{lstlisting}
+
+\begin{itemize}
+    \item \textbf{\texttt{automated}:} ArgoCD udruller ændringer i \texttt{main} automatisk, uden at nogen skal godkende dem i ArgoCD. Kontrollen ligger i stedet i GitHub, hvor \texttt{main} er beskyttet, jf. afsnittet Versionsstyring.
+    \item \textbf{\texttt{prune}:} En ressource, der fjernes fra Git, slettes også i klyngen. Uden \texttt{prune} ville gamle ressourcer blive liggende og gøre klyngens tilstand forskellig fra Git.
+    \item \textbf{\texttt{selfHeal}:} Manuelle ændringer i klyngen rulles tilbage. Det sikrer, at Git altid beskriver det, der faktisk kører, men betyder også, at en hurtig rettelse direkte i klyngen under fejlfinding forsvinder igen. Rettelser skal derfor altid committes.
+    \item \textbf{\texttt{destination}:} \texttt{kubernetes.default.svc} betyder den klynge, ArgoCD selv kører i. Filen er derfor ikke bundet til en bestemt server og kunne genbruges uændret ved flytningen fra universitetets klynge.
+    \item \textbf{\texttt{repoURL}:} SSH-formen anvendes, da ArgoCD læser det private repository med en deploy key. En deploy key er valgt frem for et personligt access token, fordi den er bundet til repositoriet og ikke til en person, kun giver læseadgang og ikke udløber.
+\end{itemize}
+
+\textbf{Det, der ikke ligger i Git.} Secrets er adskilt fra konfigurationen efter princippet om, at Git er opskriften, og secrets er nøglerne. Tabel~\ref{tab:bilag-secrets} viser systemets secrets.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Secret} & \textbf{Indhold} \\
+        \hline
+        \texttt{echo-gitops-repo} & Privat deploy key, så ArgoCD kan læse \texttt{echo-gitops}. \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{echo-db} & Databasens brugernavn og tilfældigt genereret password samt backendens connection string. \\
+        \hline
+        \texttt{echo-resend} & API-nøgle til afsendelse af mails, begrænset til kun at kunne sende. \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{echo-backend-seed} & Navn, e-mail og password for de brugere, der oprettes ved opstart, fx en administrator. \\
+        \hline
+        \texttt{echo-au-dk-tls} & TLS-certifikat. Oprettes og fornyes automatisk af cert-manager og skal derfor ikke genskabes manuelt. \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{GITOPS\_PAT} & Ligger i GitHub Actions og ikke i klyngen. Giver CI skriveadgang til \texttt{echo-gitops}. \\
+        \hline
+    \end{tabularx}
+    \caption{Secrets i Echo.}
+    \label{tab:bilag-secrets}
+\end{table}
+
+Adskillelsen betyder, at secrets skal oprettes manuelt ved en genopbygning. Alternativer som Sealed Secrets eller SOPS, hvor secrets krypteres og kan ligge i Git, er derfor overvejet. De ville gøre genopbygningen endnu mere automatisk, men kræver yderligere komponenter i klyngen og håndtering af en krypteringsnøgle, som så selv skal opbevares sikkert. Med fire secrets, der oprettes én gang, er det fravalgt.
+
+\textbf{Genopbygning.} Installationen af k3s, ArgoCD og cert-manager samt oprettelsen af secrets er dokumenteret som et script med kommandoerne i rækkefølge. En genopbygning består af at oprette en ny server, køre scriptet og anvende \texttt{application.yaml}, hvorefter ArgoCD opretter resten. Der er ikke målt en egentlig genopbygningstid, men den anslås til omkring en time ud fra den oprindelige opsætning.
+
+\textbf{Backup.} Databasen er den eneste unikke tilstand og har endnu ingen backup. Databasen er i projektets levetid blevet nulstillet to gange med vilje, første gang fordi migrationerne blev genereret på ny ved opdelingen i moduler og anden gang for at fjerne testdata, så det har ikke været et problem i praksis. En løsning vil være et Kubernetes-CronJob, der kører \texttt{pg\_dump} og gemmer resultatet uden for serveren.
+
+Nulstillingerne har ført til en fast regel: Når databasen indeholder data, der ikke må mistes, må eksisterende migrationer aldrig slettes og genereres på ny, kun suppleres med nye. Ellers stemmer databasens migrationshistorik ikke overens med koden, og databasen må nulstilles.
+
+\subsection{Fra release til drift}
+Hele forløbet fra release til drift er:
+
+\begin{enumerate}
+    \item Et gruppemedlem opretter et release i GitHub med et versionsnummer, fx \texttt{v1.6.0}. Et release kan kun laves fra \texttt{main}, som er beskyttet af et ruleset.
+    \item \texttt{release.yml} bygger et image med \texttt{dockerfile} og pusher det til GitHub Container Registry med to tags: versionsnummeret og \texttt{latest}.
+    \item CI henter \texttt{echo-gitops} med \texttt{GITOPS\_PAT}, sætter det nye versionsnummer i \texttt{deployment.yaml} med \texttt{yq} og pusher en commit.
+    \item ArgoCD opdager commit'en og opdaterer deploymentet i klyngen.
+    \item Kubernetes starter en ny pod og fjerner først den gamle, når den nye er klar, jf. Process View.
+\end{enumerate}
+% TODO (Rene): Tjek at punkt 1 passer, dvs. om releases kun kan oprettes fra main.
+
+Listing~\ref{lst:bilag-release} viser hele trinnet, der opdaterer GitOps-repositoriet.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single, caption={Sidste trin i \texttt{release.yml} i \texttt{echo-backend}.}, label={lst:bilag-release}]
+- name: Checkout GitOps repo
+  uses: actions/checkout@v4
+  with:
+    repository: ${{ env.GITOPS_REPO }}
+    token: ${{ secrets.GITOPS_PAT }}
+    path: gitops-repo
+
+- name: Update deployment image and push
+  working-directory: gitops-repo
+  run: |
+    yq -i ".spec.template.spec.containers[0].image = \"${{ steps.img.outputs.name }}:${{ github.event.release.tag_name }}\"" "${{ env.K8S_MANIFEST_FILE }}"
+
+    git config user.name "github-actions[bot]"
+    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+    git add "${{ env.K8S_MANIFEST_FILE }}"
+    git commit -m "ci: update backend image to ${{ github.event.release.tag_name }}"
+    git push
+\end{lstlisting}
+
+To detaljer i workflowet har krævet særlig opmærksomhed:
+
+\begin{itemize}
+    \item \textbf{Image-navnet skal være med små bogstaver.} GitHub Container Registry accepterer ikke store bogstaver, mens organisationen hedder \texttt{Echo-AU}. Navnet beregnes derfor med \texttt{\$\{GITHUB\_REPOSITORY,,\}}, der omdanner til små bogstaver.
+    \item \textbf{Stien til image-tagget.} Frontendens første release opdaterede et felt i \texttt{kustomization.yaml}, mens tagget faktisk stod i \texttt{deployment.yaml}. Workflowet kørte uden fejl, men den nye version blev aldrig udrullet. Begge repositories anvender nu samme \texttt{yq}-linje, og tagget står kun ét sted.
+\end{itemize}
+
+\textbf{Pull frem for push.} Alternativet til GitOps er, at CI selv kører \texttt{kubectl apply} mod klyngen. Det ville kræve, at Kubernetes API'et var åbent mod internettet, og at et administratorcertifikat til klyngen lå i GitHub. Med GitOps er API'et lukket i firewallen, og klyngen tilgås kun gennem en SSH-tunnel. Hvis \texttt{GITOPS\_PAT} lækker, kan en angriber ændre manifesterne, men ændringen vil fremgå af historikken i \texttt{echo-gitops}.
+
+\textbf{Tilbagerulning.} En fejlbehæftet version rulles tilbage ved en \texttt{git revert} af den automatiske commit i \texttt{echo-gitops}. Da manifesterne kun refererer til versionsnumre, kører den tidligere version derefter præcis som før. Tagget \texttt{latest} anvendes ikke af klyngen og findes kun for at gøre det nemt at hente den nyeste version lokalt.
+
+\textbf{Konfiguration af backend.} Backend konfigureres udelukkende med miljøvariabler i \texttt{deployment.yaml}, hvor \texttt{\_\_} svarer til et kolon i ASP.NET's konfiguration, fx \texttt{ConnectionStrings\_\_Echo}. Konfigurationen er udformet efter to principper:
+
+\begin{itemize}
+    \item \textbf{Fejl ved opstart frem for ved brug:} Påkrævede indstillinger, fx adressen i bekræftelsesmailen, valideres ved opstart med \texttt{ValidateOnStart}. Manglede indstillingen ved første udrulning af \texttt{v1.0.0}, stoppede backend straks med en tydelig fejlmeddelelse i stedet for at sende ugyldige links til brugerne. Da den gamle pod først fjernes, når den nye er klar, forblev systemet tilgængeligt imens.
+    \item \textbf{Valgfrie secrets:} \texttt{echo-resend} og \texttt{echo-backend-seed} er markeret som \texttt{optional}. Uden API-nøglen skriver backend mails i loggen i stedet for at sende dem, og uden seed-secret oprettes ingen brugere. Det gør det muligt at starte systemet i et nyt miljø, før alle secrets er på plads.
+\end{itemize}
+
+\subsection{Hærdning af containerne}
+Hærdningen er så vidt muligt ens for de tre containere, men ikke alle indstillinger kan anvendes overalt. Tabel~\ref{tab:bilag-haerdning} viser forskellene.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|c|c|c|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Indstilling} & \textbf{Backend} & \textbf{Frontend} & \textbf{PostgreSQL} \\
+        \hline
+        Kører som non-root & Ja (UID 1654) & Ja (UID 101) & Ja (UID 70) \\
+        \hline
+        \rowcolor{gray!20}
+        Alle Linux-capabilities fjernet & Ja & Ja & Ja \\
+        \hline
+        Ingen privilege escalation & Ja & Ja & Ja \\
+        \hline
+        \rowcolor{gray!20}
+        Seccomp-profil \texttt{RuntimeDefault} & Ja & Ja & Ja \\
+        \hline
+        Skrivebeskyttet filsystem & Ja & Nej & Nej \\
+        \hline
+        \rowcolor{gray!20}
+        AppArmor & Standard & Standard & Slået fra \\
+        \hline
+    \end{tabularx}
+    \caption{Hærdning af containerne.}
+    \label{tab:bilag-haerdning}
+\end{table}
+
+Forskellene skyldes især, hvad hver container skal kunne skrive. Frontend kan ikke køre med skrivebeskyttet filsystem, da nginx skriver konfigurations- og midlertidige filer ved opstart. PostgreSQL skal kunne skrive til sin datamappe, der ligger på et persistent volume. Backend skriver kun midlertidige filer, og der er derfor monteret en skrivbar \texttt{/tmp}.
+
+\textbf{Fejlkæden ved første udrulning.} Tabel~\ref{tab:bilag-fejlkaede} viser fejlene ved første udrulning af PostgreSQL på den nye server. Hver fejl skjulte den næste, da databasen først nåede længere i opstarten, når den forrige var løst.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|c|X|X|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{\#} & \textbf{Symptom} & \textbf{Årsag} & \textbf{Løsning} \\
+        \hline
+        1 & Databasen starter ikke, og siden svarer 404. & ArgoCD læste \texttt{main}, mens tilpasningerne til serveren lå på en anden branch. \texttt{main} anmodede om storage-typen \texttt{longhorn}, der ikke findes på k3s. & Branchen merges til \texttt{main}. \\
+        \hline
+        \rowcolor{gray!20}
+        2 & ArgoCD kan ikke synkronisere StatefulSet'et. & Lagringsdelen af et StatefulSet kan ikke ændres efter oprettelse. & StatefulSet og volume slettes og genskabes af ArgoCD. Der var ingen data. \\
+        \hline
+        3 & Databasen genstartes hvert ca. 75. sekund med tom log. & Opstartsscriptet hang ved skift fra root til brugeren \texttt{postgres}. Præcis årsag er ikke bekræftet. & Containeren køres som non-root, så skiftet springes over. \\
+        \hline
+        \rowcolor{gray!20}
+        4 & Databasen hænger ved opstart med \textit{could not signal for checkpoint: Permission denied}. & AppArmor afviser signaler mellem PostgreSQL's egne processer. & AppArmor slås fra for PostgreSQL-containeren. \\
+        \hline
+        -- & Backend genstarter gentagne gange. & Følgefejl: Migrationerne ved opstart kan ikke nå databasen. & Løses af sig selv, når databasen er klar. \\
+        \hline
+    \end{tabularx}
+    \caption{Fejlkæden ved første udrulning af PostgreSQL.}
+    \label{tab:bilag-fejlkaede}
+\end{table}
+
+\textbf{Fejlfinding af AppArmor-fejlen.} Fejl 4 var den sværeste at finde, da hverken databasens log, Kubernetes' events eller ressourceforbruget pegede på årsagen. Fejlen blev fundet ved at gå et lag ned ad gangen, fra Kubernetes (\texttt{kubectl logs}, \texttt{kubectl get events}) over container-runtime (\texttt{crictl}) til serverens kernel-log, der viste følgende:
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single, caption={Uddrag af kernel-loggen (\texttt{journalctl -k | grep DENIED}).}, label={lst:apparmor}]
+apparmor="DENIED" operation="signal" profile="cri-containerd.apparmor.d"
+  comm="postgres" signal=int peer="cri-containerd.apparmor.d//&unconfined"
+\end{lstlisting}
+
+containerd giver hver container AppArmor-profilen \texttt{cri-containerd.apparmor.d}, der kun tillader signaler mellem processer med præcis samme profil. AppArmor 5 i Ubuntu 26.04 giver modtageren en sammensat profil (\texttt{\dots//\&unconfined}), så den ikke genkendes, og signalet afvises. PostgreSQL's opstartsproces skal sende et signal til den proces, der skriver checkpoints, for at afslutte opstarten, og uden det bliver databasen aldrig klar. Det er derfor en uoverensstemmelse mellem en meget ny distribution og k3s' container-runtime og ikke en fejl i manifesterne.
+
+\textbf{Løsning.} AppArmor er slået fra for netop PostgreSQL-containeren, jf. listing~\ref{lst:bilag-postgres}. Samtidig køres containeren som non-root, hvilket løste fejl 3 og er hærdning i sig selv.
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, caption={Uddrag af \texttt{statefulset.yaml}.}, label={lst:bilag-postgres}]
+securityContext:            # pod-niveau
+  runAsNonRoot: true
+  runAsUser: 70             # 'postgres'-brugeren i alpine-imaget
+  runAsGroup: 70
+  fsGroup: 70
+  seccompProfile:
+    type: RuntimeDefault
+containers:
+  - name: postgres
+    securityContext:        # container-niveau
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+      appArmorProfile:
+        type: Unconfined
+\end{lstlisting}
+
+Undtagelsen vurderes acceptabel, da containeren fortsat kører uden root, uden capabilities, uden privilege escalation og med seccomp, og da databasen kun kan nås inde fra klyngen.
+
+\end{document}
