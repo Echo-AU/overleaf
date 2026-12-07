@@ -797,3 +797,264 @@
   urldate = {2026-12-04},
   note    = {Tilgået: 2026-12-04}
 }
+
+% Kilder til afsnittet "Security view"
+% Hentet/kontrolleret 2026-12-07
+
+% ---------- Login og autentificering ----------
+
+@misc{ms_identity_passwordhasher,
+  author       = {Microsoft},
+  title        = {{PasswordHasher.cs} -- ASP.NET Core Identity (kildekode)},
+  howpublished = {GitHub, dotnet/aspnetcore},
+  url          = {https://github.com/dotnet/AspNetCore/blob/main/src/Identity/Extensions.Core/src/PasswordHasher.cs},
+  urldate      = {2026-12-07},
+  note         = {Beskriver formatet: PBKDF2 med HMAC-SHA512, 128-bit salt, 256-bit subkey}
+}
+
+@misc{ms_passwordhasheroptions,
+  author       = {Microsoft},
+  title        = {PasswordHasherOptions Class},
+  howpublished = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.identity.passwordhasheroptions},
+  urldate      = {2026-12-07}
+}
+
+@misc{ms_identity_configuration,
+  author       = {Microsoft},
+  title        = {Configure {ASP.NET} Core Identity},
+  howpublished = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration},
+  urldate      = {2026-12-07},
+  note         = {Adgangskodepolitik, lockout og security stamp}
+}
+
+@misc{owasp_password_storage,
+  author       = {{OWASP Foundation}},
+  title        = {Password Storage Cheat Sheet},
+  howpublished = {OWASP Cheat Sheet Series},
+  url          = {https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html},
+  urldate      = {2026-12-07}
+}
+
+@techreport{rfc8018,
+  author       = {Moriarty, K. and Kaliski, B. and Rusch, A.},
+  title        = {{PKCS} \#5: Password-Based Cryptography Specification Version 2.1},
+  institution  = {IETF},
+  type         = {RFC},
+  number       = {8018},
+  year         = {2017},
+  doi          = {10.17487/RFC8018},
+  url          = {https://www.rfc-editor.org/rfc/rfc8018}
+}
+
+@techreport{nist_800_63b_4,
+  author       = {Temoshok, David and Fenton, James L. and Choong, Yee-Yin and Lefkovitz, Naomi and Regenscheid, Andrew and Galluzzo, Ryan and Richer, Justin P.},
+  title        = {Digital Identity Guidelines: Authentication and Authenticator Management},
+  institution  = {National Institute of Standards and Technology},
+  type         = {NIST Special Publication},
+  number       = {800-63B-4},
+  year         = {2025},
+  doi          = {10.6028/NIST.SP.800-63B-4},
+  url          = {https://doi.org/10.6028/NIST.SP.800-63B-4}
+}
+
+@misc{owasp_authentication,
+  author       = {{OWASP Foundation}},
+  title        = {Authentication Cheat Sheet},
+  howpublished = {OWASP Cheat Sheet Series},
+  url          = {https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html},
+  urldate      = {2026-12-07}
+}
+
+@misc{owasp_wstg_lockout,
+  author       = {{OWASP Foundation}},
+  title        = {Testing for Weak Lock Out Mechanism},
+  howpublished = {OWASP Web Security Testing Guide},
+  url          = {https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/04-Authentication_Testing/03-Testing_for_Weak_Lock_Out_Mechanism},
+  urldate      = {2026-12-07}
+}
+
+@misc{cwe_645,
+  author       = {{MITRE}},
+  title        = {{CWE-645}: Overly Restrictive Account Lockout Mechanism},
+  howpublished = {Common Weakness Enumeration},
+  url          = {https://cwe.mitre.org/data/definitions/645},
+  urldate      = {2026-12-07}
+}
+
+@misc{mitre_t1110_003,
+  author       = {{MITRE}},
+  title        = {Brute Force: Password Spraying ({T1110.003})},
+  howpublished = {MITRE ATT\&CK},
+  url          = {https://attack.mitre.org/techniques/T1110/003/},
+  urldate      = {2026-12-07}
+}
+
+@misc{owasp_credential_stuffing,
+  author       = {{OWASP Foundation}},
+  title        = {Credential Stuffing Prevention Cheat Sheet},
+  howpublished = {OWASP Cheat Sheet Series},
+  url          = {https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html},
+  urldate      = {2026-12-07},
+  note         = {Dækker både credential stuffing og password spraying}
+}
+
+@misc{ms_rate_limiting,
+  author       = {Kahbazi, Arvin and Balliauw, Maarten and Anderson, Rick},
+  title        = {Rate limiting middleware in {ASP.NET} Core},
+  howpublished = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit},
+  urldate      = {2026-12-07}
+}
+
+% ---------- Autorisation ----------
+
+@misc{owasp_top10_a01_2025,
+  author       = {{OWASP Foundation}},
+  title        = {{A01:2025} -- Broken Access Control},
+  howpublished = {OWASP Top 10:2025},
+  url          = {https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/},
+  urldate      = {2026-12-07}
+}
+
+@misc{owasp_top10_a01_2021,
+  author       = {{OWASP Foundation}},
+  title        = {{A01:2021} -- Broken Access Control},
+  howpublished = {OWASP Top 10:2021},
+  url          = {https://owasp.org/Top10/2021/A01_2021-Broken_Access_Control/},
+  urldate      = {2026-12-07}
+}
+
+@misc{cwe_283,
+  author       = {{MITRE}},
+  title        = {{CWE-283}: Unverified Ownership},
+  howpublished = {Common Weakness Enumeration},
+  url          = {https://cwe.mitre.org/data/definitions/283.html},
+  urldate      = {2026-12-07}
+}
+
+% ---------- Sessioner og tokens ----------
+
+@misc{ms_identity_api,
+  author       = {Microsoft},
+  title        = {Use Identity to secure a Web {API} backend for {SPAs}},
+  howpublished = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-api-authorization},
+  urldate      = {2026-12-07},
+  note         = {MapIdentityApi, access/refresh tokens i Authorization-headeren}
+}
+
+@misc{ms_data_protection,
+  author       = {Microsoft},
+  title        = {{ASP.NET} Core Data Protection Overview},
+  howpublished = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/introduction},
+  urldate      = {2026-12-07}
+}
+
+@misc{ms_securitystampvalidator,
+  author       = {Microsoft},
+  title        = {SecurityStampValidator{\textless}TUser{\textgreater} Class},
+  howpublished = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.identity.securitystampvalidator-1},
+  urldate      = {2026-12-07}
+}
+
+@techreport{rfc6750,
+  author       = {Jones, M. and Hardt, D.},
+  title        = {The {OAuth} 2.0 Authorization Framework: Bearer Token Usage},
+  institution  = {IETF},
+  type         = {RFC},
+  number       = {6750},
+  year         = {2012},
+  doi          = {10.17487/RFC6750},
+  url          = {https://www.rfc-editor.org/rfc/rfc6750}
+}
+
+@misc{owasp_html5,
+  author       = {{OWASP Foundation}},
+  title        = {{HTML5} Security Cheat Sheet},
+  howpublished = {OWASP Cheat Sheet Series},
+  url          = {https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html},
+  urldate      = {2026-12-07},
+  note         = {Afsnit "Local Storage": gem ikke session-identifikatorer i localStorage}
+}
+
+@misc{owasp_session_management,
+  author       = {{OWASP Foundation}},
+  title        = {Session Management Cheat Sheet},
+  howpublished = {OWASP Cheat Sheet Series},
+  url          = {https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html},
+  urldate      = {2026-12-07}
+}
+
+@misc{owasp_wstg_browser_storage,
+  author       = {{OWASP Foundation}},
+  title        = {Testing Browser Storage},
+  howpublished = {OWASP Web Security Testing Guide},
+  url          = {https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/12-Testing_Browser_Storage},
+  urldate      = {2026-12-07}
+}
+
+% ---------- Datakommunikation og kryptering ----------
+
+@misc{letsencrypt_how,
+  author       = {{Let's Encrypt}},
+  title        = {How It Works},
+  url          = {https://letsencrypt.org/how-it-works/},
+  urldate      = {2026-12-07}
+}
+
+@inproceedings{aas2019letsencrypt,
+  author       = {Aas, Josh and Barnes, Richard and Case, Benton and Durumeric, Zakir and Eckersley, Peter and Flores-L{\'o}pez, Alan and Halderman, J. Alex and Hoffman-Andrews, Jacob and Kasten, James and Rescorla, Eric and Schoen, Seth and Warren, Brad},
+  title        = {Let's Encrypt: An Automated Certificate Authority to Encrypt the Entire Web},
+  booktitle    = {Proceedings of the 2019 ACM SIGSAC Conference on Computer and Communications Security (CCS '19)},
+  year         = {2019},
+  publisher    = {ACM},
+  doi          = {10.1145/3319535.3363192}
+}
+
+@techreport{rfc8555,
+  author       = {Barnes, R. and Hoffman-Andrews, J. and McCarney, D. and Kasten, J.},
+  title        = {Automatic Certificate Management Environment ({ACME})},
+  institution  = {IETF},
+  type         = {RFC},
+  number       = {8555},
+  year         = {2019},
+  doi          = {10.17487/RFC8555},
+  url          = {https://www.rfc-editor.org/rfc/rfc8555}
+}
+
+@misc{certmanager_acme,
+  author       = {{cert-manager}},
+  title        = {{ACME} Issuer Configuration},
+  howpublished = {cert-manager documentation},
+  url          = {https://cert-manager.io/docs/configuration/acme/},
+  urldate      = {2026-12-07}
+}
+
+@misc{traefik_docs,
+  author       = {{Traefik Labs}},
+  title        = {Traefik Proxy Documentation},
+  url          = {https://doc.traefik.io/traefik/},
+  urldate      = {2026-12-07}
+}
+
+@misc{k8s_source_ip,
+  author       = {{The Kubernetes Authors}},
+  title        = {Using Source {IP}},
+  howpublished = {Kubernetes Documentation},
+  url          = {https://kubernetes.io/docs/tutorials/services/source-ip/},
+  urldate      = {2026-12-07},
+  note         = {externalTrafficPolicy: Local bevarer klientens IP}
+}
+
+@misc{ms_proxy_load_balancer,
+  author       = {Microsoft},
+  title        = {Configure {ASP.NET} Core to work with proxy servers and load balancers},
+  howpublished = {Microsoft Learn},
+  url          = {https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/proxy-load-balancer},
+  urldate      = {2026-12-07},
+  note         = {Forwarded Headers Middleware, KnownProxies/KnownNetworks}
+}
