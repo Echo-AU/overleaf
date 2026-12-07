@@ -169,61 +169,64 @@ Entiteterne sendes aldrig direkte ud af backenden. Hvert endpoint returnerer en 
 
 \newpage
 \subsection{Security view}
+\label{sec:security}
 
 Dette afsnit præsenterer et udvalg af de mest centrale sikkerhedsfunktioner, som systemet er udstyret med. Formålet er at give et overblik over, hvordan systemet sikrer fortrolighed, integritet og tilgængelighed af data, samt at forklare de valg, der ligger bag de enkelte løsninger. Der vil derudover kommenteres på fundne sikkerhedshuller, som systemet på nuværende tidspunkt indeholder.
 
 \subsubsection{Login og autentificering}
 
-Brugere og adgangskoder håndteres af ASP.NET Core Identity, så systemet ikke bygger på egenudviklet kryptografi. Adgangskoder gemmes aldrig i klartekst, men som en hash lavet med PBKDF2 (HMAC-SHA512) og et tilfældigt salt for hver bruger ~\cite{ms_passwordhasheroptions}. Den bevidst langsomme hashing gør det dyrt at knække adgangskoderne, hvis databasen kompromitteres, og adgangskoder brute forces lokalt. En adgangskode skal have mindst 8 tegn, et stort bogstav og et tal. Reglen håndhæves i backend og spejles i frontend af hensyn til brugeroplevelsen. De privilegerede roller Admin og Reward Partner kan ikke oprettes via registreringen. De oprettes ved opstart ud fra miljøvariabler, så ingen kan give sig selv en privilegeret rolle.\\
+Brugere og adgangskoder håndteres af ASP.NET Core Identity, så systemet ikke bygger på egenudviklet kryptografi. Adgangskoder gemmes som en bevidst langsom, saltet hash (PBKDF2), der gør dem dyre at knække, hvis databasen kompromitteres~\cite{ms_passwordhasheroptions}. Hashing beskytter dog ikke selve login-funktionen mod gætteri. Derfor låses en konto midlertidigt efter gentagne forkerte adgangskoder, og endpoints, der kan kaldes uden login, er begrænset pr. klient-IP. Låsningen er bevidst midlertidig, da en permanent låsning ville gøre det muligt at spærre en anden brugers konto blot ved at kende dennes email. De privilegerede roller Admin og Reward Partner kan ikke oprettes via registreringen, men oprettes ved opstart ud fra miljøvariabler.\\
 
-Hashing beskytter ikke selve login-funktionen mod gætteri, så gentagne loginforsøg begrænses på to niveauer. Fem forkerte adgangskoder i træk låser kontoen i 15 minutter, hvilket bremser gætteri mod én bestemt konto. Låsningen er bevidst midlertidig, da en permanent låsning ville gøre det muligt for enhver at spærre en anden brugers konto blot ved at kende dennes email. Desuden er de endpoints, der kan kaldes uden login (registrering, emailverificering og login), begrænset til 20 kald i minuttet pr. klient-IP. Det bremser angreb, hvor få adgangskoder afprøves mod mange konti (password spraying), samt masseoprettelse af konti.
+Løsningen er holdt op imod OWASP's Authentication Cheat Sheet~\cite{owasp-auth}, og Tabel~\ref{tab:owasp-authentication} viser, hvilke relevante anbefalinger der er overholdt. De væsentligste afvigelser er manglende multifaktor-autentificering, krav til adgangskodens sammensætning frem for længde samt fejlbeskeder, der kan afsløre, om en email er registreret.
 
-\begin{table}[H]
-    \centering
-    \begin{tabularx}{\textwidth}{|l|X|r|}
-        \hline
-        \rowcolor{gray!50}
-        \textbf{OWASP-anbefaling} & \textbf{Løsning i Echo} & \textbf{Status} \\
-        \hline
-        Sikker lagring af passwords & PBKDF2-HMAC-SHA512 med salt via ASP.NET Core Identity; sammenligning i konstant tid & Overholdt \\
-        \hline
-        \rowcolor{gray!20}
-        TLS på login og autentificerede sider & Certifikat fra Let's Encrypt og omdirigering fra HTTP til HTTPS & Overholdt \\
-        \hline
-        Lockout pr. konto & Fem forkerte passwords i træk låser kontoen i 15 minutter; derudover rate limiting pr. IP-adresse & Overholdt \\
-        \hline
-        \rowcolor{gray!20}
-        Verificeret email som brugernavn & Login kræver bekræftet email & Overholdt \\
-        \hline
-        Uforudsigelige bruger-id'er & Brugere identificeres med GUID'er frem for fortløbende tal & Overholdt \\
-        \hline
-        \rowcolor{gray!20}
-        Understøttelse af password managers & Standardfelter med \texttt{type="password"} og \texttt{autocomplete} & Overholdt \\
-        \hline
-        Lockout må ikke give varig udelukkelse & Lockout er tidsbegrænset, men der findes ingen ``glemt password''-funktion som alternativ adgang & Delvist \\
-        \hline
-        \rowcolor{gray!20}
-        Minimumslængde på 15 tegn uden MFA & Minimumslængden er 8 tegn; der er ingen maksimumslængde & Delvist \\
-        \hline
-        Ingen krav til sammensætning & Passwords skal indeholde stort bogstav og tal & Ikke overholdt \\
-        \hline
-        \rowcolor{gray!20}
-        Blokering af lækkede passwords & Passwords tjekkes ikke mod kendte lækager & Ikke overholdt \\
-        \hline
-        Generiske fejlbeskeder & Registrering, login med ubekræftet email og svartiden ved login afslører, om en email er registreret & Ikke overholdt \\
-        \hline
-        \rowcolor{gray!20}
-        Multifaktor-autentificering & Ikke implementeret & Ikke overholdt \\
-        \hline
-        Logning og overvågning & Fejlede logins og lockouts overvåges ikke & Ikke overholdt \\
-        \hline
-        \rowcolor{gray!20}
-        Genautentificering ved følsomme ændringer & Skift af password og email findes ikke i systemet & Ikke relevant \\
-        \hline
-    \end{tabularx}
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{4.5cm}|X|r|}    \hline
+    \rowcolor{gray!50}
+    \textbf{OWASP-anbefaling} & \textbf{Løsning i Echo} & \textbf{Status} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{gray!50}
+    \textbf{OWASP-anbefaling} & \textbf{Løsning i Echo} & \textbf{Status} \\
+    \hline
+    \endhead
+    \multicolumn{3}{r}{\textit{Fortsættes på næste side}} \\
+    \endfoot
     \caption{Echos autentificering sammenholdt med OWASP's Authentication Cheat Sheet}
-    \label{tab:owasp-authentication}
-\end{table}
+    \label{tab:owasp-authentication} \\
+    \endlastfoot
+    Sikker lagring af adgangskoder & PBKDF2-HMAC-SHA512 med salt via ASP.NET Core Identity; sammenligning i konstant tid & Overholdt \\
+    \hline
+    \rowcolor{gray!20}
+    TLS på login og autentificerede sider & Certifikat fra Let's Encrypt og omdirigering fra HTTP til HTTPS & Overholdt \\
+    \hline
+    Lockout pr. konto & Fem forkerte adgangskoder i træk låser kontoen i 15 minutter; derudover rate limiting pr. IP-adresse & Overholdt \\
+    \hline
+    \rowcolor{gray!20}
+    Verificeret email som brugernavn & Login kræver bekræftet email & Overholdt \\
+    \hline
+    Uforudsigelige bruger-id'er & Brugere identificeres med GUID'er frem for fortløbende tal & Overholdt \\
+    \hline
+    \rowcolor{gray!20}
+    Understøttelse af password managers & Standardfelter med \texttt{type="password"} og \texttt{autocomplete} & Overholdt \\
+    \hline
+    Lockout må ikke give varig udelukkelse & Lockout er tidsbegrænset, men der findes ingen ``glemt adgangskode''-funktion som alternativ adgang & Delvist \\
+    \hline
+    \rowcolor{gray!20}
+    Minimumslængde på 15 tegn uden Multifaktor-autentificering & Minimumslængden er 8 tegn; der er ingen Multifaktor-autentificering & Ikke overholdt \\
+    \hline
+    Ingen krav til sammensætning & Adgangskoder skal indeholde mindst ét stort bogstav, ét lille bogstav og ét tal & Ikke overholdt \\
+    \hline
+    \rowcolor{gray!20}
+    Generiske fejlbeskeder & Registrering, login med ubekræftet email og svartiden ved login afslører, om en email er registreret & Ikke overholdt \\
+    \hline
+\end{xltabular}
+
+Anbefalingen om ``ingen krav til sammensætning`` er bevidst ikke overholdt, og det giver én konkret fordel og ulempe:
+
+\begin{itemize}
+    \item Fordel: De allersimpleste adgangskoder, fx \texttt{password} og \texttt{123456}, afvises, og de ligger typisk øverst på de ordlister, angribere afprøver først.
+    \item Ulempe: Kravet indsnævrer mængden af mulige adgangskoder. En angriber, kan se bort fra alle adgangskoder uden stort bogstav og tal og skal derfor afprøve færre kombinationer.
+\end{itemize}
 
 \subsubsection{Autorisation}
 
@@ -255,5 +258,9 @@ Systemets processer og kæden fra klient over Traefik og nginx til backend er be
 Fordi backend kun nås gennem Traefik og nginx, ser den ikke brugerens IP-adresse direkte. Rate limiting pr. IP forudsætter derfor to ting. Traefik er konfigureret til at bevare brugerens IP (\texttt{externalTrafficPolicy: Local}), og backend læser adressen fra \texttt{X-Forwarded-For}-headeren, hvor kun adresser fra clusterets private netværk betragtes som proxies. En klient kan derfor ikke undgå begrænsningen ved selv at skrive en falsk adresse i headeren.\\
 
 Inputvalidering, integritet i det økonomiske system og håndtering af hemmeligheder i drift er beskrevet i [Bilag X].
+
+\subsubsection{Adgang til serveren}
+
+Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle. Øvrige tiltag og fravalg er beskrevet i Bilag $\rightarrow$ Implementation View.
 
 \end{document}
