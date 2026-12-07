@@ -25,6 +25,47 @@ For at sikre at alle moduler anvender de samme versioner af deres delte (NuGet) 
 % TODO (gruppen): Indsæt jeres delafsnit her
 
 \subsection{Repræsentation af beløb}
-Echo håndterer to valutaer, kroner og Karma Koins, i samme ledger. Et beløb er derfor kun meningsfyldt sammen med sin valuta, og 120 Karma Koins må aldrig kunne forveklses eller lægges sammen. Desuden må et beløb ikke ændre sig ved afrunding, da ledgeren så ikke længere ville summere til nul. 
+Echo håndterer to valutaer, kroner og Karma Koins, i samme ledger. Et beløb er derfor kun meningsfyldt sammen med sin valuta, og 120 Karma Koins må aldrig kunne forveklses eller lægges sammen. Desuden må et beløb ikke ændre sig ved afrunding, da ledgeren så ikke længere ville summere til nul. Afrunding skal derfor enten undgås eller ske efter eksplicitte regler.
+
+\subsubsection{Decimal frem for kommatal}
+Alle beløb er af typen \texttt{decimal} og aldrig \texttt{double} eller \texttt{float}. De to sidstnævnte gemmer tal binært, og ligesom $1/3$ ikke kan skrives præcist i titalssystemet, kan $0{,}1$ ikke skrives præcist binært. Med \texttt{double} er $0{,}1 + 0{,}2 = 0{,}3$ derfor falsk. En \texttt{decimal} regner i titalssystemet og er præcis. I databasen gemmes beløb tilsvarende som \texttt{NUMERIC(20,2)}.
+
+\subsubsection{Money som værdiobjekt}
+Et beløb repræsenteres af typen \texttt{Money}, der binder beløbet sammen med dets valuta, jf. listing~\ref{lst:money}. Typen følger mønstret \textit{Money} fra Fowler~\cite{Fowler2002} og er et værdiobjekt (\textit{value object}) i den betydning, Evans anvender~\cite{Evans2003}: Den har ingen identitet, kan ikke ændres efter oprettelse, to beløb er ens, hvis indholdet er ens, og den validerer sig selv.
+
+\begin{lstlisting}[language={[Sharp]C}, basicstyle=\ttfamily\footnotesize, frame=single, caption={Forkortet uddrag af \texttt{Money.cs} i Payments-modulet. Kommentarer og minus-operatoren er udeladt.}, label={lst:money}]
+public readonly record struct Money
+{
+    public Money(Asset asset, decimal amount)
+    {
+        var decimals = asset switch
+        {
+            Asset.KK => 0,
+            Asset.DKK => 2,
+            _ => throw new ArgumentOutOfRangeException(nameof(asset)),
+        };
+
+        if (decimal.Round(amount, decimals) != amount)
+            throw new ArgumentException($"{asset} allows at most {decimals} decimals.");
+
+        Asset = asset;
+        Amount = amount;
+    }
+
+    public Asset Asset { get; }
+    public decimal Amount { get; }
+}
+\end{lstlisting}
+
+Et \texttt{Money}-objekt kan derfor kun oprettes gennem én konstruktør, og denne afviser ugyldige beløb. Dermed kan et ugyldigt beløb ikke eksistere i systemet. Et eksempel på en sådan validering er reglen om, at Karma Koins kun må være hele enheder. Reglen kunne ikke placeres i databasen, da kolonnen deles af begge valutaer, og den håndhæves derfor i \texttt{Money}. En overtrædelse kan kun skyldes en fejl i koden, hvorfor der kastes en exception. Den fulde begrundelse, herunder fravalgte alternativer, findes i Bilag $\rightarrow$ Implementation View.
+% TODO (Rene): Tilføj Fowler2002 og Evans2003 til litteraturlisten:
+% Fowler, M. (2002). Patterns of Enterprise Application Architecture. Addison-Wesley.
+% Evans, E. (2003). Domain-Driven Design: Tackling Complexity in the Heart of Software. Addison-Wesley.
+
+\subsection{Infrastruktur som kode}
+Process View beskriver hvilke processer ehco består af i drift, og hvordan de samarbejder. Dette delafsnit beskriver i stedet hvordan selve driftsmiljøet er sat op og udtrykt som kode, og hvordan en ændring kommer fra et release til at køre på echo-au.dk. Målet har været, at serveren kan genopbygges fra Git uden at nogen skal huske, hvordan den blev sat op. 
+
+\subsubsection{Driftsmiljøet}
+
 
 \end{document}
