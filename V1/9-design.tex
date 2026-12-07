@@ -131,8 +131,30 @@ Alle Echos processer på serversiden kører som pods i en k3s-klynge, der bestå
 
 Frontend-poden indeholder dog kun nginx, der leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. Selve applikationen afvikles derfor i brugerens browser, og brugerens enhed er dermed også en node i deploymentdiagrammet, selvom den ikke er en del af klyngen. \\
 
-Derudover afhænger systemet af fire eksterne tjenester. 
+Derudover afhænger systemet af fire eksterne tjenester. Tabel~\ref{tab:ekserne-tjenester} viser, hvad hver tjeneste anvendes til og hvad der sker, hvis den er utilgængelig.  
 
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Tjeneste} & \textbf{Anvendelse} & \textbf{Hvis tjenesten er utilgængelig} \\
+        \hline
+        one.com & Navneservere, der oversætter echo-au.dk til serverens IP-adresse. & Brugerne kan ikke slå echo-au.dk op, når et tidligere gemt opslag udløber efter højst 10 minutter. \\
+        \hline
+        \rowcolor{gray!20}
+        GitHub & Indeholder manifesterne i \texttt{echo-gitops} og container-images i GHCR. & Nye versioner kan ikke udrulles. Da klyngen henter et image ved hver opstart af en pod, kan en pod, der genstartes, heller ikke starte. \\
+        \hline
+        Let's Encrypt & Udsteder og fornyer TLS-certifikatet. & Ingen umiddelbar effekt, da certifikatet fornyes 30 dage før udløb. \\
+        \hline
+        \rowcolor{gray!20}
+        Resend & Sender bekræftelsesmails ved registrering. & Registreringen fejler, efter brugeren er oprettet. Da mailen ikke kan sendes igen, kan brugeren ikke bekræfte sin e-mail og dermed ikke logge ind. \\
+        \hline
+    \end{tabularx}
+    \caption{Eksterne tjenester og konsekvensen af, at de er utilgængelige.}
+    \label{tab:eksterne-tjenester}
+\end{table}
+% TODO (Rene): Overvej at nævne manglende genafsendelse af bekræftelsesmail under Fremtidigt arbejde.
 
 %=============================================================
 \newpage
