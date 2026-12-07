@@ -3,23 +3,26 @@
 Følgende document indeholder UI mocks for Echo systemet. Excalidraw værktøjet er brugt til dette formål, og for nærmere undersøgelse er filerne vedlagt i bilaget.
 
 \section{Log ind/ud}
+Før brugeren kan tilgå platformen, skal brugeren oprette en konto eller logge ind (US-01, US-02). Ved oprettelsen vælger brugeren kontotype, da den bestemmer, hvilke Views brugeren efterfølgende får adgang til. Brugeren logger ud fra menupunktet nederst i Shellen.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/login.png}
-    \caption{Mock-up af Log ind componentet}
+    \caption{Mock-up af Log ind-komponenten}
     \label{fig:log-ind}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/opret-konto.png}
-    \caption{Mock-up af Opret konto componentet}
+    \caption{Mock-up af Opret konto-komponenten}
     \label{fig:log-opret}
 \end{figure}
 
 \section{Shell}
-Angular-appen er bygget med en Shell, hvor forskellige Views vil blive renderet (skriv mere her).
+Angular-appen er bygget op omkring en fælles Shell, som er den ramme, alle sider vises i. Shellen består af en sidemenu til venstre og et indholdsområde til højre, hvor det valgte View renderes. Øverst i sidemenuen vises den indloggede brugers navn og, for en Peer, den aktuelle saldo af Karma Koins. Nederst findes links til profilen og til at logge ud. Over indholdsområdet vises en brødkrummesti, så brugeren altid kan se, hvor i applikationen de befinder sig.\newline
+
+Menupunkterne i sidemenuen afhænger af kontotypen, så hver bruger kun ser de Views, der er relevante for deres rolle. Fælles for alle tre kontotyper er \textit{Saldo og historik}. En Peer har derudover både en rolle som Requester, der opretter opgaver, og som Contributor, der finder og udfører opgaver og indløser belønninger. Menuen er derfor delt op efter de to roller. En Organization og en Reward Partner har kun ét ekstra menupunkt hver, da deres brug af platformen er afgrænset til henholdsvis aktiviteter og belønninger. At navigationen er rollebaseret, er udelukkende en del af brugeroplevelsen. Adgangen til data håndhæves i backend.
 
 \begin{figure}[H]
     \centering
@@ -44,7 +47,7 @@ Angular-appen er bygget med en Shell, hvor forskellige Views vil blive renderet 
 
 \section{Konto}
 
-Detaljer der er tilgængelige vil varierer for typen af Konto (skriv mere her). Det er IKKE i scope for Echo MVP at en Reward Partner skal ha detaljeret Profil information.
+Profilen udfyldes og redigeres fra menupunktet \textit{Profile} nederst i Shellen. Hvilke oplysninger der kan angives, varierer med kontotypen (US-03). Fælles for alle profiler er et navn og en fritekst under \textit{Om mig/os}, hvor brugeren kan beskrive sig selv og eventuelt angive kontaktoplysninger, da platformen ikke har en chatfunktion. En Organization angiver desuden sit CVR-nummer og et link til organisationens hjemmeside, så Peers kan se, hvem der står bag en aktivitet. En Peers profil viser i stedet den gennemsnitlige bedømmelse, som Peeren har fået fra Posters efter udførte opgaver (US-08). Det er ikke en del af Echos MVP, at en Reward Partner har detaljerede profiloplysninger.
 
 \begin{figure}[H]
     \centering
@@ -62,7 +65,9 @@ Detaljer der er tilgængelige vil varierer for typen af Konto (skriv mere her). 
 
 \section{Peer}
 
-bla bla bla (skriv mere her).
+En Peer kan bruge platformen i to roller. Som Requester opretter Peeren opgaver, som andre kan hjælpe med, og fungerer dermed som Poster af opgaven (US-04b). Som Contributor finder Peeren opgaver fra andre Peers og Organizations, ansøger om at deltage og optjener kroner eller Karma Koins, der senere kan indløses til belønninger (US-05). Mockupene herunder følger flowet for en opgave: Først oprettes opgaven, dernæst vælger Posteren deltagere blandt ansøgerne, og til sidst afsluttes opgaven, beløbet overføres, og deltagerne bedømmes. Til sidst vises de to Views, som en Peer bruger i rollen som Contributor.\newline
+
+Opgaver vises overalt som det samme opgavekort med titel, Poster, beskrivelse, lokation, tidsrum og belønning pr. deltager. Kortets mærkat i øverste hjørne viser enten opgavens type (Frivillig eller Betalt) eller dens status, og belønningen vises i grønt for Karma Koins (KK) og i blåt for kroner (DKK), så de to valutaer ikke forveksles.
 
 \begin{figure}[H]
     \centering
@@ -74,7 +79,7 @@ bla bla bla (skriv mere her).
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/peer-modal.png}
-    \caption{Mock-up af 'Opret opgave' modal - inkludere de felter som skal udfyldes for at oprette en Peer opgave.}
+    \caption{Mock-up af 'Opret opgave' modal. Den indeholder de felter, som skal udfyldes for at oprette en Peer opgave.}
     \label{fig:peer-modal}
 \end{figure}
 
@@ -89,14 +94,14 @@ bla bla bla (skriv mere her).
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/peer-deltagere.png}
-    \caption{Mock-up af 'Deltagere' op 'Opgave detaljer'. Her kan en Poster se hvem der har ansøgt, og accepterer deltagere.}
+    \caption{Mock-up af fanen 'Deltagere' på 'Opgave detaljer'. Her kan en Poster se, hvem der har ansøgt, og acceptere deltagere.}
     \label{fig:peer-deltagere}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/peer-rate.png}
-    \caption{Mock-up af 'Rate modal'. Her vil en Poster Rate en Peer efter endt arbejde.}
+    \caption{Mock-up af 'Rate modal'. Her bedømmer en Poster en Peer efter endt arbejde.}
     \label{fig:peer-rate}
 \end{figure}
 
@@ -116,56 +121,57 @@ bla bla bla (skriv mere her).
 \end{figure}
 
 \section{Organization}
-Bla bla bla (skriv mere her).
+En Organization bruger platformen til at oprette frivillige aktiviteter, som Peers kan tilmelde sig og bidrage til (US-04a). Alt, hvad en Organization gør, samles under menupunktet \textit{Organization opgaver}. Flowet svarer til en Peers flow som Poster: Organizationen opretter en aktivitet, vælger deltagere blandt ansøgerne, afslutter aktiviteten og bedømmer deltagerne. Forskellen er, at belønningen er Karma Koins, som udstedes af platformen, når Organizationen godkender et bidrag. Organizationen betaler dermed ikke selv for belønningen. Mockupene genbruger derfor de samme komponenter som Peerens Views, hvilket holder brugergrænsefladen ensartet og mindsker antallet af komponenter, der skal udvikles.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/org-opgaver.png}
-    \caption{Placeholder}
+    \caption{Mock-up af 'Mine opgaver' View for en Organization. Her ser Organizationen de aktiviteter, den har oprettet, og kan filtrere dem efter status. Nye aktiviteter oprettes med knappen 'Opret opgave'.}
     \label{fig:org-opgaver}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/org-modal.png}
-    \caption{Placeholder}
+    \caption{Mock-up af 'Opret opgave' modal for en Organization. Ud over beskrivelse, lokation og tidspunkt angives antallet af deltagere, belønningen i Karma Koins pr. deltager og en kategori.}
     \label{fig:org-modal}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/org-detaljer.png}
-    \caption{Placeholder}
-    \label{fig:org-}
+    \caption{Mock-up af 'Opgave detaljer' View for en Organization. Organizationen vælger deltagere blandt ansøgerne og kan følge, hvor mange af pladserne der er tildelt. Når aktiviteten er udført, afsluttes den, og belønningen overføres til deltagerne.}
+    \label{fig:org-detaljer}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/org-rate.png}
-    \caption{Placeholder}
-    \label{fig:org-}
+    \caption{Mock-up af 'Rate modal' for en Organization. Når en aktivitet afsluttes, bedømmer Organizationen hver deltager med en til fem stjerner.}
+    \label{fig:org-rate}
 \end{figure}
 
 \section{Reward Partner}
+En Reward Partner er en virksomhed, der stiller belønninger til rådighed, som Peers kan indløse med deres optjente Karma Koins. Reward Partnerens del af platformen er bevidst holdt lille: Under menupunktet \textit{Mine belønninger} kan partneren oprette belønninger og se dem, partneren allerede har oprettet. Indløsning af en belønning er afgrænset til, at Karma Koins trækkes fra Peerens saldo, og at Peeren får vist en kode. Reward Partneren har derfor ikke et View til at validere koder.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/opret-reward.png}
-    \caption{Placeholder}
+    \caption{Mock-up af 'Mine belønninger' View for en Reward Partner. Her vises partnerens belønninger som kort med titel, beskrivelse og pris i Karma Koins, og nye belønninger oprettes med knappen øverst til højre.}
     \label{fig:partner-opret}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/reward-modal.png}
-    \caption{Placeholder}
+    \caption{Mock-up af 'Opret belønning' modal. Reward Partneren angiver titel, beskrivelse, pris i Karma Koins, kategori og de vilkår, der gælder for indløsningen.}
     \label{fig:partner-modal}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{IMG/BILAG/UIUX/others/reward-detaljer.png}
-    \caption{Placeholder}
+    \caption{Mock-up af 'Belønning detaljer' View. Her vises belønningens beskrivelse, indløsningsvilkår, partneren bag belønningen og prisen i Karma Koins.}
     \label{fig:partner-detaljer}
 \end{figure}
 
