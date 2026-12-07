@@ -65,7 +65,22 @@ Et \texttt{Money}-objekt kan derfor kun oprettes gennem én konstruktør, og den
 \subsection{Infrastruktur som kode}
 Process View beskriver hvilke processer ehco består af i drift, og hvordan de samarbejder. Dette delafsnit beskriver i stedet hvordan selve driftsmiljøet er sat op og udtrykt som kode, og hvordan en ændring kommer fra et release til at køre på echo-au.dk. Målet har været, at serveren kan genopbygges fra Git uden at nogen skal huske, hvordan den blev sat op. 
 
-\subsubsection{Driftsmiljøet}
+\subsubsection{Genopbygning af serveren}
+GitOps-princippet og ArgoCD's synkronisering er beskrevet i afsnittet om versionsstyring. Princippet forudsætter at hele driftsmiljøet kan beskrives i GIt, men tre dele holdes bevidst uden for repositoriet, jf. tabel~\ref{tab:ikke-i-git}. De afgør hvad der kræves for at genopbygge serveren. 
 
+begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+Del & Hvorfor ikke i Git & Hvordan den genskabes \\
+\midrule
+k3s, ArgoCD og cert-manager & Skal være installeret, før ArgoCD kan læse repositoriet. & Et dokumenteret script med installationskommandoerne i rækkefølge. \\
+Secrets & Kubernetes-secrets er kun base64-kodet og ville kunne læses af alle med adgang til repositoriet. & Oprettes manuelt ud fra gruppens password manager. \\
+Databasens indhold & Data er tilstand og ikke konfiguration. & Kan ikke genskabes uden backup, se nedenfor. \\
+\bottomrule
+\end{tabularx}
+\caption{Dele af driftsmiljøet, der ikke ligger i Git.}
+\label{tab:ikke-i-git}
+\end{table}
 
 \end{document}
