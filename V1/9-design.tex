@@ -131,7 +131,7 @@ Alle Echos processer på serversiden kører som pods i en k3s-klynge, der bestå
 
 Frontend-poden indeholder dog kun nginx, der leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. Selve applikationen afvikles derfor i brugerens browser, og brugerens enhed er dermed også en node i deploymentdiagrammet, selvom den ikke er en del af klyngen. \\
 
-Derudover afhænger systemet af fire eksterne tjenester. Tabel~\ref{tab:ekserne-tjenester} viser, hvad hver tjeneste anvendes til og hvad der sker, hvis den er utilgængelig.  
+Derudover afhænger systemet af fire eksterne tjenester. Tabel~\ref{tab:eksterne-tjenester} viser, hvad hver tjeneste anvendes til og hvad der sker, hvis den er utilgængelig.  
 
 \begin{table}[H]
     \centering
@@ -154,7 +154,11 @@ Derudover afhænger systemet af fire eksterne tjenester. Tabel~\ref{tab:ekserne-
     \caption{Eksterne tjenester og konsekvensen af, at de er utilgængelige.}
     \label{tab:eksterne-tjenester}
 \end{table}
-% TODO (Rene): Overvej at nævne manglende genafsendelse af bekræftelsesmail under Fremtidigt arbejde.
+% TODO: Overvej at nævne manglende genafsendelse af bekræftelsesmail under Fremtidigt arbejde.
+For yderligere indblik i resend tjenesten henvises til implementation view.
+
+\subsubsection*{Kommunikation}
+Alle forbindelser anvender TCP/IP og standardprotokoller på applikationslaget
 
 %=============================================================
 \newpage
