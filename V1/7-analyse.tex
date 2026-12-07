@@ -1,6 +1,6 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Analyse}
-Analysen har to formål: at kortlægge de risici, der kan true projektets fremdrift, og at træffe et begrundet valg af teknologier til Echo. Først præsenteres risikoanalysen, som peger på teknologivalget som projektets primære opmærksomhedspunkt. Derefter følger den tekniske analyse, hvor systemarkitekturen analyseres i fuld længde, mens backend, frontend og database opsummeres. Til sidst præsenteres UI/UX-analysen med mockups, central styling og komponentbibliotek. Den fulde analyse af alle domæner, herunder vurdering af hvert kriterium og kildehenvisninger, findes i Bilag $\rightarrow$ Analyse.
+Analysen har to formål: at kortlægge de risici, der kan true projektets fremdrift, og at træffe et begrundet valg af teknologier til Echo. Først præsenteres risikoanalysen, som peger på teknologivalget som projektets primære opmærksomhedspunkt. Derefter følger den tekniske analyse, hvor systemarkitekturen analyseres i fuld længde som eksempel på gruppens proces, mens backend, frontend og database kun vises med deres scoring. Til sidst præsenteres UI/UX-analysen med mockups, central styling og komponentbibliotek. Den fulde analyse af alle domæner, herunder vurdering af hvert kriterium og kildehenvisninger, findes i Bilag D -- Analyse.
 
 % =====================================================================
 \subsection{Risikoanalyse}
@@ -85,8 +85,6 @@ Fem af de syv teknologiske risici (T1, T2, T5, T6 og T7) knytter sig direkte til
 
 % =====================================================================
 \subsection{Teknisk analyse}
-\textcolor{red}{OBS: Størstedelen skal være i bilag, men for nu ligger det hele her}\\
-
 Den tekniske analyse dækker fire domæner: systemarkitektur, backend, frontend og database. For hvert domæne er tre realistiske kandidater vurderet på en skala fra 1 (ekstremt dårligt) til 10 (enestående) ud fra vægtede kriterier, der er udledt af kravspecifikationen. Den samlede score for en kandidat er den vægtede sum af scorerne:
 %TC:ignore
 \[
@@ -97,7 +95,7 @@ hvor $w_i$ er kriteriets vægt og $s_{i,k}$ er kandidatens score på kriteriet. 
 
 Scorerne er gruppens kvalitative vurderinger, understøttet af dokumentation og kilder. Den vægtede score er derfor et værktøj til at gøre afvejningen gennemsigtig, ikke en eksakt måling, og hver beslutning fremhæver de kriterier, der afgør forskellen mellem kandidaterne.\\
 
-Gruppen vil gå i dybden med analysen af valget af \textbf{systemarkitektur}, og resterende analyer er og finde i Bilag C - Analyse.
+Analysen af \textbf{systemarkitekturen} gennemgås i fuld længde nedenfor, da den viser gruppens proces fra krav over vurdering og scoring til beslutning. For backend, frontend og database vises kun scoringen, mens den fulde analyse findes i Bilag D -- Analyse.
 
 % ---------------------------------------------------------------------
 \subsubsection{Systemarkitektur}
@@ -215,8 +213,8 @@ De to yderpunkter ender næsten lige (6,85 og 6,90): Monolithen taber på strukt
 Valget har to konsekvenser, som skal håndteres i det videre arbejde. For det første er fejlisolering (5/10) arkitekturens svageste punkt, da alle moduler deler proces. Det afbødes ved at afvikle email og notifikationer som baggrundsjobs adskilt fra request-flowet, så en fejl i en integration ikke afbryder opgave- og betalingsflowet. For det andet håndhæves modulgrænserne ikke automatisk. Gruppen skal definere eksplicitte grænseflader mellem modulerne, f.eks. brugere, opgaver, rewards og transaktioner, så moduler ikke tilgår hinandens data direkte, og arkitekturen ikke glider tilbage mod en klassisk monolith.
 
 % ---------------------------------------------------------------------
-\subsubsection{Backend}
-Backenden skal håndtere forretningslogik, rollebaseret adgangskontrol, opgavestatus, betalinger, Karma Koins, rewards og ratings. Den skal sikre, at brugere kun kan udføre handlinger, de er autoriseret til, og at relaterede ændringer som saldo og transaktionshistorik sker i én transaktion. Desuden stilles der krav om API-responstider under 500 ms, sessionshåndtering med JWT, dokumenterede API'er og høj testdækning. Ud over de generelle kriterier vurderes kandidaterne derfor på authentication og sikkerhed (15\%), database- og transaktionsunderstøttelse (15\%), API-dokumentation og testbarhed (10\%) samt asynkrone processer (5\%).
+\subsubsection{Backend, frontend og database}
+Backend, frontend og database er analyseret efter samme metode som systemarkitekturen. Ud over de seks generelle kriterier vurderes hvert domæne på kriterier, der er udledt af kravspecifikationen, fx authentication og transaktionsunderstøttelse for backenden, formularer og routing for frontenden og relationel integritet for databasen. Tabel~\ref{tab:v1-backend-scoring}, \ref{tab:v1-frontend-scoring} og \ref{tab:v1-database-scoring} viser scoringen. Vurderingen af hvert kriterium og begrundelsen for valgene findes i Bilag D -- Analyse.
 
 %TC:ignore
 \begin{table}[H]
@@ -252,16 +250,10 @@ Backenden skal håndtere forretningslogik, rollebaseret adgangskontrol, opgavest
         \textbf{Vægtet score} & \textbf{100\%} & \textbf{8,85} & \textbf{6,95} & \textbf{7,10} \\
         \hline
     \end{tabularx}
-    \caption{Scoring af backend-kandidater}
+    \caption{Scoring af backend-kandidater. ASP.NET Core med C\# er valgt.}
     \label{tab:v1-backend-scoring}
 \end{table}
 %TC:endignore
-
-Gruppen har valgt \textbf{ASP.NET Core med C\#}, som fører med 1,75 point over Node.js og 1,90 point over Go. ASP.NET Core scorer højest eller delt højest i otte af ti kriterier, og Go vinder kun performance og skalerbarhed, som tilsammen vægter 10\%. Forspringet er koncentreret i sikkerhed og data: ASP.NET Core Identity, JWT og policy-baseret autorisation er indbygget, Entity Framework Core giver transaktioner og migrations, og OpenAPI-dokumentation genereres af frameworket. Gruppens erfaring med C\# bidrager kun med 0,30 af de 1,75 point, så valget hviler primært på teknologiens egnethed.
-
-% ---------------------------------------------------------------------
-\subsubsection{Frontend}
-Frontenden udvikles som en responsiv web-app, så Echo kan bruges på desktop, tablet og mobil uden separate klienter. Den skal understøtte mange formularer (konto, login, opgaver og rewards), navigation der afhænger af brugerens rolle, håndtering af loginstatus og saldo samt en sideindlæsning under 5 sekunder. Ud over de generelle kriterier vurderes kandidaterne derfor på responsivt design, formularer og routing, state management og API-integration, type safety og testbarhed samt komponentstruktur.
 
 %TC:ignore
 \begin{table}[H]
@@ -299,16 +291,10 @@ Frontenden udvikles som en responsiv web-app, så Echo kan bruges på desktop, t
         \textbf{Vægtet score} & \textbf{100\%} & \textbf{8,35} & \textbf{7,40} & \textbf{7,10} \\
         \hline
     \end{tabularx}
-    \caption{Scoring af frontend-kandidater}
+    \caption{Scoring af frontend-kandidater. Angular er valgt.}
     \label{tab:v1-frontend-scoring}
 \end{table}
 %TC:endignore
-
-Gruppen har valgt \textbf{Angular}, som fører med 0,95 point over React og 1,25 point over Vue. Forspringet kommer fra egnethed, formularer og routing, maintainability og type safety, hvor Angular leverer routing, typede formularer, route guards og dependency injection som en del af frameworket. Frontend er det domæne, hvor gruppens kompetencer er lavest, og Angular er valgt på trods af og ikke på grund af gruppens erfaring. Netop med begrænset erfaring er Angulars faste struktur en fordel, fordi gruppen ikke selv skal vælge biblioteker og fastlægge konventioner. Læringskurven håndteres med et tidligt proof of concept af et centralt flow, jf. risiko T2.
-
-% ---------------------------------------------------------------------
-\subsubsection{Database}
-Databasen skal gemme brugere, roller, opgaver, tilbud, betalinger, Karma Koins, rewards, transaktionshistorik og ratings, som er stærkt forbundne. Den skal understøtte transaktioner og constraints, så saldo, opgavestatus og transaktioner aldrig ender i modstrid, og alle saldoændringer skal kunne spores. Ud over de generelle kriterier vurderes kandidaterne derfor på relationel integritet og transaktioner (15\%), datamodel-fit (10\%), auditability (10\%), søgning og filtrering (5\%) samt drift (5\%).
 
 %TC:ignore
 \begin{table}[H]
@@ -346,12 +332,10 @@ Databasen skal gemme brugere, roller, opgaver, tilbud, betalinger, Karma Koins, 
         \textbf{Vægtet score} & \textbf{100\%} & \textbf{9,10} & \textbf{7,75} & \textbf{5,70} \\
         \hline
     \end{tabularx}
-    \caption{Scoring af databasekandidater}
+    \caption{Scoring af databasekandidater. PostgreSQL er valgt.}
     \label{tab:v1-database-scoring}
 \end{table}
 %TC:endignore
-
-Gruppen har valgt \textbf{PostgreSQL}, som fører med 1,35 point over MySQL og 3,40 point over MongoDB og scorer højest eller delt højest i ti af elleve kriterier. MongoDB er fravalgt, fordi manglen på foreign keys og en EF Core-provider uden migrations og joins rammer netop integritet og sporbarhed. MySQL er et realistisk alternativ, men PostgreSQL har en mere moden EF Core-provider (Npgsql), transaktionel DDL, så en fejlet migration rulles helt tilbage, serialiserbar isolation ved samtidige saldoændringer og bedre understøttelse af JSON-data.
 
 % ---------------------------------------------------------------------
 \subsubsection{Samlet valg af teknologier}
@@ -397,37 +381,22 @@ Resultaterne er robuste: Det valgte alternativ fører med mindst 0,95 point i al
 % =====================================================================
 \subsection{UI/UX analyse}
 \label{sec:v1-uiux}
-UI/UX-analysen bygger bro mellem kravspecifikationen og den færdige frontend. Den består af tre dele: et udkast til brugergrænsefladen i form af mockups, en central styling, der fastlægger det visuelle udtryk, og et komponentbibliotek, der gør mockupenes elementer til genbrugelig kode. Udgangspunktet var en gennemgang af user stories, som blev omsat til elleve sidetyper (V01--V11) med tilhørende brugerflows. Gennemgangen af sidetyperne, de fulde mockups og analysen af alle komponenter findes i Bilag C -- Analyse. Central styling og komponentbibliotek er desuden vedlagt som HTML-filen \texttt{BILAG/UIUX/echo-design-system.html}, der kan åbnes i en browser.
+UI/UX-analysen bygger bro mellem kravspecifikationen og den færdige frontend. User stories blev omsat til elleve sidetyper (V01--V11) med tilhørende brugerflows, som derefter blev tegnet som mockups. Ud fra mockupene blev der fastlagt en central styling og bygget et komponentbibliotek. Gennemgangen af sidetyperne, alle mockups, den centrale styling og komponentbiblioteket findes i Bilag D -- Analyse. Komponentbiblioteket er desuden vedlagt som HTML-filen \texttt{echo-design-system.html} i Bilag E -- Component Bibliotek.
 
 \subsubsection{Mock UI draft}
-Sidetyperne blev tegnet som wireframes i Excalidraw, hvor den håndtegnede stil signalerer, at der er tale om et udkast. Første udkast var opdelt efter emne (konto, opgaver og belønninger), men det viste sig, at samme side så forskellig ud afhængigt af brugerens rolle. Anden runde blev derfor opdelt efter rolle: én fil for applikationens shell, én for konto og profil og én for henholdsvis Contributor/Requester, Organization og Reward Partner. Figur~\ref{fig:v1-mock-conreq} viser mockupet for Contributor og Requester.
+Sidetyperne blev tegnet som wireframes i Excalidraw, opdelt efter brugerrolle, da samme side så forskellig ud afhængigt af rollen. Figur~\ref{fig:v1-mock-conreq} viser mockupet for Contributor og Requester. Mockupene blev gennemgået i gruppen, hvilket bl.a. viste, at listerne manglede filtrering og sortering, og at en status som ``Afventer svar'' skal gøre det klart, hvem der skal handle. Gennemgangen viste også, at opgavekortet var det mest gentagne element, og det blev derfor det første, der blev bygget.
 
 \begin{figure}[H]
     \centering
-     \includegraphics[width=\textwidth]{IMG/BILAG/UIUX/mocks/con-req.png}
+    \includegraphics[width=\textwidth]{IMG/BILAG/UIUX/mocks/con-req.png}
     \caption{Mock UI for Contributor og Requester. Grøn tekst er kommentarer fra gruppens gennemgang.}
     \label{fig:v1-mock-conreq}
 \end{figure}
 
-Mockupene blev gennemgået i gruppen, og kommentarer blev skrevet direkte i filerne. Gennemgangen viste blandt andet, at listerne manglede filtrering, sortering og sideinddeling, at enkelte statusværdier stod på engelsk, og at en status som ``Afventer svar'' skal gøre det klart, hvem der skal handle. Mockupene viste også, at opgavekortet var det mest gentagne element: Det optræder i Find opgaver, Mine opgaver og Organizations oversigt med de samme dele. Kortet blev derfor det første, der skulle bygges.
+\subsubsection{Central styling og komponentbibliotek}
+Al global styling er samlet ét sted som design tokens, og komponenterne må kun bruge de semantiske tokens, fx \texttt{--button-primary-bg}. En ændring af brandfarven sker derfor ét sted. Farverne opfylder WCAG AA for normal tekst, og tilgængelighedsregler som synligt tastaturfokus gælder for alle komponenter.
 
-\subsubsection{Central styling}
-Al global styling samles i \texttt{styles.css}, som importerer farvepalette, brandfarver, semantiske tokens, typografi og scrollbars. Farverne er opdelt i tre lag: En rå palette beskriver, hvilke farver der findes. Et brandlag beskriver, hvad de betyder, eksempelvis \texttt{--brand-main}. Et semantisk lag beskriver, hvor de bruges, eksempelvis \texttt{--button-primary-bg}. Komponenterne må kun bruge det semantiske lag, så en ændring af brandfarven sker ét sted.
-
-Den primære farve er grøn, som forbindes med frivillighed og fællesskab, og sekundærfarven er gylden, som henviser til belønninger og Karma Koins. Begge har en kontrast til hvid baggrund på omkring 7:1 og opfylder dermed WCAG AA for normal tekst. Skrifttypen er Poppins med en skala på fem trin, og afstande, hjørneradier og kontrolhøjde er ligeledes tokens. Tilgængelighedsregler som synligt tastaturfokus og reduceret bevægelse ligger centralt, så de gælder for alle komponenter. Figur~\ref{fig:v1-styling} viser et udsnit.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.6\textwidth,trim=0 550 0 0,clip]{IMG/BILAG/UIUX/styling.png}
-    \caption{Udsnit af den centrale styling: farver og typografi.}
-    \label{fig:v1-styling}
-\end{figure}
-
-\subsubsection{Komponentbibliotek}
-Komponentbiblioteket består af 33 genbrugelige Angular-komponenter. De er standalone, bruger signals og \texttt{OnPush}, refererer kun til semantiske tokens og bygger på native HTML-elementer, så tastatur og skærmlæser virker uden ekstra kode. Delte komponenter kender ikke til domænet; domænespecifikke komponenter ligger under \texttt{features} og sammensættes af de delte. Hver komponent har en testvisning, der viser alle varianter og tilstande. Rækkefølgen, komponenterne blev bygget i, er styret af mockupene: først opgavekortet, derefter formularer, feedback og overlays, navigation og til sidst komplekse komponenter som tabel og kalender.
-
-\paragraph{Eksempel: fra mockup til opgavekort}
-Opgavekortet i mockupet blev opdelt i dele, og hver del blev en delt komponent: \textbf{Card} giver rammen med header, body og footer, \textbf{IconBadge} viser opgavetypen, \textbf{Badge} viser status, \textbf{Link} viser afsenderen, \textbf{Divider} adskiller indhold fra handlinger, \textbf{Price} viser beløb og enhed, og \textbf{Button} åbner opgaven. TaskCard sætter delene sammen og ligger under \texttt{features/tasks}, fordi den kender opgavens datamodel. Status oversættes via en fælles tabel til en dansk tekst og en tone, så ``Afventer svar'', ``Tildelt'' og ``Udført'' vises ens overalt (figur~\ref{fig:v1-taskcard}).
+Komponentbiblioteket består af 33 genbrugelige Angular-komponenter, bygget i den rækkefølge mockupene pegede på. Figur~\ref{fig:v1-taskcard} viser opgavekortet, der er sat sammen af delte komponenter som Card, Badge, Price og Button. En ny side kan dermed sættes sammen af eksisterende komponenter og får automatisk samme udseende og adfærd.
 
 \begin{figure}[H]
     \centering
@@ -435,10 +404,5 @@ Opgavekortet i mockupet blev opdelt i dele, og hver del blev en delt komponent: 
     \caption{TaskCard i komponentbibliotekets testvisning med de tre statusværdier.}
     \label{fig:v1-taskcard}
 \end{figure}
-
-De tre varianter giver en tydelig rangorden, så hvert arbejdstrin kan have én primær handling. Standardtypen er \texttt{button}, så en knap i en formular ikke indsender den ved en fejl, og \texttt{trailingIcon} blev tilføjet, fordi opgavekortets knap i mockupet har en pil. Varianten sættes som en attribut, og CSS'en vælger de tilsvarende tokens. Knappen indeholder derfor ingen farver selv.
-
-\subsubsection{Opsamling}
-De tre dele hænger sammen: Mockupene viser, hvad der skal bygges, og hvilke elementer der gentages. Den centrale styling fastlægger udtrykket og tilgængelighedsreglerne ét sted, og komponentbiblioteket gør de gentagne elementer til genbrugelige komponenter. En ny side kan derfor sættes sammen af eksisterende komponenter og får automatisk samme udseende og adfærd. De største åbne punkter er indløsningsflowet for belønninger, offentlige profiler og en afprøvning af mockupene med brugere.
 
 \end{document}
