@@ -160,14 +160,14 @@
     \vspace{0.5cm}
     Bilag D - Analyse
 }
-\author{Group: 45}
-\date{mm dd, 2026\\
+\author{Gruppe: 2026E45}
+\date{11-12-2026\\
     \vspace{2cm}
-    \textbf{Group Members}\\
+    \textbf{Gruppemedlemmer}\\
     \vspace{0.5cm}
     \begin{tabular}{|l|l|}
         \hline
-        \textbf{Name} & \textbf{Student Number} \\
+        \textbf{Navn} & \textbf{Studie nr.} \\
         \hline
         Lasse Fink Hansen & 202306755 \\
         \hline
@@ -276,8 +276,6 @@ Scorerne er gruppens kvalitative vurderinger, understøttet af dokumentation og 
 \newpage
 \subfile{BILAG/ANALYSE/database}
 
-\subfile{BILAG/ANALYSE/ui-ux}
-
 \newpage
 \section{Konklusion}
 Analysen har haft to formål: at kortlægge projektets væsentligste risici og at træffe et begrundet valg af teknologier til Echo. Dette afsnit samler resultaterne og de fund, der går på tværs af de enkelte analyser.
@@ -340,27 +338,32 @@ Ud over de fire domæner fastlægger analyserne en række valg, der følger dire
 
 Containerisering, hosting og versionsstyring er ikke analyseret i dette bilag og fastlægges i forbindelse med arkitektur og opsætning af udviklingsmiljøet.
 
-\subsection{Opsamling af fund}
+\newpage
 
-\subsubsection{Risikobilledet er acceptabelt, men peger på teknologivalget}
+\subfile{BILAG/ANALYSE/ui-ux}
+\newpage
+
+\section{Opsamling af analyser}
+
+\paragraph{Risikobilledet er acceptabelt, men peger på teknologivalget}
 Risikoanalysen identificerede elleve risici, hvoraf ingen vurderes som High. De to Medium High-risici er samarbejdsudfordringer og kritiske teknologiske begrænsninger, der opdages sent. Fem af de syv teknologiske risici knytter sig direkte til teknologistakken, hvilket gjorde en grundig teknisk analyse til det vigtigste tiltag. Den tekniske analyse adresserer nu direkte fire af disse risici: grænsefladen mellem frontend og backend (OpenAPI), sikkerhed i brugerhåndtering (ASP.NET Core Identity), skemakonflikter (EF Core migrations) og samtidighed i data (PostgreSQL-transaktioner og isolationsniveauer).
 
-\subsubsection{Transaktionssikkerhed er det styrende krav}
+\paragraph{Transaktionssikkerhed er det styrende krav}
 Det samme krav har haft afgørende betydning i alle fire domæner: Når en opgave markeres som udført, skal opgavestatus, saldo, Karma Koins og transaktionshistorik ændres samlet og konsistent. Kravet er årsagen til, at microservices er fravalgt (distribuerede transaktioner), at ASP.NET Core vinder på databaseunderstøttelse (EF Core-transaktioner), og at PostgreSQL vinder over både MySQL og MongoDB (constraints, isolation og sporbarhed). MongoDB opnår den laveste score i hele analysen (5,70), netop fordi manglen på foreign keys rammer dette krav.
 
-\subsubsection{Valgene understøtter hinanden}
+\paragraph{Valgene understøtter hinanden}
 De fire valg danner en sammenhængende stak. En Modular Monolith afvikler alle moduler i én proces mod én PostgreSQL-database, hvilket gør det muligt at gennemføre én ACID-transaktion på tværs af moduler via EF Core. ASP.NET Core leverer den dependency injection og de interne grænseflader, som modulopdelingen bygger på, og Npgsql-provideren giver tæt integration mellem backend og database. Angular og ASP.NET Core forbindes gennem en OpenAPI-kontrakt, og begge bygger på statisk typede sprog, hvilket reducerer risikoen for datakonflikter i grænsefladen.
 
-\subsubsection{Resultaterne er robuste}
+\paragraph{Resultaterne er robuste}
 Det valgte alternativ fører med mindst 0,95 point i alle fire domæner. Forspringet skyldes primært egnethed og domænespecifikke kriterier, ikke gruppens forudgående erfaring. Gruppens kompetencer bidrager kun med 0,30 af backendens forspring på 1,75 point og 0,20 af databasens forspring på 1,35 point. I frontend trækker kompetencer endda i den modsatte retning, da React scorer højere end Angular på dette kriterium. Valgene er dermed ikke et udtryk for, at gruppen blot har valgt det kendte.
 
-\subsubsection{Frontend er det svageste led}
+\paragraph{Frontend er det svageste led}
 Frontend er det domæne, hvor gruppens kompetencer er lavest, og Angular er valgt på trods af en lav kompetencescore (4/10). Det er den største tilbageværende risiko efter analysen og kobler direkte til teknologisk risiko 2. Den håndteres ved at bygge et tidligt proof of concept af et centralt flow og ved at udnytte Angulars indbyggede struktur. UI/UX-analysen har efterfølgende vist, at et eget komponentbibliotek bygget på centrale design tokens giver gruppen faste konventioner og et ensartet udtryk, se næste fund.
 
-\subsubsection{UI'et bygges af genbrugelige dele}
+\paragraph{UI'et bygges af genbrugelige dele}
 UI/UX-analysen omsatte user stories til elleve sidetyper, som blev tegnet som rollebaserede mockups og gennemgået i gruppen. Gennemgangen afslørede manglende filtrering og sortering, engelske statusværdier og uklare statusformuleringer, som er rettet i det videre design. Den centrale styling samler farver, typografi, afstande og tilgængelighedsregler i tre lag af tokens, og komponentbiblioteket på 33 komponenter bruger kun disse tokens. Opgavekortet, det mest gentagne element i mockupene, blev bygget først som en sammensætning af delte komponenter. Indløsningsflowet, offentlige profiler og brugertest af mockups er endnu åbne.
 
-\subsubsection{Accepterede svagheder}
+\paragraph{Accepterede svagheder}
 Analysen har bevidst accepteret svagheder, der først bliver relevante ved en skala ud over en MVP: begrænset fejlisolering i en Modular Monolith (5/10), PostgreSQL's mere begrænsede horisontale skalering sammenlignet med MongoDB og ASP.NET Core's højere hukommelsesforbrug sammenlignet med Go. Fejlisoleringen afbødes ved at afvikle integrationer som baggrundsjobs, og modulgrænserne gør det muligt senere at udskille moduler til selvstændige services.
 
 \bibliographystyle{plainurl}

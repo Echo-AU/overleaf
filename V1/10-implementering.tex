@@ -1,8 +1,30 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Implementation} % Implementation view
-Dette afsnit vil anvendes, som en mulighed for gruppen at gå i dybden med de implemen
-teringsdetaljer der er særligt spændende for projektet. 
-% Spændene kode
-% Klassebeskrivelser
-% NOTE! Rene kan her snakke om deployment og serveropstilling
+Dette afsnit anvendes som en mulighed for gruppen at gå i dybden med de implementeringsdetaljer der er særligt spændende for projektet. Først beskrives beskrives kodebasens organisering og de leverancer, der bygges fra den. Derefter gennemgås unikke områder fra koden. Den fulde gennemgang, herunder anvendte frameworks og versioner, mappestruktur og flere kodeudsnit, findes i bilag $\rightarrow$ Implementation View.
+
+\subsection{Kodebasens organisering}
+Kodebasen er fordel på tre repositories, jf. afsnittet versionsstyring. Tabel~\ref{tab:repos} viser, hvad hvert repository indeholder, og hvilken leverance der bygges fra det. 
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+Repository & Indhold & Leverance \\
+\midrule
+\texttt{echo-backend} & .NET-løsning med ét projekt pr. modul (Users, Tasks, Payments, Rewards), kontraktprojekter, et delt projekt samt unit- og integrationstests. & Container-image \texttt{ghcr.io/echo-au/echo-backend}, bygget ved hvert release. \\
+\texttt{echo-frontend} & Angular-applikation og nginx-konfiguration. & Container-image \texttt{ghcr.io/echo-au/echo-frontend}, bygget ved hvert release. \\
+\texttt{echo-gitops} & Kubernetes-manifester for hele driftsmiljøet, organiseret med Kustomize. & Ingen. Repositoriet læses direkte af ArgoCD på serveren. \\
+\bottomrule
+\end{tabularx}
+\caption{Repositories og de leverancer, der bygges fra dem.}
+\label{tab:repos}
+\end{table}
+
+For at sikre at alle moduler anvender de samme versioner af deres delte (NuGet) pakker, styres disse central i én fil (\texttt{Directory.Packages.props}) - ligeledes styres SDK-versionen i \texttt{global.json}. 
+
+% TODO (gruppen): Indsæt jeres delafsnit her
+
+\subsection{Infrastruktur som kode}
+Proces
+
 \end{document}
