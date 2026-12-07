@@ -6,18 +6,22 @@ Dette afsnit anvendes som en mulighed for gruppen at gå i dybden med de impleme
 Kodebasen er fordel på tre repositories, jf. afsnittet versionsstyring. Tabel~\ref{tab:repos} viser, hvad hvert repository indeholder, og hvilken leverance der bygges fra det. 
 
 \begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{lXX}
-\toprule
-Repository & Indhold & Leverance \\
-\midrule
-\texttt{echo-backend} & .NET-løsning med ét projekt pr. modul (Users, Tasks, Payments, Rewards), kontraktprojekter, et delt projekt samt unit- og integrationstests. & Container-image \texttt{ghcr.io/echo-au/echo-backend}, bygget ved hvert release. \\
-\texttt{echo-frontend} & Angular-applikation og nginx-konfiguration. & Container-image \texttt{ghcr.io/echo-au/echo-frontend}, bygget ved hvert release. \\
-\texttt{echo-gitops} & Kubernetes-manifester for hele driftsmiljøet, organiseret med Kustomize. & Ingen. Repositoriet læses direkte af ArgoCD på serveren. \\
-\bottomrule
-\end{tabularx}
-\caption{Repositories og de leverancer, der bygges fra dem.}
-\label{tab:repos}
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Repository} & \textbf{Indhold} & \textbf{Leverance} \\
+        \hline
+        \texttt{echo-backend} & .NET-løsning med ét projekt pr. modul (Users, Tasks, Payments, Rewards), kontraktprojekter, et delt projekt samt unit- og integrationstests. & Container-image \texttt{ghcr.io/echo-au/echo-backend}, bygget ved hvert release. \\
+        \hline
+        \rowcolor{gray!20}
+        \texttt{echo-frontend} & Angular-applikation og nginx-konfiguration. & Container-image \texttt{ghcr.io/echo-au/echo-frontend}, bygget ved hvert release. \\
+        \hline
+        \texttt{echo-gitops} & Kubernetes-manifester for hele driftsmiljøet, organiseret med Kustomize. & Ingen. Repositoriet læses direkte af ArgoCD på serveren. \\
+        \hline
+    \end{tabularx}
+    \caption{Repositories og de leverancer, der bygges fra dem.}
+    \label{tab:repos}
 \end{table}
 
 For at sikre at alle moduler anvender de samme versioner af deres delte (NuGet) pakker, styres disse central i én fil (\texttt{Directory.Packages.props}) - ligeledes styres SDK-versionen i \texttt{global.json}. 
@@ -65,7 +69,26 @@ Et \texttt{Money}-objekt kan derfor kun oprettes gennem én konstruktør, og den
 \subsection{Infrastruktur som kode}
 Process View beskriver hvilke processer ehco består af i drift, og hvordan de samarbejder. Dette delafsnit beskriver i stedet hvordan selve driftsmiljøet er sat op og udtrykt som kode, og hvordan en ændring kommer fra et release til at køre på echo-au.dk. Målet har været, at serveren kan genopbygges fra Git uden at nogen skal huske, hvordan den blev sat op. 
 
-\subsubsection{Driftsmiljøet}
+\subsubsection{Genopbygning af serveren}
+GitOps-princippet og ArgoCD's synkronisering er beskrevet i afsnittet om versionsstyring. Princippet forudsætter at hele driftsmiljøet kan beskrives i GIt, men tre dele holdes bevidst uden for repositoriet, jf. tabel~\ref{tab:ikke-i-git}. De afgør hvad der kræves for at genopbygge serveren. 
 
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Del} & \textbf{Hvorfor ikke i Git} & \textbf{Hvordan den genskabes} \\
+        \hline
+        k3s, ArgoCD og cert-manager & Skal være installeret, før ArgoCD kan læse repositoriet. & Et dokumenteret script med installationskommandoerne i rækkefølge. \\
+        \hline
+        \rowcolor{gray!20}
+        Secrets & Kubernetes-secrets er kun base64-kodet og ville kunne læses af alle med adgang til repositoriet. & Oprettes manuelt ud fra gruppens password manager. \\
+        \hline
+        Databasens indhold & Data er tilstand og ikke konfiguration. & Kan ikke genskabes uden backup, se nedenfor. \\
+        \hline
+    \end{tabularx}
+    \caption{Dele af driftsmiljøet, der ikke ligger i Git.}
+    \label{tab:ikke-i-git}
+\end{table}
 
 \end{document}

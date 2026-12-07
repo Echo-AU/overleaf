@@ -26,7 +26,7 @@ Følgende views indgår i dokumentationen:
 \begin{description}
     \item[Logical View:] Applikationsmodeller, der beskriver, hvordan systemet er gået fra arkitekturens koncept til den reelle implementering.
     \item[Process View:] Processer og tråde, deres ansvar og samarbejde samt allokeringen af de logiske elementer.
-    \item[Deployment View:] Den fysiske udrulning til noder, kommunikationsprotokoller og orkestrering i Kubernetes.
+    \item[Deployment View:] Den fysiske udrulning til noder, kommunikationsprotokoller og orkestrering i Kubernetes. % Eller hvad?
     \item[Data View:] Databaser, skemaer og dataflows i systemet.
     \item[Security View:] Systemets sikkerhedsmekanismer, herunder autentifikation og autorisation.
     \item[Implementation View:] Den reelle kildekode, dens organisering og de leverancer, der bygges fra den.
@@ -68,6 +68,6 @@ Rulesettet er versionsstyret som en fil i repositoriet, så beskyttelsen af main
 Continuous Integration er implementeret med GitHub Actions. Ved hver Pull Request og push til main bygges backend, og systemets unit- og integrationstests køres, mens frontend formatkontrolleres, bygges og unit-testes. Kombineret med rulesettet sikrer det, at kode, der ikke bygger eller ikke består testene, ikke kan integreres i main. Motivationen bag dette kommer af industristandard og et ønske om at vedligeholde en god proces.\newline
 
 
-Udrulningen følger GitOps-princippet, hvor Git er den eneste kilde til, hvad der kører i produktion. Når der oprettes en release, bygges et container-image, og pipelinen opdaterer image-referencen i GitOps-repositoriet. ArgoCD overvåger dette repository og synkroniserer automatisk ændringerne til Kubernetes-klyngen. Manuelle ændringer i klyngen rulles tilbage, så den kørende konfiguration altid svarer til den, der ligger i Git. Hele udrulningen kan dermed genskabes fra Git, og hver ændring i produktionsmiljøet kan spores til et commit. Den konkrete udrulning beskrives i N+1-modellens Deployment View.
+Udrulningen følger GitOps-princippet, hvor Git er den eneste kilde til, hvad der kører i produktion. Når der oprettes en release, bygges et container-image, og pipelinen opdaterer image-referencen i GitOps-repositoriet. ArgoCD overvåger dette repository og synkroniserer automatisk ændringerne til Kubernetes-klyngen. Manuelle ændringer i klyngen rulles tilbage, så den kørende konfiguration altid svarer til den, der ligger i Git. Hele udrulningen kan dermed genskabes fra Git, og hver ændring i produktionsmiljøet kan spores til et commit. Den konkrete udrulning beskrives i N+1-modellens Implementation View.
 
 \end{document}
