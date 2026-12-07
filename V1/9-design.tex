@@ -158,8 +158,47 @@ Derudover afhænger systemet af fire eksterne tjenester. Tabel~\ref{tab:eksterne
 For yderligere indblik i resend tjenesten henvises til implementation view.
 
 \subsubsection*{Kommunikation}
-Alle forbindelser anvender TCP/IP og standardprotokoller på applikationslaget
+Tabel~\ref{tab:forbindelser} viser systemets forbindelser. Alle forbindelser sendes med IP, og bortset fra DNS-opslag, der normalt anvender UDP, sendes de med TCP. Ovenpå anvendes udelukkende standardprotokoller som HTTP, HTTPS, SSH og PostgreSQL's egen protokol.
 
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Fra} & \textbf{Til} & \textbf{Protokol} & \textbf{Formål} \\
+        \hline
+        Browser & one.com & DNS (port 53) & Opslag af serverens IP-adresse ud fra echo-au.dk. \\
+        \hline
+        \rowcolor{gray!20}
+        Browser & Traefik & HTTPS (port 443) & Hentning af Angular-applikationen og alle kald til API'et. HTTP på port 80 omdirigeres til HTTPS. \\
+        \hline
+        Traefik & nginx & HTTP (port 8080) & Videresendelse af al trafik til frontend. \\
+        \hline
+        \rowcolor{gray!20}
+        nginx & Backend & HTTP (port 8080) & Videresendelse af kald til \texttt{/api}. \\
+        \hline
+        Backend & PostgreSQL & PostgreSQL-protokol (port 5432) & Alle databaseforespørgsler. \\
+        \hline
+        \rowcolor{gray!20}
+        Backend & Resend & HTTPS & Afsendelse af bekræftelsesmails. \\
+        \hline
+        cert-manager & Let's Encrypt & ACME over HTTPS & Udstedelse og fornyelse af TLS-certifikatet. Ejerskab af domænet eftervises over HTTP på port 80. \\
+        \hline
+        \rowcolor{gray!20}
+        ArgoCD & GitHub & SSH & Læsning af manifesterne i \texttt{echo-gitops}. \\
+        \hline
+        k3s & GHCR & HTTPS & Hentning af container-images. \\
+        \hline
+    \end{tabularx}
+    \caption{Forbindelser mellem noder og eksterne tjenester.}
+    \label{tab:forbindelser}
+\end{table}
+
+Systemet anvender ingen egenudviklede protokoller. Det, der er specifikt for Echo, er API'et mellem frontend og backend, hvor data udveksles som JSON over HTTP, og brugeren identificeres med et bearer token i \texttt{Authorization}-headeren. \\
+
+Trafikken krypteres kun mellem browseren og Traefik, hvor TLS afsluttes. Inde i klyngen sendes trafikken som ukrypteret HTTP. Det vurderes acceptabelt, da al trafik efter Traefik forbliver på den samme server og aldrig sendes over et netværk. Fordeles klyngen på flere servere, skal trafikken mellem dem også krypteres, fx med gensidig TLS.\\
+
+Da nginx videresender kald til \texttt{/api} til backend, henter browseren både applikationen og data fra samme domæne. Browseren behandler dermed ikke API-kaldene som kald til et andet domæne, og backend skal ikke tillade dem med CORS-headere. Samtidig er frontend den eneste tjeneste, Traefik sender trafik videre til, så backend og database ikke kan nås udefra.
 %=============================================================
 \newpage
 \subsection{Data view}
