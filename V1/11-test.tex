@@ -1,16 +1,144 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
-\section{Test} 
+\section{Test}
+Dette afsnit beskriver, hvordan Echo er testet, og hvilke teststrategier der er anvendt. Først gives et overblik over testniveauerne, derefter beskrives modultest, integrationstest og accepttest. Den fulde gennemgang, herunder test af hver User Story, alle dependency trees og coverage-rapporten, findes i Bilag I -- Test.
 
-% Test struktur diagram
+\subsection{Teststruktur}
+Figur~\ref{fig:tst-struktur} viser testniveauerne i Echo, og hvad der testes på hvert niveau. Rækkerne er testniveauerne, og kolonnerne er backendens moduler, opdelt efter epics, samt frontenden.
 
-% Modul/unittest
-% NUnit / XUnit osv
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/teststruktur.png}
+    \caption{Teststruktur i Echo: testniveauer og hvad der testes hvor.}
+    \label{fig:tst-struktur}
+\end{figure}
 
+Den klassiske testpyramide anbefaler mange hurtige modultests og få integrationstests~\cite{fowler-test-pyramid}. Echo følger i stedet ``testing trophy'', der lægger hovedvægten på integrationstest~\cite{dodds-testing-trophy}. Begrundelsen er, at en stor del af Echos korrekthed afhænger af databasen: constraints, der forhindrer ændring af Ledger Entries, idempotensnøgler og låse ved samtidige skrivninger til samme konto. Disse egenskaber kan ikke afprøves med en mock af databasen. Backenden har derfor 75 modultests og 208 integrationstests, mens frontenden har 108 komponenttests.
 
-% Integrationstest
-% Evt pipelines - CI/CD
-% Dependency trees
+Alle automatiserede tests køres af GitHub Actions ved hvert push og hver pull request mod \texttt{main}, så en ændring, der bryder eksisterende funktionalitet, opdages før den merges (regressionstest).
 
-% Accepttest
+\subsection{Modultest}
+Modultestene afprøver én klasse isoleret uden database eller netværk og er skrevet med xUnit v3 og Shouldly. De anvendes, hvor der er forretningslogik, som kan testes alene: ledgerens regler (\texttt{Money}, \texttt{Account}, \texttt{Transaction}), tilstandsmaskinen for opgaver, ansøgninger og bidrag samt handlerne. Handlerne testes med en stub af servicelaget, oprettet med NSubstitute, så kun handlerens egen logik afprøves.
+
+Testtilfældene er udledt af acceptkriterierne (black-box) ved hjælp af ækvivalensklasser og grænseværdianalyse~\cite{myers-art-of-testing}. xUnits \texttt{[Theory]} kører samme test med flere repræsentanter. Listing~\ref{lst:tst-theory} viser, at et beløb skal være positivt: grænseværdien 0 og repræsentanten $-120$ fra den ugyldige klasse afvises.
+
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
+[Theory]
+[InlineData(0)]
+[InlineData(-120)]
+public void A_transfer_moves_a_positive_amount(long amount)
+{
+    Action transfer = () => Reward(amount);
+
+    transfer.ShouldThrow<ArgumentException>();
+}
+\end{minted}
+\caption{Grænseværdi og ugyldig ækvivalensklasse i \texttt{TransactionTests}.}
+\label{lst:tst-theory}
+\end{listing}
+
+Testnavnene følger mønsteret \texttt{Given\ldots\_When\ldots\_Then\ldots}, fx \texttt{GivenDraftTask\_WhenCancelling\_ThenConflict}. Det svarer til Gherkin-formatet i accepttesten og giver sporbarhed fra User Story over scenarie til test.
+
+\subsection{Integrationstest}
+Integrationstestene sender HTTP-requests til den rigtige backend, som starter i hukommelsen via \texttt{WebApplicationFactory}~\cite{ms-integration-tests}. Backenden kører mod en PostgreSQL 17-database, som Testcontainers starter i Docker ved hver testkørsel~\cite{testcontainers-dotnet}. Testene afprøver dermed hele kæden fra endpoint til database med samme skema og constraints som i produktion. Kun tjenester uden for systemets grænse, e-mail og betalingsudbyder, er erstattet af fakes. Hver test opretter sine egne brugere med tilfældige data, så testene er uafhængige og kan køre parallelt.
+
+\subsubsection{Dependency tree og integrationsstrategi}
+Backendens dependency tree er opdelt efter epics. Alle moduler har samme lagdeling: \texttt{Endpoints} $\rightarrow$ \texttt{Handler} $\rightarrow$ \texttt{Service} $\rightarrow$ \texttt{DbContext}. Figur~\ref{fig:tst-dt-betaling} viser træet for Betaling, som er det eneste sted, hvor modulerne kalder hinanden. \texttt{TaskService}, \texttt{RatingService} (Opgaver) og \texttt{RedemptionService} (Belønning) kalder Betaling gennem kontrakter, der alle ender i \texttt{LedgerService} og \texttt{PaymentsDbContext}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/dt-betaling.png}
+    \caption{Dependency tree for Betaling. Røde og gule komponenter tilhører henholdsvis Opgaver og Belønning.}
+    \label{fig:tst-dt-betaling}
+\end{figure}
+
+Echo er integreret \textbf{bottom-up}~\cite{myers-art-of-testing}. Opgaver og Belønning kan ikke flytte værdi, før Betaling virker, så de nederste lag afprøves først, og testene ovenover bygger på dem. Testene fungerer selv som drivers ved at kalde en service eller kontrakt direkte. Tabel~\ref{tab:tst-integration} viser rækkefølgen for udsnittet i figur~\ref{fig:tst-dt-betaling}.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|c|p{3.6cm}|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Trin} & \textbf{Integration} & \textbf{Hvad testes} \\
+        \hline
+        1 & Ledgerens domæne & Modultest: en transaktion summerer til 0, og aktiver blandes ikke. \\
+        \hline
+        \rowcolor{gray!20}
+        2 & \texttt{PaymentsDbContext} $\leftrightarrow$ PostgreSQL & Databasen afviser opdatering og sletning af Ledger Entries. \\
+        \hline
+        3 & \texttt{LedgerService} & Idempotens: en belønning sendt igen udbetales én gang. Samtidighed: kun én af to samtidige indløsninger lykkes. \\
+        \hline
+        \rowcolor{gray!20}
+        4 & Kontrakterne & Escrow holdes, frigives og refunderes. Et afvist kort efterlader intet i escrow. \\
+        \hline
+        5 & Opgaver og Belønning via HTTP & En Peer Task reserverer beløbet ved oprettelse, og en bedømt Contributor modtager betalingen. En indløsning trækker Karma Koins fra saldoen. \\
+        \hline
+    \end{tabularx}
+    \caption{Bottom-up-integration af Betaling og de moduler, der kalder den.}
+    \label{tab:tst-integration}
+\end{table}
+
+\subsubsection{Kodedækning}
+Black-box-testene suppleres af en white-box-måling af kodedækningen, som CI genererer ved hver kørsel. Modul- og integrationstestene dækker samlet 96,0\,\% af backendens linjer og 84,7\,\% af grenene (rapport fra 26-11-2026). Coverage bruges til at finde kode, som ingen test rammer, og ikke som et mål i sig selv, da den kun viser, at koden er afviklet, ikke at resultatet er kontrolleret.
+% TODO: Opdater tallene, hvis coverage-rapporten køres igen før aflevering.
+
+\subsection{Accepttest}
+Accepttesten afprøver, om Echo som helhed opfylder kravene i User Stories. Systemet testes udefra gennem brugergrænsefladen, med browser, frontend, backend og database samlet. Testen er udført manuelt ud fra accepttestspecifikationen, hvor de 14 User Stories er beskrevet med i alt 108 Gherkin-scenarier. Hvert eksempel i et abstrakt scenarie tælles som en selvstændig test, så der i alt er udført 137 tests. For hvert scenarie etableres udgangssituationen fra \textit{Givet}-trinnene, handlingerne i \textit{Når}-trinnene udføres, og resultatet sammenlignes med \textit{Så}-trinnene. Scenariet er bestået, hvis alle trin er opfyldt. Testmiljø, testdata og resultatet af hvert scenarie findes i Bilag I -- Test.
+
+\subsubsection{Eksempel: Indløs reward}
+Scenariet ``Indløs reward -- succesfuld indløsning'' fra US-14 gennemgås her som eksempel, da det går på tværs af tre moduler: brugeren skal være logget ind (Users), rewarden hentes fra Belønning, og saldoen trækkes i Betaling. Figur~\ref{fig:tst-gherkin} viser scenariet med baggrund.
+
+\begin{figure}[H]
+\begin{tcolorbox}[colback=gray!5, colframe=gray!40, boxrule=0.5pt, arc=1mm, left=3mm, right=3mm]
+\small
+\textbf{Baggrund:}\\
+\textbf{Givet} at Anna er logget ind med en verificeret Peer-konto\\
+\textbf{Og} hun har en saldo på 100 Karma Koins\\
+\textbf{Og} Reward Partneren ``Café Aarhus'' har oprettet rewarden ``Gavekort på 50 kr.'' til 80 Karma Koins\\
+\textbf{Og} hun befinder sig på siden ``Belønninger''\\[2mm]
+\textbf{Scenarie:} Indløs reward -- succesfuld indløsning\\
+\textbf{Når} Anna trykker på ``Se belønning'' ved rewarden ``Gavekort på 50 kr.''\\
+\textbf{Så} ser hun rewardens kategori, partnernavnet ``Café Aarhus'', beskrivelsen og prisen 80 KK\\
+\textbf{Når} hun trykker på ``Indløs''\\
+\textbf{Så} ser hun ``Bekræft indløsning'' med prisen 80 KK, sin saldo på 100 KK og ``Saldo efter indløsning'' på 20 KK\\
+\textbf{Når} hun trykker på ``Bekræft''\\
+\textbf{Så} får hun vist ``Belønningen er indløst''\\
+\textbf{Og} hun får vist en kode, som hun kan vise hos ``Café Aarhus''\\
+\textbf{Og} hendes saldo på siden ``Belønninger'' er 20 Karma Koins
+\end{tcolorbox}
+\caption{Gherkin-scenariet ``Indløs reward -- succesfuld indløsning'' (forkortet).}
+\label{fig:tst-gherkin}
+\end{figure}
+
+Før scenariet udføres, oprettes testdata fra baggrunden. Reward Partneren ``Café Aarhus'' seedes fra konfigurationen, da Reward Partnere ikke kan registrere sig selv, og logger ind og opretter rewarden. Anna registreres som Peer og får en saldo på 100 Karma Koins. % TODO: Angiv hvordan Annas saldo blev etableret (fx ved at gennemføre en organisationsopgave).
+Herefter udføres trinnene i browseren, og hvert \textit{Så}-trin kontrolleres på skærmen.
+
+% TODO: Beskriv det observerede resultat af eksemplet, fx om alle trin blev opfyldt, og eventuelt et skærmbillede af kvitteringen med koden.
+Scenariet afprøver mere end det, brugeren ser. Bekræftelsesdialogen viser saldoen efter indløsning, før noget er trukket, og først ved ``Bekræft'' sendes indløsningen til backenden. Den tilsvarende backendlogik er også automatiseret i integrationstesten \texttt{RedeemRewardTests}, der kontrollerer, at saldoen reduceres med prisen, og at indløsningen står i transaktionshistorikken. Accepttesten afprøver derudover, at frontenden viser beløb, dialog og kode korrekt, hvilket integrationstesten ikke kan.
+
+\subsubsection{Resultat}
+Figur~\ref{fig:tst-accept-us} opsummerer resultatet for hver User Story, grupperet efter epics og med MoSCoW-prioritet. Farven angiver succesraten: grøn for 80--100\,\%, gul for 50--79\,\% og rød for under 50\,\%.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/accepttest-user-stories.png}
+    \caption{Accepttest: status pr. User Story.}
+    \label{fig:tst-accept-us}
+\end{figure}
+
+I alt bestod 129 af 137 tests (94\,\%). Alle User Stories prioriteret MUST og SHOULD har en succesrate på mindst 80\,\%, og 12 af de 18 User Stories bestod fuldt ud. Den eneste User Story under 80\,\% er US-03 (Vedligehold profil), der er prioriteret COULD. % TODO: Kort begrundelse for de fejlede tests, fx i US-03.
+
+De ikke-funktionelle krav er afprøvet på samme måde, jf. figur~\ref{fig:tst-accept-ifk}. Alle MUST-krav er opfyldt, undtagen IFK3.1 (Fejltolerance), der kun er delvist opfyldt. IFK3.2 (Concurrency) er ligeledes delvist opfyldt, mens IFK2.3 (Mobilunderstøttelse) og IFK5.1 (Dokumentation) ikke er opfyldt. Alle tre er prioriteret COULD. WONT-kravene er bevidst ikke implementeret. % TODO: Kort begrundelse for IFK3.1.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/accepttest-ifk.png}
+    \caption{Accepttest: status for ikke-funktionelle krav.}
+    \label{fig:tst-accept-ifk}
+\end{figure}
+
+\subsection{Begrænsninger}
+Der er ingen automatiserede end-to-end-tests, der kører frontend og backend sammen. Frontendens tests erstatter backenden med en stub, så en ændring i backendens svarformat fanges ikke automatisk. Denne integration afprøves kun manuelt ved accepttesten. Derudover måles der ikke coverage på frontenden, og US-03 (profil) er ikke dækket af automatiserede tests.
 
 \end{document}

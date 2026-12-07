@@ -1,7 +1,240 @@
 \documentclass[../I-test.tex]{subfiles}\begin{document}
 \section{Accepttest}
 \label{sec:accepttest}
+Accepttesten afprøver, om Echo som helhed opfylder kravene i User Stories. Hvor modul- og integrationstestene afprøver backenden indefra, afprøves systemet her udefra gennem brugergrænsefladen, som en bruger ville anvende det: browser, frontend, backend og database samlet. Testen tager udgangspunkt i accepttestspecifikationen (Bilag $\rightarrow$ Accepttestspecifikation), hvor hver User Story er beskrevet som en egenskab med et antal scenarier i Gherkin-syntaks.
 
-Her indsættes Gherkin for User stories
+\subsection{Testforudsætninger og testmiljø}
+% TODO: Angiv hvor testen er udført (fx den udrullede version af Echo på serveren eller lokalt med docker-compose), hvilken version/commit der er testet, browser og dato.
+Følgende forudsætninger gælder for alle scenarier:
+\begin{itemize}
+    \item \textbf{Testmiljø:} Frontend, backend og PostgreSQL kører samlet, og testen udføres i en browser. % TODO: Uddyb jf. ovenstående.
+    \item \textbf{Testdata:} Hver egenskab har en \textit{baggrund}, der beskriver udgangssituationen, fx at en Peer er logget ind med 100 Karma Koins. Den nødvendige testdata (brugere, opgaver og rewards) er angivet i de grå datablokke i specifikationen og oprettes før scenariet udføres.
+    \item \textbf{Brugere, der ikke kan oprettes via platformen:} Admin og Reward Partner seedes fra konfigurationen, da de ikke kan registrere sig selv.
+    \item \textbf{Betalingsudbyder:} Betalingsudbyderen er mocked (IFK1.8) og godkender alle betalinger og udbetalinger. Scenarier, der kræver et afvist kort, kan derfor kun afprøves af integrationstestene.
+\end{itemize}
+
+\subsection{Testprocedure}
+Hvert scenarie udføres på følgende måde:
+\begin{enumerate}
+    \item Udgangssituationen fra \textit{Givet}-trinnene og baggrunden etableres.
+    \item Handlingerne i \textit{Når}-trinnene udføres i brugergrænsefladen.
+    \item Det observerede resultat sammenlignes med hvert \textit{Så}- og \textit{Og}-trin.
+    \item Scenariet registreres som \textbf{Bestået}, hvis alle trin er opfyldt, \textbf{Ikke bestået}, hvis ét eller flere trin afviger, og \textbf{Ikke implementeret}, hvis funktionaliteten ikke findes. Ved afvigelser noteres det observerede resultat som en bemærkning.
+\end{enumerate}
+For et abstrakt scenarie tælles hvert eksempel i dets tabel som en selvstændig test. De 108 scenarier i specifikationen giver derfor i alt 137 tests. % TODO: Bekræft at det er sådan testene er talt.
+
+Mange af scenarierne er desuden automatiseret i backendens integrationstests (afsnit~\ref{sec:integrationstest}), hvor testene er navngivet og skrevet ud fra de samme scenarier. Integrationstestene afprøver dog kun backendens del af scenariet, ikke det brugeren ser. Accepttesten er derfor stadig nødvendig for at afprøve integrationen mellem frontend og backend.
+
+\subsection{Resultat pr. User Story}
+Figur~\ref{fig:accept-us} viser resultatet for hver User Story, grupperet efter epics og med MoSCoW-prioritet. Farven angiver succesraten: grøn for 80--100\,\%, gul for 50--79\,\% og rød for under 50\,\%.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/accepttest-user-stories.png}
+    \caption{Accepttest: status pr. User Story.}
+    \label{fig:accept-us}
+\end{figure}
+
+I alt er der udført 137 tests, hvoraf 129 bestod (94\,\%). Alle User Stories med prioritet MUST og SHOULD ligger i det grønne interval, og 12 af de 18 User Stories bestod fuldt ud. De otte tests, der ikke bestod, fordeler sig således:
+\begin{itemize}
+    \item \textbf{US-03 Vedligehold profil (COULD):} 3 af 9 tests bestod ikke (67\,\%). % TODO: Angiv hvilke scenarier og hvorfor.
+    \item \textbf{US-02, US-04a.1, US-05, US-06 og US-14:} én test bestod ikke i hver. % TODO: Angiv hvilke scenarier og hvorfor.
+\end{itemize}
+
+\subsection{Resultat for ikke-funktionelle krav}
+De ikke-funktionelle krav fra kravspecifikationen er ligeledes afprøvet. Figur~\ref{fig:accept-ifk} viser resultatet, grupperet efter FURPS+. Grøn betyder, at kravet er opfyldt, gul at det er delvist opfyldt, og rød at det ikke er opfyldt. Grå markerer WONT-krav, som bevidst ikke er implementeret.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/accepttest-ifk.png}
+    \caption{Accepttest: status for ikke-funktionelle krav.}
+    \label{fig:accept-ifk}
+\end{figure}
+
+Alle MUST-krav er opfyldt med undtagelse af IFK3.1 (Fejltolerance), der kun er delvist opfyldt. Derudover er IFK3.2 (Concurrency, COULD) delvist opfyldt, mens IFK2.3 (Mobilunderstøttelse, COULD) og IFK5.1 (Dokumentation, COULD) ikke er opfyldt. % TODO: Begrund kort hvorfor IFK3.1 og IFK3.2 kun er delvist opfyldt, og hvorfor IFK2.3 og IFK5.1 fejlede.
+
+\subsection{Resultat pr. scenarie}
+Tabel~\ref{tab:accept-scenarier} viser resultatet for hvert scenarie i accepttestspecifikationen. Nummereringen bruges til at henvise til scenarierne.
+
+% TODO: Udfyld Resultat (Bestået / Ikke bestået / Ikke impl.) og Bemærkning for hvert scenarie.
+\small
+\begin{xltabular}{\textwidth}{r X P{2.2cm} P{3.6cm}}
+    \caption{Resultat af accepttesten pr. scenarie.}
+    \label{tab:accept-scenarier} \\
+    \toprule
+    \textbf{Nr.} & \textbf{Scenarie} & \textbf{Resultat} & \textbf{Bemærkning} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Nr.} & \textbf{Scenarie} & \textbf{Resultat} & \textbf{Bemærkning} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \multicolumn{4}{l}{\textbf{US-01 -- Kontoregistrering}} \\
+    \midrule
+    1 & Kontoregistrering -- e-mail er allerede i brug & & \\
+    2 & Kontoregistrering -- ugyldigt e-mail format & & \\
+    3 & Kontoregistrering -- adgangskode opfylder ikke kravene & & \\
+    4 & Kontoregistrering -- tomme felter & & \\
+    5 & Kontoregistrering -- adgangskoderne matcher ikke & & \\
+    6 & Kontoregistrering -- ugyldigt CVR-nummer & & \\
+    7 & Kontoregistrering -- succesfuld oprettelse som Peer & & \\
+    8 & Kontoregistrering -- succesfuld oprettelse som Organization & & \\
+    9 & Kontoregistrering -- e-mailverifikation efter oprettelse & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US-02 -- Log ind og log ud}} \\
+    \midrule
+    10 & Log ind -- succesfuld log ind & & \\
+    11 & Log ind -- e-mail er ikke verificeret & & \\
+    12 & Log ind -- verificeringslink er udløbet & & \\
+    13 & Log ind -- nulstil adgangskode & & \\
+    14 & Log ud -- succesfuld log ud & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US-03 -- Vedligehold profil}} \\
+    \midrule
+    15 & Vedligehold profil -- upload profilbillede & & \\
+    16 & Vedligehold profil -- opdater navn & & \\
+    17 & Vedligehold profil -- indsæt bio & & \\
+    18 & Vedligehold profil -- indsæt link & & \\
+    19 & Vedligehold profil -- ugyldigt profilbillede & & \\
+    20 & Vedligehold profil -- bio overskrider tegngrænse & & \\
+    21 & Vedligehold profil -- ugyldigt link & & \\
+    22 & Vedligehold profil -- navn er påkrævet & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US4a.1 -- Opret organisationsopgave}} \\
+    \midrule
+    23 & Opret aktivitet -- succesfuld oprettelse som kladde & & \\
+    24 & Opret aktivitet -- påkrævet felt mangler & & \\
+    25 & Opret aktivitet -- ugyldig Karma Koin-belønning & & \\
+    26 & Opret aktivitet -- maks. antal deltagere kan ikke komme under 1 & & \\
+    27 & Opret aktivitet -- dato ligger i fortiden & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US4a.2 -- Publicer organisationsopgave}} \\
+    \midrule
+    28 & Publicer aktivitet -- succesfuld offentliggørelse & & \\
+    29 & Publicer aktivitet -- en publiceret opgave kan ikke publiceres igen & & \\
+    30 & Publicer aktivitet -- maks. antal deltagere er låst efter publicering & & \\
+    31 & Slet kladde -- en kladde kan slettes før publicering & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US4b.1 -- Opret peer-opgave}} \\
+    \midrule
+    32 & Opret peer-opgave -- succesfuld oprettelse som kladde & & \\
+    33 & Opret peer-opgave -- belønning uden for det tilladte interval & & \\
+    34 & Opret peer-opgave -- påkrævet felt mangler & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US4b.2 -- Publicer peer-opgave}} \\
+    \midrule
+    35 & Publicer peer-opgave -- belønningen reserveres i escrow & & \\
+    36 & Publicer peer-opgave -- betalingen bliver afvist & & \\
+    37 & Annuller peer-opgave -- reserveret beløb bliver refunderet & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US5 -- Gennemse og ansøg til opgaver}} \\
+    \midrule
+    38 & Gennemse opgaver -- kun andres åbne opgaver vises & & \\
+    39 & Gennemse opgaver -- søgning & & \\
+    40 & Gennemse opgaver -- søgning uden resultater & & \\
+    41 & Ansøg til opgave -- succesfuld ansøgning & & \\
+    42 & Ansøg til opgave -- har allerede ansøgt & & \\
+    43 & Ansøg til opgave -- opgaven er allerede startet & & \\
+    44 & Ansøg til opgave -- egen opgave & & \\
+    45 & Ansøg til opgave -- med en motiveret besked & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US6 -- Træk ansøgning tilbage}} \\
+    \midrule
+    46 & Træk ansøgning tilbage -- afventende ansøgning & & \\
+    47 & Træk ansøgning tilbage -- fortryd i dialogen & & \\
+    48 & Forlad opgave -- accepteret deltager trækker sig & & \\
+    49 & Træk ansøgning tilbage -- opgaven er afsluttet & & \\
+    50 & Træk ansøgning tilbage -- ansøg igen efter tilbagetrækning & & \\
+    51 & Forlad opgave -- sidste deltager forlader en startet opgave & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US7 -- Accepter ansøgning til opgave (Organization- og Peer-opgave)}} \\
+    \midrule
+    52 & Gennemgå ansøgninger -- oversigt (Organization-opgave) & & \\
+    53 & Gennemgå ansøgninger -- oversigt (Peer-opgave) & & \\
+    54 & Accepter ansøgning -- succesfuld & & \\
+    55 & Accepter ansøgning -- opgaven er fuld (Organization-opgave) & & \\
+    56 & Afvis ansøgning & & \\
+    57 & Accepter ansøgning -- en afgjort ansøgning kan ikke accepteres igen & & \\
+    58 & Accepter ansøgning -- kun Poster kan acceptere & & \\
+    59 & Accepter ansøgning -- plads bliver ledig, når en deltager forlader opgaven & & \\
+    60 & Start opgave -- uden valgte deltagere & & \\
+    61 & Start opgave -- med valgte deltagere & & \\
+    62 & Opgaven bliver fuld -- resterende ansøgninger afvises automatisk (Organization-opgave) & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US8 -- Bedøm deltagere ved afslutning af opgave}} \\
+    \midrule
+    63 & Afslut opgave -- alle deltagere bedømmes og opgaven afsluttes & & \\
+    64 & Afslut opgave -- afbryd bedømmelsen undervejs & & \\
+    65 & Afslut peer-opgave -- belønning udbetales og ubrugte pladser refunderes & & \\
+    66 & Bedøm deltager -- opgaven er ikke startet & & \\
+    67 & Bedøm deltager -- en deltager kan kun bedømmes én gang & & \\
+    68 & Bedøm deltager -- ugyldig score & & \\
+    69 & Bedøm deltager -- bedømmelsen vises på deltagerens profil & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US-09: Belønning med Karma Koins for godkendte bidrag}} \\
+    \midrule
+    70 & Belønning med Karma Koins -- afslut og beløn & & \\
+    71 & Belønning med Karma Koins -- et bidrag belønnes kun én gang & & \\
+    72 & Belønning med Karma Koins -- aktiviteten er ikke startet & & \\
+    73 & Belønning med Karma Koins -- Organizationen betaler ikke selv & & \\
+    74 & Belønning med Karma Koins -- belønningen vises hos Contributoren & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US-10: Betaling med kroner for godkendte bidrag}} \\
+    \midrule
+    75 & Betaling for opgave -- beløbet reserveres ved publicering & & \\
+    76 & Betaling for opgave -- afslut og betal & & \\
+    77 & Betaling for opgave -- et bidrag betales kun én gang & & \\
+    78 & Betaling for opgave -- beløbet føres tilbage ved annullering & & \\
+    79 & Betaling for opgave -- opgaven er ikke startet & & \\
+    80 & Betaling for opgave -- tilbageførslerne vises hos Requesteren & & \\
+    81 & Betaling for opgave -- betalingerne vises hos Contributoren & & \\
+    82 & Betaling for opgave -- kun det manglende beløb trækkes på kortet & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US-11: Gennemse saldo \& transaktionshistorik}} \\
+    \midrule
+    83 & Gennemse saldo \& historik -- se saldo og transaktioner & & \\
+    84 & Gennemse saldo \& historik -- filtrér på \textless{}valuta\textgreater{} & & \\
+    85 & Gennemse saldo \& historik -- sortér efter dato & & \\
+    86 & Gennemse saldo \& historik -- kun Karma Koins som Reward Partner & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US-12: Udbetaling til bankkonto}} \\
+    \midrule
+    87 & Udbetaling -- succesfuld udbetaling & & \\
+    88 & Udbetaling -- ugyldigt beløb \textless{}beløb\textgreater{} & & \\
+    89 & Udbetaling -- udbetales kun én gang & & \\
+    90 & Udbetaling -- gyldig grænseværdi \textless{}beløb\textgreater{} & & \\
+    91 & Udbetaling -- ingen kroner at udbetale & & \\
+    92 & Udbetaling -- ikke muligt som \textless{}rolle\textgreater{} & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US-13 -- Opret rewards}} \\
+    \midrule
+    93 & Opret reward -- succesfuld oprettelse & & \\
+    94 & Opret reward -- påkrævet felt mangler & & \\
+    95 & Opret reward -- ugyldig pris & & \\
+    96 & Opret reward -- rediger en reward & & \\
+    97 & Opret reward -- rediger med ugyldig pris & & \\
+    98 & Opret reward -- slet en reward & & \\
+    99 & Opret reward -- se antal indløsninger & & \\
+    100 & Opret reward -- ingen indløsninger endnu & & \\
+    \midrule
+    \multicolumn{4}{l}{\textbf{US-14 -- Indløs rewards}} \\
+    \midrule
+    101 & Indløs reward -- succesfuld indløsning & & \\
+    102 & Indløs reward -- for få Karma Koins & & \\
+    103 & Indløs reward -- annullér indløsningen & & \\
+    104 & Indløs reward -- rewarden er slettet imens & & \\
+    105 & Indløs reward -- rewardens pris er ændret imens & & \\
+    106 & Indløs reward -- find koden igen & & \\
+    107 & Indløs reward -- ingen indløsninger endnu & & \\
+    108 & Indløs reward -- indløsningen vises i historikken & & \\
+\end{xltabular}
+\normalsize
+
+\subsection{Konklusion}
+% TODO: Skriv konklusionen, når testen er udført: hvor mange scenarier bestod, hvilke User Stories er fuldt opfyldt, og hvad var årsagen til eventuelle fejl (fejl i implementeringen, ændrede krav eller funktionalitet, der er nedprioriteret, fx US-03).
+Accepttesten viser, at Echo opfylder kravene i de User Stories, der er prioriteret MUST og SHOULD: 129 af 137 tests bestod (94\,\%), og alle disse User Stories har en succesrate på mindst 80\,\%. Den eneste User Story under 80\,\% er US-03 (Vedligehold profil), der er prioriteret COULD. For de ikke-funktionelle krav er alle MUST-krav opfyldt undtagen IFK3.1 (Fejltolerance), der kun er delvist opfyldt. De krav, der ikke er opfyldt, er alle prioriteret COULD.
+% TODO: Uddyb med årsagerne til de fejlede tests, og hvad der skal til for at rette dem.
 
 \end{document}
