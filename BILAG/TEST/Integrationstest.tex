@@ -1,8 +1,127 @@
 \documentclass[../I-test.tex]{subfiles}\begin{document}
 \section{Integrationstest}
-Her diskuteres hvordan integrationstest foregik, samt et dependency tree vises og diskuteres
+\label{sec:integrationstest}
+Hvor modultesten afprøver én enhed isoleret, afprøver integrationstesten, at enhederne virker sammen~\cite{myers-art-of-testing}. I Echo betyder det, at et HTTP-request sendes til det rigtige API og løber gennem endpoint, handler, service og EF Core ned i en rigtig PostgreSQL-database. Afsnittet beskriver testmiljøet, backendens dependency tree og den strategi, modulerne er integreret efter.
 
-\subsection{Integegration test pattern}
-Tager udganspunkt i mindre udsnit af dependency tree.
+\subsection{Testmiljø}
+Integrationstestene ligger i projektet \texttt{EchoBackend.IntegrationTests} og består af 208 testmetoder. Testmiljøet bygges af klassen \texttt{EchoApiFactory}, der kombinerer to værktøjer:
+\begin{itemize}
+    \item \textbf{WebApplicationFactory} starter hele backenden i hukommelsen med samme \texttt{Program}, middleware, autentificering og dependency injection som i produktion. Testene sender HTTP-requests til den via en \texttt{HttpClient}, uden at der åbnes en netværksport~\cite{ms-integration-tests}.
+    \item \textbf{Testcontainers} starter en ny PostgreSQL 17-container i Docker, når testkørslen begynder, og fjerner den igen bagefter~\cite{testcontainers-dotnet}. Backendens connection string peger på containeren, og migrationerne køres ved opstart. Testene kører derfor mod samme databasemotor, skema og constraints som produktion.
+\end{itemize}
+
+Containeren og API'et startes én gang og deles af alle testklasser (\texttt{AssemblyFixture}), da det tager nogle sekunder at starte en container. Testene isoleres i stedet ved, at hver test opretter sine egne brugere, opgaver og belønninger med tilfældige id'er. Kun de tjenester, der ligger uden for systemets grænse, er erstattet: \texttt{FakeEmailSender} opfanger verifikationsmails, og \texttt{FakePaymentProvider} godkender alle betalinger. Admin og Reward Partner seedes fra konfigurationen, som i produktion.
+
+\subsection{Dependency tree}
+Figur~\ref{fig:dependency-tree} viser backendens projekter og deres afhængigheder, udtrukket fra projektreferencerne i \texttt{.csproj}-filerne. En pil betyder ``afhænger af''.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        box/.style={draw, rounded corners, minimum width=3.2cm, minimum height=0.9cm, align=center, font=\small},
+        dep/.style={->, thick}
+    ]
+        \node[box, fill=gray!15] (host) at (0, 3) {EchoBackend\\(host)};
+
+        \node[box, fill=blue!10]   (users)    at (-5.4, 1.2) {Modules.Users};
+        \node[box, fill=red!10]    (tasks)    at (-1.8, 1.2) {Modules.Tasks};
+        \node[box, fill=yellow!20] (rewards)  at ( 1.8, 1.2) {Modules.Rewards};
+        \node[box, fill=green!15]  (payments) at ( 5.4, 1.2) {Modules.Payments};
+
+        \node[box] (shared)    at (-2.7, -0.8) {Shared};
+        \node[box] (contracts) at ( 2.7, -0.8) {Payments.Contracts};
+
+        \node[box, dashed] (db) at (0, -2.6) {PostgreSQL};
+
+        \foreach \m in {users, tasks, rewards, payments} \draw[dep] (host) -- (\m);
+        \foreach \m in {users, tasks, rewards, payments} \draw[dep] (\m) -- (shared);
+        \foreach \m in {tasks, rewards, payments} \draw[dep] (\m) -- (contracts);
+        \draw[dep, dashed] (shared) -- (db);
+        \draw[dep, dashed] (contracts) -- (db);
+    \end{tikzpicture}
+    \caption{Dependency tree for backenden. De stiplede pile markerer, at modulerne gemmer data i databasen (via EF Core).}
+    \label{fig:dependency-tree}
+\end{figure}
+
+Træet har tre niveauer. Øverst samler host-projektet modulerne til ét API. I midten ligger de fire moduler, der hver ejer sit eget domæne og sine egne tabeller. Nederst ligger \texttt{Shared} med fælles typer som \texttt{Asset} og \texttt{Payments.Contracts}, der er de interfaces, Tasks og Rewards bruger til at flytte værdi. Modulerne afhænger ikke af hinanden direkte, men kun af kontrakten (ADR 0003 og 0004). Det har to konsekvenser for testen:
+\begin{itemize}
+    \item \texttt{Payments.Contracts} er det eneste sted, hvor moduler kalder hinanden. Grænsefladen mellem Payments og de andre moduler er derfor den mest kritiske integration og har fået sine egne kontrakttests (\texttt{PaymentsContractTests}).
+    \item Users-modulet er en selvstændig gren uden forbindelse til de andre moduler i koden. De andre moduler kender kun brugerens id fra login-tokenet. Users kan derfor integreres og testes uafhængigt af resten.
+\end{itemize}
+
+\subsection{Integrationsstrategi}
+Der findes fire klassiske strategier for, i hvilken rækkefølge modulerne integreres~\cite{myers-art-of-testing}:
+\begin{itemize}
+    \item \textbf{Big bang:} alle moduler samles og testes på én gang. Det er hurtigt at sætte op, men når en test fejler, er det svært at se, hvilken integration der er årsagen.
+    \item \textbf{Top-down:} testen starter i toppen af træet, og moduler længere nede erstattes af \textit{stubs}, indtil de er færdige.
+    \item \textbf{Bottom-up:} testen starter i bladene af træet. Når de nederste moduler virker, bruges de til at teste modulerne ovenover. Kaldere, der ikke findes endnu, erstattes af \textit{drivers}.
+    \item \textbf{Sandwich:} en kombination, hvor der testes både oppefra og nedefra mod et midterlag.
+\end{itemize}
+
+Echo er integreret \textbf{bottom-up}. Det passer til dependency tree: Tasks og Rewards kan ikke flytte værdi, før Payments og kontrakten virker, så de nederste niveauer afprøves først, og testene af modulerne ovenover bygger på dem. Testene fungerer selv som drivers: de henter en service direkte fra dependency injection-containeren og kalder den, før der findes et endpoint eller et andet modul, der kalder den. Der har ikke været brug for stubs af egne moduler, da de nederste moduler altid var færdige, før modulerne ovenover blev integreret. Det giver den fordel, at en fejlende test kan lokaliseres til det niveau, den tilhører.
+
+\subsection{Integration test pattern}
+Integrationen vises her for et udsnit af dependency tree: stien fra Tasks og Rewards gennem \texttt{Payments.Contracts} og Payments ned til databasen. Udsnittet er valgt, fordi det indeholder den eneste integration mellem moduler, og fordi fejl her vil påvirke brugernes saldo. Tabel~\ref{tab:integration-steps} viser rækkefølgen, nedefra og op.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{c P{3.4cm} P{3.3cm} X}
+        \toprule
+        \textbf{Trin} & \textbf{Integration} & \textbf{Testklasse} & \textbf{Hvad testes} \\
+        \midrule
+        1 & Payments-domæne (isoleret) & TransactionTests, MoneyTests, AccountTests & Ledgerens regler uden database: en transaktion summerer til 0, aktiver blandes ikke. (Modultest.) \\
+        2 & Payments $\leftrightarrow$ PostgreSQL & LedgerPersistenceTests & Databasen afviser opdatering og sletning af Ledger Entries og transaktioner samt entries på konti med forkert aktiv. De tre systemkonti oprettes af migrationen. \\
+        3 & LedgerService $\leftrightarrow$ PostgreSQL & LedgerServiceTests & Kontoen oprettes ved første belønning, en belønning sendt igen udbetales én gang, utilstrækkelig saldo afvises, og kun én af to samtidige indløsninger lykkes. \\
+        4 & Payments.Contracts (som andre moduler kalder den) & PaymentsContractTests & Escrow holdes, frigives og refunderes. Kortet trækkes kun for det manglende beløb. Et afvist kort efterlader intet i escrow. \\
+        5 & Tasks $\rightarrow$ Payments via HTTP & TaskEndpointTests & En Peer Task reserverer beløbet ved oprettelse og refunderer ved annullering. En bedømt Contributor modtager kroner eller Karma Koins. Tomme pladser refunderes, når opgaven afsluttes. \\
+        6 & Rewards $\rightarrow$ Payments via HTTP & RedeemRewardTests, MyRedemptionsTests & En indløsning trækker Karma Koins fra saldoen og vises i transaktionshistorikken. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Bottom-up-integration af udsnittet Tasks/Rewards $\rightarrow$ Payments.Contracts $\rightarrow$ Payments $\rightarrow$ PostgreSQL.}
+    \label{tab:integration-steps}
+\end{table}
+
+\paragraph{Trin 1--3: Payments og databasen}
+De første trin integrerer Payments med databasen. En stor del af ledgerens regler håndhæves af PostgreSQL og ikke af C\#-koden, fx at en Ledger Entry aldrig kan ændres. Disse regler kan kun afprøves mod en rigtig database. \texttt{LedgerPersistenceTests} forsøger derfor bevidst at bryde reglerne direkte i databasen og kontrollerer, at det afvises. \texttt{LedgerServiceTests} afprøver idempotens og samtidighed ved at sende samme belønning ti gange på én gang og kontrollere, at den kun udbetales én gang.
+
+\paragraph{Trin 4: Kontrakten}
+Trin 4 tester \texttt{Payments.Contracts}, sådan som Tasks og Rewards kalder den, men uden at de to moduler er involveret. Testen er her driveren, der spiller det kaldende modul. For at afprøve et afvist kort erstattes betalingsudbyderen i den enkelte test af en stub (\texttt{DecliningProvider}), der altid afviser. Testen kontrollerer, at intet holdes i escrow, at den fejlede transaktion står i historikken, og at næste forsøg lykkes.
+
+\paragraph{Trin 5--6: Moduler gennem API'et}
+I de sidste trin testes hele kæden fra HTTP-request til databasen. Listing~\ref{lst:redeem} viser en test fra trin 6. En Reward Partner opretter en belønning, en Peer med 120 Karma Koins indløser den via Rewards-modulets endpoint, og testen kontrollerer derefter via Payments-modulets endpoints, at saldoen er 40, og at indløsningen står i historikken. Testen går dermed på tværs af Users (login), Rewards og Payments.
+
+\begin{listing}[H]
+\begin{minted}{csharp}
+[Fact]
+public async Task GivenPeerWith120KarmaKoins_WhenRedeemingThe80KarmaKoinsReward_ThenTheyGetACodeAnd40KarmaKoinsAreLeft()
+{
+    var cafe = await SignIn.AsAsync(factory, Roles.RewardPartner, ct, name: "Café Aarhus");
+    var rewardId = await TestRewards.PublishAsync(cafe, ct, priceKK: 80);
+    var torben = await SignIn.AsPeerWithKarmaKoinsAsync(factory, 120, ct);
+
+    var response = await torben.PostAsync($"/rewards/{rewardId}/redemptions", null, ct);
+
+    response.StatusCode.ShouldBe(HttpStatusCode.Created);
+    (await torben.GetFromJsonAsync<BalanceResponse>("/payments/balance", ct))!
+        .KarmaKoins.ShouldBe(40);
+    (await torben.GetFromJsonAsync<List<TransactionResponse>>("/payments/transactions", ct))!
+        .ShouldContain(new TransactionResponse("REWARD_REDEMPTION", "KK", -80));
+}
+\end{minted}
+\caption{Integrationstest på tværs af Users, Rewards og Payments (forkortet).}
+\label{lst:redeem}
+\end{listing}
+
+Testen er skrevet ud fra scenariet ``Indløs reward -- succesfuld indløsning'' i accepttestspecifikationen. Det er gennemgående for integrationstestene, at de følger et Gherkin-scenarie, så de også fungerer som en automatiseret del af accepttesten for backenden.
+
+\paragraph{Users-grenen}
+Users-modulet er integreret for sig, da det ikke afhænger af de andre moduler. Her er den vigtigste integration mellem ASP.NET Identity, databasen og e-mail. Testen registrerer en bruger, henter verifikationslinket fra \texttt{FakeEmailSender}, åbner linket og logger ind. Den kontrollerer også, at login afvises, før e-mailen er bekræftet, og at et token afvises efter logout.
+
+\subsection{Integration i frontenden}
+Frontendens tests integrerer komponenter, routing og services i Angular, men ikke backenden. HTTP-kald fanges af \texttt{HttpTestingController}, som returnerer foruddefinerede svar i samme format som backenden. Det svarer til en top-down-tilgang for frontenden, hvor backenden er erstattet af en stub. Testene kontrollerer, at siden sender det rigtige request, viser svaret og håndterer fejl som \texttt{409 Conflict}.
+
+\subsection{Begrænsninger}
+Integrationen mellem frontend og backend er ikke testet automatisk. Frontendtestene forudsætter, at backenden svarer i det format, stubben returnerer. Hvis backendens svar ændres, fanges det ikke af testene. Denne integration er i stedet afprøvet manuelt, dels med Postman-collectionen i backend-repositoriet, dels ved accepttesten (afsnit~\ref{sec:accepttest}). End-to-end-tests, fx med Playwright, ville kunne lukke dette hul.
 
 \end{document}
