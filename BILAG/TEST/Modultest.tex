@@ -1,5 +1,6 @@
 \documentclass[../I-test.tex]{subfiles}\begin{document}
 \section{Modultest}
+\label{sec:modultest}
 En modultest (unit test) afprøver én enhed af koden, fx en domæneklasse eller en handler, isoleret fra resten af systemet~\cite{myers-art-of-testing}. I Echo dækker begrebet både backendens rene modultests og de komponenttests, der er skrevet til frontenden. Afsnittet beskriver først testmiljøet og testforudsætningerne, og gennemgår derefter, hvordan hver User Story er blevet testet.
 
 \subsection{Testmiljø}
@@ -103,7 +104,7 @@ Echo følger trophy-tilgangen. Backenden har 75 testmetoder i \texttt{EchoBacken
 Testtilfældene er udledt af User Stories og acceptkriterier og ikke af implementeringen. Inputdomænet opdeles i ækvivalensklasser, og der vælges én repræsentant fra hver klasse~\cite{myers-art-of-testing}. Ved grænser testes værdierne lige på og lige uden for grænsen. xUnits \texttt{[Theory]} gør det muligt at køre samme test med flere repræsentanter. I alt er der 23 parametriserede tests med 85 datasæt. Listing~\ref{lst:theory} viser et eksempel: beløbet i en transaktion skal være positivt, så grænseværdien 0 og repræsentanten $-120$ fra den ugyldige klasse afvises.
 
 \begin{listing}[H]
-\begin{minted}{csharp}
+\begin{minted}[fontsize=\footnotesize]{csharp}
 [Theory]
 [InlineData(0)]
 [InlineData(-120)]

@@ -5,7 +5,7 @@
     \vspace*{2cm}
     \textbf{Echo}\\
     \vspace{0.5cm}
-    Bilag G - Test
+    Bilag I - Test
 }
 \author{Gruppe: 2026E45}
 \date{11-12-2026\\
@@ -29,7 +29,17 @@
 \tableofcontents
 \newpage
 
-Følgende bilag underholder den fulde forklaring for brug af test i projektet, samt udførsel af acceptest.
+Følgende bilag indeholder den fulde forklaring af brugen af test i projektet samt udførslen af accepttesten.
+
+Figur~\ref{fig:teststruktur} giver et overblik over testniveauerne i Echo, og hvad der testes på hvert niveau. Rækkerne er testniveauerne fra accepttest øverst til modultest nederst, og kolonnerne er backendens moduler, opdelt efter epics, samt frontenden. Venstre kolonne angiver testgrænsen, værktøjerne og antallet af testmetoder for hvert niveau. Nederst ses regressionstesten i GitHub Actions, der kører alle automatiserede tests ved hvert push og hver pull request. Modultest beskrives i afsnit~\ref{sec:modultest}, integrationstest i afsnit~\ref{sec:integrationstest} og accepttest i afsnit~\ref{sec:accepttest}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/teststruktur.png}
+    \caption{Teststruktur i Echo: testniveauer og hvad der testes hvor.}
+    \label{fig:teststruktur}
+\end{figure}
+\newpage
 
 \subfile{BILAG/TEST/Modultest}
 \newpage

@@ -13,41 +13,44 @@ Integrationstestene ligger i projektet \texttt{EchoBackend.IntegrationTests} og 
 Containeren og API'et startes én gang og deles af alle testklasser (\texttt{AssemblyFixture}), da det tager nogle sekunder at starte en container. Testene isoleres i stedet ved, at hver test opretter sine egne brugere, opgaver og belønninger med tilfældige id'er. Kun de tjenester, der ligger uden for systemets grænse, er erstattet: \texttt{FakeEmailSender} opfanger verifikationsmails, og \texttt{FakePaymentProvider} godkender alle betalinger. Admin og Reward Partner seedes fra konfigurationen, som i produktion.
 
 \subsection{Dependency tree}
-Figur~\ref{fig:dependency-tree} viser backendens projekter og deres afhængigheder, udtrukket fra projektreferencerne i \texttt{.csproj}-filerne. En pil betyder ``afhænger af''.
+Backendens dependency tree er delt op efter de fire epics, da ét samlet diagram ville blive for stort. Figur~\ref{fig:dt-users}--\ref{fig:dt-belonning} viser træerne. En streg betyder, at komponenten ovenover afhænger af komponenten nedenunder. Farverne angiver modulet: blå for Users, rød for Opgaver, grøn for Betaling og gul for Belønning. En komponent i et andet moduls farve er en afhængighed på tværs af modulerne.
 
 \begin{figure}[H]
     \centering
-    \begin{tikzpicture}[
-        box/.style={draw, rounded corners, minimum width=3.2cm, minimum height=0.9cm, align=center, font=\small},
-        dep/.style={->, thick}
-    ]
-        \node[box, fill=gray!15] (host) at (0, 3) {EchoBackend\\(host)};
-
-        \node[box, fill=blue!10]   (users)    at (-5.4, 1.2) {Modules.Users};
-        \node[box, fill=red!10]    (tasks)    at (-1.8, 1.2) {Modules.Tasks};
-        \node[box, fill=yellow!20] (rewards)  at ( 1.8, 1.2) {Modules.Rewards};
-        \node[box, fill=green!15]  (payments) at ( 5.4, 1.2) {Modules.Payments};
-
-        \node[box] (shared)    at (-2.7, -0.8) {Shared};
-        \node[box] (contracts) at ( 2.7, -0.8) {Payments.Contracts};
-
-        \node[box, dashed] (db) at (0, -2.6) {PostgreSQL};
-
-        \foreach \m in {users, tasks, rewards, payments} \draw[dep] (host) -- (\m);
-        \foreach \m in {users, tasks, rewards, payments} \draw[dep] (\m) -- (shared);
-        \foreach \m in {tasks, rewards, payments} \draw[dep] (\m) -- (contracts);
-        \draw[dep, dashed] (shared) -- (db);
-        \draw[dep, dashed] (contracts) -- (db);
-    \end{tikzpicture}
-    \caption{Dependency tree for backenden. De stiplede pile markerer, at modulerne gemmer data i databasen (via EF Core).}
-    \label{fig:dependency-tree}
+    \includegraphics[width=0.4\textwidth]{IMG/BILAG/Test/dt-users.png}
+    \caption{Dependency tree for Users (Epic 1).}
+    \label{fig:dt-users}
 \end{figure}
 
-Træet har tre niveauer. Øverst samler host-projektet modulerne til ét API. I midten ligger de fire moduler, der hver ejer sit eget domæne og sine egne tabeller. Nederst ligger \texttt{Shared} med fælles typer som \texttt{Asset} og \texttt{Payments.Contracts}, der er de interfaces, Tasks og Rewards bruger til at flytte værdi. Modulerne afhænger ikke af hinanden direkte, men kun af kontrakten (ADR 0003 og 0004). Det har to konsekvenser for testen:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/dt-opgaver.png}
+    \caption{Dependency tree for Opgaver (Epic 2).}
+    \label{fig:dt-opgaver}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/dt-betaling.png}
+    \caption{Dependency tree for Betaling (Epic 3).}
+    \label{fig:dt-betaling}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{IMG/BILAG/Test/dt-belonning.png}
+    \caption{Dependency tree for Belønning (Epic 4).}
+    \label{fig:dt-belonning}
+\end{figure}
+
+Alle fire træer har samme lagdeling: \texttt{Endpoints} $\rightarrow$ \texttt{Handler} $\rightarrow$ \texttt{Service} $\rightarrow$ \texttt{DbContext}. Endpointet modtager HTTP-requestet, handleren validerer og trimmer input, servicen indeholder forretningslogikken, og DbContext'en gemmer data i modulets egne tabeller. Træerne viser tre ting, der er vigtige for testen:
 \begin{itemize}
-    \item \texttt{Payments.Contracts} er det eneste sted, hvor moduler kalder hinanden. Grænsefladen mellem Payments og de andre moduler er derfor den mest kritiske integration og har fået sine egne kontrakttests (\texttt{PaymentsContractTests}).
-    \item Users-modulet er en selvstændig gren uden forbindelse til de andre moduler i koden. De andre moduler kender kun brugerens id fra login-tokenet. Users kan derfor integreres og testes uafhængigt af resten.
+    \item \textbf{Kontrakterne er de eneste forbindelser mellem moduler.} \texttt{TaskService} og \texttt{RatingService} i Opgaver samt \texttt{RedemptionService} i Belønning kalder Betaling gennem kontrakterne \texttt{HoldEscrow}, \texttt{RefundEscrow}, \texttt{ReleaseEscrow}, \texttt{RewardContribution} og \texttt{RedeemReward} (figur~\ref{fig:dt-betaling}). Modulerne afhænger ikke af hinandens services direkte (ADR 0003 og 0004). Grænsefladen er derfor den mest kritiske integration og har fået sine egne kontrakttests (\texttt{PaymentsContractTests}).
+    \item \textbf{Betaling ligger nederst.} Alle kontrakterne ender i \texttt{LedgerService} og \texttt{PaymentsDbContext}. Opgaver og Belønning kan ikke flytte værdi, før Betaling virker.
+    \item \textbf{Users er en selvstændig gren} (figur~\ref{fig:dt-users}) uden forbindelse til de andre moduler. De andre moduler kender kun brugerens id fra login-tokenet. Users kan derfor integreres og testes uafhængigt af resten.
 \end{itemize}
+
+Bladene \texttt{EmailSender} og \texttt{PaymentProvider} er de eneste komponenter, der taler med tjenester uden for Echo. De er erstattet af \texttt{FakeEmailSender} og \texttt{FakePaymentProvider} i testene.
 
 \subsection{Integrationsstrategi}
 Der findes fire klassiske strategier for, i hvilken rækkefølge modulerne integreres~\cite{myers-art-of-testing}:
@@ -58,10 +61,12 @@ Der findes fire klassiske strategier for, i hvilken rækkefølge modulerne integ
     \item \textbf{Sandwich:} en kombination, hvor der testes både oppefra og nedefra mod et midterlag.
 \end{itemize}
 
-Echo er integreret \textbf{bottom-up}. Det passer til dependency tree: Tasks og Rewards kan ikke flytte værdi, før Payments og kontrakten virker, så de nederste niveauer afprøves først, og testene af modulerne ovenover bygger på dem. Testene fungerer selv som drivers: de henter en service direkte fra dependency injection-containeren og kalder den, før der findes et endpoint eller et andet modul, der kalder den. Der har ikke været brug for stubs af egne moduler, da de nederste moduler altid var færdige, før modulerne ovenover blev integreret. Det giver den fordel, at en fejlende test kan lokaliseres til det niveau, den tilhører.
+Echo er integreret \textbf{bottom-up}, både inden for hvert træ og mellem træerne. Inden for et træ afprøves \texttt{Service} og \texttt{DbContext} først, fx med \texttt{LedgerPersistenceTests} og \texttt{TaskPersistenceTests}, og derefter hele kæden fra \texttt{Endpoints} og ned. Mellem træerne afprøves Betaling først, da Opgaver og Belønning afhænger af den gennem kontrakterne. Testene fungerer selv som drivers: de henter en service eller kontrakt direkte fra dependency injection-containeren og kalder den, som et endpoint eller et andet modul ville gøre. Det giver den fordel, at en fejlende test kan lokaliseres til det lag, den tilhører.
+
+Modultestene af handlerne bruger derimod en stub af servicelaget (NSubstitute). Her afprøves \texttt{Handler}-laget alene, før det integreres med det rigtige \texttt{Service}-lag. Uden for systemets grænse erstattes \texttt{EmailSender} og \texttt{PaymentProvider} af fakes i alle tests.
 
 \subsection{Integration test pattern}
-Integrationen vises her for et udsnit af dependency tree: stien fra Tasks og Rewards gennem \texttt{Payments.Contracts} og Payments ned til databasen. Udsnittet er valgt, fordi det indeholder den eneste integration mellem moduler, og fordi fejl her vil påvirke brugernes saldo. Tabel~\ref{tab:integration-steps} viser rækkefølgen, nedefra og op.
+Integrationen vises her for et udsnit af dependency tree: Betaling-træet i figur~\ref{fig:dt-betaling}, hvor \texttt{TaskService}, \texttt{RatingService} og \texttt{RedemptionService} kalder kontrakterne, der ender i \texttt{LedgerService} og \texttt{PaymentsDbContext}. Udsnittet er valgt, fordi det indeholder den eneste integration mellem moduler, og fordi fejl her vil påvirke brugernes saldo. Tabel~\ref{tab:integration-steps} viser rækkefølgen, nedefra og op.
 
 \begin{table}[H]
     \centering
@@ -92,31 +97,37 @@ Trin 4 tester \texttt{Payments.Contracts}, sådan som Tasks og Rewards kalder de
 I de sidste trin testes hele kæden fra HTTP-request til databasen. Listing~\ref{lst:redeem} viser en test fra trin 6. En Reward Partner opretter en belønning, en Peer med 120 Karma Koins indløser den via Rewards-modulets endpoint, og testen kontrollerer derefter via Payments-modulets endpoints, at saldoen er 40, og at indløsningen står i historikken. Testen går dermed på tværs af Users (login), Rewards og Payments.
 
 \begin{listing}[H]
-\begin{minted}{csharp}
+\begin{minted}[fontsize=\footnotesize, breakanywhere=true]{csharp}
 [Fact]
-public async Task GivenPeerWith120KarmaKoins_WhenRedeemingThe80KarmaKoinsReward_ThenTheyGetACodeAnd40KarmaKoinsAreLeft()
+public async Task
+    GivenPeerWith120KarmaKoins_WhenRedeemingThe80KarmaKoinsReward_ThenTheyGetACodeAnd40KarmaKoinsAreLeft()
 {
-    var cafe = await SignIn.AsAsync(factory, Roles.RewardPartner, ct, name: "Café Aarhus");
+    var cafe = await SignIn.AsAsync(
+        factory, Roles.RewardPartner, ct, name: "Café Aarhus");
     var rewardId = await TestRewards.PublishAsync(cafe, ct, priceKK: 80);
     var torben = await SignIn.AsPeerWithKarmaKoinsAsync(factory, 120, ct);
 
-    var response = await torben.PostAsync($"/rewards/{rewardId}/redemptions", null, ct);
+    var response = await torben.PostAsync(
+        $"/rewards/{rewardId}/redemptions", null, ct);
 
     response.StatusCode.ShouldBe(HttpStatusCode.Created);
-    (await torben.GetFromJsonAsync<BalanceResponse>("/payments/balance", ct))!
-        .KarmaKoins.ShouldBe(40);
-    (await torben.GetFromJsonAsync<List<TransactionResponse>>("/payments/transactions", ct))!
-        .ShouldContain(new TransactionResponse("REWARD_REDEMPTION", "KK", -80));
+    var balance = await torben.GetFromJsonAsync<BalanceResponse>(
+        "/payments/balance", ct);
+    balance!.KarmaKoins.ShouldBe(40);
+    var history = await torben.GetFromJsonAsync<List<TransactionResponse>>(
+        "/payments/transactions", ct);
+    history!.ShouldContain(
+        new TransactionResponse("REWARD_REDEMPTION", "KK", -80));
 }
 \end{minted}
-\caption{Integrationstest på tværs af Users, Rewards og Payments (forkortet).}
+\caption{Integrationstest på tværs af Users, Rewards og Payments (forkortet og ombrudt af hensyn til sidebredden).}
 \label{lst:redeem}
 \end{listing}
 
 Testen er skrevet ud fra scenariet ``Indløs reward -- succesfuld indløsning'' i accepttestspecifikationen. Det er gennemgående for integrationstestene, at de følger et Gherkin-scenarie, så de også fungerer som en automatiseret del af accepttesten for backenden.
 
 \paragraph{Users-grenen}
-Users-modulet er integreret for sig, da det ikke afhænger af de andre moduler. Her er den vigtigste integration mellem ASP.NET Identity, databasen og e-mail. Testen registrerer en bruger, henter verifikationslinket fra \texttt{FakeEmailSender}, åbner linket og logger ind. Den kontrollerer også, at login afvises, før e-mailen er bekræftet, og at et token afvises efter logout.
+Users-modulet (figur~\ref{fig:dt-users}) er integreret for sig, da det ikke afhænger af de andre moduler. Her er den vigtigste integration mellem ASP.NET Identity, databasen og e-mail. Testen registrerer en bruger, henter verifikationslinket fra \texttt{FakeEmailSender}, åbner linket og logger ind. Den kontrollerer også, at login afvises, før e-mailen er bekræftet, og at et token afvises efter logout.
 
 \subsection{Integration i frontenden}
 Frontendens tests integrerer komponenter, routing og services i Angular, men ikke backenden. HTTP-kald fanges af \texttt{HttpTestingController}, som returnerer foruddefinerede svar i samme format som backenden. Det svarer til en top-down-tilgang for frontenden, hvor backenden er erstattet af en stub. Testene kontrollerer, at siden sender det rigtige request, viser svaret og håndterer fejl som \texttt{409 Conflict}.
