@@ -516,7 +516,7 @@ IP-adresse. Hvordan backend kender klientens IP-adresse bag proxies, er beskreve
 
 \subsubsection*{Fejlbeskeder}
 Forkert email og forkert adgangskode giver samme svar (401, ``Invalid email or
-password''), så login ikke direkte afslører, om en konto findes~\cite{owasp_authentication}.
+password''), så login ikke direkte afslører, om en konto findes.
 Andre svar gør det dog stadig:
 
 \begin{itemize}
@@ -550,7 +550,7 @@ Authentication Cheat Sheet~\cite{owasp_authentication}.
     \multicolumn{3}{r}{\textit{Fortsættes på næste side}} \\
     \endfoot
     \caption{Echos autentificering sammenholdt med OWASP's Authentication Cheat Sheet}
-    \label{tab:owasp-authentication} \\
+    \label{tab:owasp-authentication-bilag} \\
     \endlastfoot
     Sikker lagring af adgangskoder & PBKDF2-HMAC-SHA512 med salt via ASP.NET Core Identity; sammenligning i konstant tid & Overholdt \\
     \hline
