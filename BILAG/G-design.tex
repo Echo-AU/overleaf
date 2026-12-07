@@ -531,7 +531,7 @@ Andre svar gør det dog stadig:
 Det gør det lettere at målrette angreb mod eksisterende konti. Svarene ved
 registrering, ubekræftet email og låsning er valgt af hensyn til brugeroplevelsen, mens
 forskellen i svartid kan fjernes ved at hashe en dummy-adgangskode, når emailen ikke
-findes~\cite{owasp_authentication}.
+findes.
 
 \subsubsection*{Sammenligning med OWASP}
 Tabel~\ref{tab:owasp-authentication-bilag} holder autentificeringen op imod OWASP's
@@ -584,13 +584,13 @@ Authentication Cheat Sheet~\cite{owasp_authentication}.
 
 Et vellykket login giver et access token og et refresh token~\cite{ms_identity_api}.
 Frontend sender access tokenet i \texttt{Authorization}-headeren ved hvert
-kald~\cite{rfc6750}, og kun til systemets eget API. Tokenet er ikke en JWT, men er
+kald, og kun til systemets eget API. Tokenet er ikke en JWT, men er
 krypteret og signeret med ASP.NET's Data Protection~\cite{ms_data_protection}, så
 klienten hverken kan læse eller ændre indholdet. Det udløber som standard efter en
-time~\cite{ms_identity_api}, og frontend holder selv øje med udløbstidspunktet.
+time~\cite{ms_identity_api}, og frontend holder selv øje med udløbstidspunktet.\\
 
 Bearer tokens er stateless og kan normalt ikke trækkes tilbage, før de
-udløber~\cite{rfc6750}. I Echo er det løst ved, at logout udskifter brugerens
+udløber. I Echo er det løst ved, at logout udskifter brugerens
 \emph{security stamp}, og en middleware afviser alle tokens med et forældet stamp ved
 hvert kald~\cite{ms_securitystampvalidator,ms_identity_configuration}. Logout lukker
 derfor reelt alle brugerens sessioner, prisen er ét databaseopslag pr. autentificeret
@@ -601,15 +601,14 @@ Løsningen har tre kendte begrænsninger:
 \begin{itemize}
     \item Tokens gemmes i browserens \texttt{localStorage}. Det er simpelt, men tokens
     kan stjæles, hvis der opstår en
-    XSS-sårbarhed~\cite{owasp_html5,owasp_wstg_browser_storage}. En
+    XSS-sårbarhed~\cite{owasp_html5}. En
     \texttt{HttpOnly}-cookie ville være mere sikker, da JavaScript ikke kan læse
     den~\cite{owasp_session_management}.
     \item Refresh tokenet bruges endnu ikke, så brugeren skal logge ind igen, når access
     tokenet udløber.
     \item Nøglerne, der krypterer og signerer tokens, ligger kun i hukommelsen. Alle
     brugere logges derfor ud, når backend genstartes, og flere instanser af backend
-    ville ikke kunne læse hinandens tokens~\cite{ms_data_protection}, jf. Process View
-    (afsnit~\ref{sec:process-view}).
+    ville ikke kunne læse hinandens tokens~\cite{ms_data_protection}.
 \end{itemize}
 
 %--------------------------------------------------------------------------------
@@ -646,7 +645,7 @@ brugere eller transaktioner.
     \label{tab:admin-endpoints}
 \end{table}
 
-Ud over rollen tjekkes ejerskab~\cite{cwe_283} for at forhindre \emph{Broken Access
+Ud over rollen tjekkes ejerskab for at forhindre \emph{Broken Access
 Control}, som er nummer et på OWASP Top 10~\cite{owasp_top10_a01_2025}:
 
 \begin{itemize}
@@ -665,18 +664,18 @@ Control}, som er nummer et på OWASP Top 10~\cite{owasp_top10_a01_2025}:
 Frontend har route guards~\cite{angular-route-guards}, der holder brugere ude af andre
 rollers sider. De er udelukkende til brugeroplevelsen, da klienten aldrig kan stoles
 på. Det er backend, der håndhæver alle rettigheder, og et kald direkte til API'et uden
-om frontend møder de samme regler~\cite{owasp_top10_a01_2025}.
+om frontend møder de samme regler.
 
 %--------------------------------------------------------------------------------
 \subsection{Datakommunikation og kryptering}
 
 Systemets processer og kæden fra klient over Traefik og nginx til backend er beskrevet
-i Process View, jf. afsnit~\ref{sec:process-view} og tabel~\ref{tab:processer}. Set fra
-et sikkerhedsperspektiv betyder kæden, at kun Traefik~\cite{traefik_docs} er eksponeret
+i Process View og tabel~\ref{tab:processer}. Set fra
+et sikkerhedsperspektiv betyder kæden, at kun Traefik er eksponeret
 mod internettet. Traefik afslutter TLS med et certifikat fra Let's
-Encrypt~\cite{letsencrypt_how,aas2019letsencrypt}, som cert-manager henter og fornyer
-automatisk via ACME~\cite{certmanager_acme,rfc8555}, og omdirigerer \texttt{http://}
-til \texttt{https://}.
+Encrypt~\cite{letsencrypt_how}, som cert-manager henter og fornyer
+automatisk via ACME, og omdirigerer \texttt{http://}
+til \texttt{https://}.\\
 
 Backendens API kan nås udefra, men udelukkende gennem nginx under \texttt{/api/}, og al
 trafik passerer dermed Traefik med TLS. Selve backend-processen og databasen har ingen
@@ -684,11 +683,6 @@ offentlig adresse: de kører som interne services i clusteret, og serverens fire
 åbner kun for HTTP, HTTPS og SSH. Databasen kan derfor ikke angribes direkte, fx med
 gætteri mod PostgreSQL-login. Beskyttelsen af API'et ligger dermed ikke i netværket,
 men i autentificering, autorisation og rate limiting.
-
-Da nginx videresender kald til \texttt{/api/} til backend, deler frontend og backend
-origin, og der er derfor ingen CORS-konfiguration, der kan sættes forkert op. Inde i
-clusteret går trafikken over HTTP, og forbindelsen til databasen er ikke krypteret.
-Emails sendes via Resends API over HTTPS.
 
 \subsubsection*{Klientens IP-adresse bag proxies}
 \label{app:security-klient-ip}
@@ -749,7 +743,7 @@ Al databaseadgang går gennem Entity Framework Core, som sender værdier som par
 frem for at sætte dem ind i SQL-teksten. Det beskytter mod SQL injection. Input
 valideres i backend med længdegrænser og regler som fx, at en profil højst har fem
 links, og at beløb skal være positive med højst to decimaler. Valideringsfejl
-returneres som standardiserede ProblemDetails.
+returneres som standardiserede ProblemDetails.\\
 
 Angular escaper som standard al data, der vises, og frontend bruger hverken
 \texttt{innerHTML} eller funktioner, der slår Angulars beskyttelse fra. Det beskytter
@@ -759,20 +753,6 @@ forhindrer et \texttt{javascript:}-link i at blive sat ind i et \texttt{href}. B
 tillader derfor kun \texttt{http}- og \texttt{https}-links, og frontend åbner eksterne
 links med \texttt{rel="noopener noreferrer"}, så den åbnede side ikke får adgang til
 Echos vindue.
-
-%--------------------------------------------------------------------------------
-\subsection{Integritet i det økonomiske system}
-
-Karma Koins og kroner registreres efter princippet om dobbelt bogholderi: hver
-transaktion består af posteringer, der tilsammen går i nul, så værdi ikke kan opstå
-eller forsvinde i systemet. En udbetaling har et id, som klienten vælger og sender igen
-ved et nyt forsøg, så den samme udbetaling ikke kan gennemføres to gange, fx hvis
-forbindelsen afbrydes undervejs. Koder til indløsning af rewards dannes med en
-kryptografisk sikker tilfældighedsgenerator, så en kode ikke kan gættes ud fra en
-anden.
-
-Betalingsudbyderen er i den nuværende version simuleret. Med en rigtig udbyder vil der
-komme krav om PCI DSS og om at verificere, at notifikationer fra udbyderen er ægte.
 
 %--------------------------------------------------------------------------------
 \subsection{Drift og hemmeligheder}
@@ -786,9 +766,6 @@ komme krav om PCI DSS og om at verificere, at notifikationer fra udbyderen er æ
     clusteret er derfor begrænset til projektgruppen.
     \item \textbf{Mindste rettigheder.} API-nøglen til Resend har kun adgang til at
     sende mails, og ArgoCD læser gitops-repoet med en deploy key uden skriveadgang.
-    \item \textbf{Containerne kører ikke som root.} Backend kører som en
-    ikke-privilegeret bruger, og frontend bruger et nginx-image, der ikke kører som
-    root. En angriber, der får kontrol over en container, har dermed færre rettigheder.
     \item \textbf{Udviklingsværktøjer er slået fra i produktion.} API-dokumentationen
     (OpenAPI~\cite{ms-openapi} og Scalar) og testdata findes kun i udviklingsmiljøet.
     \item \textbf{Ingen interne detaljer i fejlsvar.} Uventede fejl returneres som
@@ -797,72 +774,9 @@ komme krav om PCI DSS og om at verificere, at notifikationer fra udbyderen er æ
     databaseskema og kan ikke tilgå et andet moduls data direkte.
 \end{itemize}
 
-%--------------------------------------------------------------------------------
-\subsection{Kendte begrænsninger og videre arbejde}
-
-Tabel~\ref{tab:security-begraensninger} samler de kendte begrænsninger og et forslag
-til, hvordan hver kan afhjælpes.
-
-\begin{xltabular}{\textwidth}{|X|X|}
-    \hline
-    \rowcolor{gray!50}
-    \textbf{Begrænsning} & \textbf{Mulig afhjælpning} \\
-    \hline
-    \endfirsthead
-    \hline
-    \rowcolor{gray!50}
-    \textbf{Begrænsning} & \textbf{Mulig afhjælpning} \\
-    \hline
-    \endhead
-    \multicolumn{2}{r}{\textit{Fortsættes på næste side}} \\
-    \endfoot
-    \caption{Kendte sikkerhedsmæssige begrænsninger i Echo}
-    \label{tab:security-begraensninger} \\
-    \endlastfoot
-    Ingen multifaktor-autentificering & MFA, som ASP.NET Core Identity understøtter \\
-    \hline
-    \rowcolor{gray!20}
-    Password spraying fra mange IP-adresser fanges ikke & Blokering af lækkede adgangskoder, CAPTCHA efter gentagne fejl, overvågning \\
-    \hline
-    Svar ved registrering og login afslører, om en email er registreret & Ens svar og svartider uanset om kontoen findes \\
-    \hline
-    \rowcolor{gray!20}
-    Ingen ``glemt password''-funktion & Nulstilling via tidsbegrænset link sendt til brugerens email \\
-    \hline
-    Tokens i \texttt{localStorage} kan stjæles ved XSS & \texttt{HttpOnly}-cookie \\
-    \hline
-    \rowcolor{gray!20}
-    Refresh tokenet bruges ikke & Endpoint til fornyelse af access tokenet \\
-    \hline
-    Data Protection-nøgler kun i hukommelsen & Nøgler gemt i databasen eller et delt volume \\
-    \hline
-    \rowcolor{gray!20}
-    Ingen HSTS og sikkerhedsheaders (fx Content-Security-Policy) & Headers sat i Traefik eller nginx \\
-    \hline
-    Ukrypteret trafik inde i clusteret og til databasen & TLS til databasen; evt. service mesh \\
-    \hline
-    \rowcolor{gray!20}
-    Ingen NetworkPolicies: enhver pod i clusteret kan forbinde til databasen & NetworkPolicy, der kun tillader backend \\
-    \hline
-    Health-endpoints kan kaldes udefra via \texttt{/api/health} & Afvis stien i nginx; Kubernetes kalder backend direkte \\
-    \hline
-    \rowcolor{gray!20}
-    Kubernetes-secrets er kun base64-kodede & Kryptering af secrets, fx Sealed Secrets \\
-    \hline
-    Rate limiting-tællere gælder pr. instans & Fælles lagring af tællere eller rate limiting i Traefik \\
-    \hline
-    \rowcolor{gray!20}
-    Fejlede logins og lockouts overvåges ikke & Logning og alarmer ved mange fejlede forsøg \\
-    \hline
-\end{xltabular}
-
-\subsubsection{Adgang til serveren}
-
-Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle.
-
 \subsubsection{Sikring af server og containere}
 
-Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle. Skulle en angriber alligevel få adgang til en af containerne, begrænses skaden af, at alle containere kører uden root-rettigheder og uden mulighed for at opnå flere rettigheder end ved start. Én beskyttelse er dog lempet for databasen, hvor sikkerhedsmodulet AppArmor er slået fra, da det på serverens styresystem forhindrede databasen i at starte. Databasen kan dog kun nås inde fra klyngen. Øvrige tiltag og fravalg er beskrevet i Bilag $\rightarrow$ Implementation View.
+Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle. Skulle en angriber alligevel få adgang til en af containerne, begrænses skaden af, at alle containere kører uden root-rettigheder og uden mulighed for at opnå flere rettigheder end ved start. Én beskyttelse er dog lempet for databasen, hvor sikkerhedsmodulet AppArmor er slået fra, da det på serverens styresystem forhindrede databasen i at starte. Databasen kan dog kun nås inde fra klyngen.
 
 \bibliographystyle{plainurl}
 \bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}

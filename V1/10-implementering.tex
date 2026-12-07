@@ -62,9 +62,5 @@ public readonly record struct Money
 \end{lstlisting}
 
 Et \texttt{Money}-objekt kan derfor kun oprettes gennem én konstruktør, og denne afviser ugyldige beløb. Dermed kan et ugyldigt beløb ikke eksistere i systemet. Et eksempel på en sådan validering er reglen om, at Karma Koins kun må være hele enheder. Reglen kunne ikke placeres i databasen, da kolonnen deles af begge valutaer, og den håndhæves derfor i \texttt{Money}. En overtrædelse kan kun skyldes en fejl i koden, hvorfor der kastes en exception. Den fulde begrundelse, herunder fravalgte alternativer, findes i Bilag $\rightarrow$ Implementation View.
-% TODO (Rene): Tilføj Fowler2002 og Evans2003 til litteraturlisten:
-% Fowler, M. (2002). Patterns of Enterprise Application Architecture. Addison-Wesley.
-% Evans, E. (2003). Domain-Driven Design: Tackling Complexity in the Heart of Software. Addison-Wesley.
-
 
 \end{document}
