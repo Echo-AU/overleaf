@@ -4,7 +4,7 @@
 Hvor modultesten afprøver én enhed isoleret, afprøver integrationstesten, at enhederne virker sammen~\cite{myers-art-of-testing}. I Echo betyder det, at et HTTP-request sendes til det rigtige API og løber gennem endpoint, handler, service og EF Core ned i en rigtig PostgreSQL-database. Afsnittet beskriver testmiljøet, backendens dependency tree og den strategi, modulerne er integreret efter.
 
 \subsection{Testmiljø}
-Integrationstestene ligger i projektet \texttt{EchoBackend.IntegrationTests} og består af 208 testmetoder. Testmiljøet bygges af klassen \texttt{EchoApiFactory}, der kombinerer to værktøjer:
+Integrationstestene ligger i projektet \texttt{EchoBackend.\allowbreak IntegrationTests} og består af 208 testmetoder. Testmiljøet bygges af klassen \texttt{EchoApiFactory}, der kombinerer to værktøjer:
 \begin{itemize}
     \item \textbf{WebApplicationFactory} starter hele backenden i hukommelsen med samme \texttt{Program}, middleware, autentificering og dependency injection som i produktion. Testene sender HTTP-requests til den via en \texttt{HttpClient}, uden at der åbnes en netværksport~\cite{ms-integration-tests}.
     \item \textbf{Testcontainers} starter en ny PostgreSQL 17-container i Docker, når testkørslen begynder, og fjerner den igen bagefter~\cite{testcontainers-dotnet}. Backendens connection string peger på containeren, og migrationerne køres ved opstart. Testene kører derfor mod samme databasemotor, skema og constraints som produktion.

@@ -37,7 +37,7 @@ For at testene kan afvikles, skal følgende være opfyldt:
 \end{itemize}
 
 \subsection{Test af User Stories}
-Tabel~\ref{tab:us-test} viser, hvilke testklasser der dækker hver User Story. Kolonnen \textit{Modultest} angiver backendens isolerede tests, \textit{Integrationstest} de tests, der kører gennem API'et mod en rigtig database, og \textit{Frontend} de tilhørende komponenttests. Testnavnene følger mønsteret \texttt{Given\ldots\_When\ldots\_Then\ldots}, så hver test kan læses som et scenarie og spores til Gherkin-scenarierne i afsnit~\ref{sec:accepttest}.
+Tabel~\ref{tab:us-test} viser, hvilke testklasser der dækker hver User Story. Kolonnen \textit{Modultest} angiver backendens isolerede tests, \textit{Integrationstest} de tests, der kører gennem API'et mod en rigtig database, og \textit{Frontend} de tilhørende komponenttests. Testnavnene følger mønsteret \texttt{Given\ldots\_\allowbreak When\ldots\_\allowbreak Then\ldots}, så hver test kan læses som et scenarie og spores til Gherkin-scenarierne i afsnit~\ref{sec:accepttest}.
 
 \small
 \begin{xltabular}{\textwidth}{l P{3.6cm} P{4.6cm} X}
@@ -98,7 +98,7 @@ Echo anvender flere komplementære teststrategier. De er beskrevet nedenfor.
 \paragraph{Fordeling mellem testniveauer}
 Den klassiske testpyramide anbefaler mange hurtige modultests og få, langsommere integrationstests~\cite{fowler-test-pyramid}. ``Testing trophy'' lægger i stedet hovedvægten på integrationstest, da fejl i et typisk web-API oftest opstår i samspillet mellem lagene og ikke i den enkelte klasse~\cite{dodds-testing-trophy}. Værktøjer som Testcontainers har gjort det billigt at teste mod en rigtig database, og tilgangen er derfor blevet udbredt i .NET~\cite{jovanovic-test-pyramid}.
 
-Echo følger trophy-tilgangen. Backenden har 75 testmetoder i \texttt{EchoBackend.UnitTests} og 208 i \texttt{EchoBackend.IntegrationTests}. Modultest bruges, hvor der er egentlig forretningslogik, som kan testes isoleret (ledgerens regler, tilstandsmaskinen for opgaver, fejlhåndtering). Integrationstest bruges til alt, hvor risikoen ligger i samspillet mellem endpoint, service og database: autorisation, persistering, database-constraints, idempotens og samtidighed. En mock af databasen ville ikke kunne afsløre fejl i fx en unik constraint eller en rækkelås.
+Echo følger trophy-tilgangen. Backenden har 75 testmetoder i \texttt{EchoBackend.\allowbreak UnitTests} og 208 i \texttt{EchoBackend.\allowbreak IntegrationTests}. Modultest bruges, hvor der er egentlig forretningslogik, som kan testes isoleret (ledgerens regler, tilstandsmaskinen for opgaver, fejlhåndtering). Integrationstest bruges til alt, hvor risikoen ligger i samspillet mellem endpoint, service og database: autorisation, persistering, database-constraints, idempotens og samtidighed. En mock af databasen ville ikke kunne afsløre fejl i fx en unik constraint eller en rækkelås.
 
 \paragraph{Black-box: ækvivalensklasser og grænseværdier}
 Testtilfældene er udledt af User Stories og acceptkriterier og ikke af implementeringen. Inputdomænet opdeles i ækvivalensklasser, og der vælges én repræsentant fra hver klasse~\cite{myers-art-of-testing}. Ved grænser testes værdierne lige på og lige uden for grænsen. xUnits \texttt{[Theory]} gør det muligt at køre samme test med flere repræsentanter. I alt er der 23 parametriserede tests med 85 datasæt. Listing~\ref{lst:theory} viser et eksempel: beløbet i en transaktion skal være positivt, så grænseværdien 0 og repræsentanten $-120$ fra den ugyldige klasse afvises.
@@ -128,7 +128,7 @@ Black-box-testene suppleres af en white-box-måling af, hvor meget af koden test
 I modultestene erstattes afhængigheder af test doubles, så kun enheden under test afprøves~\cite{ms-unit-testing-best-practices}. Handlerne testes med NSubstitute-mocks af servicelaget, som returnerer et forudbestemt resultat. Testen kontrollerer derefter, at handleren videregiver det korrekte input og resultat. I integrationstestene erstattes kun de eksterne tjenester, der ligger uden for systemets grænse (e-mail og betalingsudbyder), mens resten af systemet er ægte.
 
 \paragraph{Struktur og navngivning}
-Alle tests følger Arrange-Act-Assert-strukturen, adskilt af tomme linjer. Navnene skrives som \texttt{Given\ldots\_When\ldots\_Then\ldots} (fx \texttt{GivenDraftTask\_WhenCancelling\_ThenConflict}). Det svarer direkte til Gherkin-formatet i accepttesten, så der er sporbarhed fra User Story over scenarie til automatiseret test. Domænetests uden forudsætninger navngives som en regel, fx \texttt{A\_transfer\_balances\_to\_zero}.
+Alle tests følger Arrange-Act-Assert-strukturen, adskilt af tomme linjer. Navnene skrives som \texttt{Given\ldots\_\allowbreak When\ldots\_\allowbreak Then\ldots} (fx \texttt{GivenDraftTask\_\allowbreak WhenCancelling\_\allowbreak ThenConflict}). Det svarer direkte til Gherkin-formatet i accepttesten, så der er sporbarhed fra User Story over scenarie til automatiseret test. Domænetests uden forudsætninger navngives som en regel, fx \texttt{A\_transfer\_\allowbreak balances\_to\_zero}.
 
 \paragraph{Regressionstest}
 Alle tests køres automatisk i GitHub Actions ved hvert push og hver pull request mod \texttt{main}. En ændring, der bryder eksisterende funktionalitet, bliver derfor opdaget, før den merges. Frontend-workflowet kontrollerer desuden formatering og at applikationen kan bygges.

@@ -37,19 +37,42 @@ public void A_transfer_moves_a_positive_amount(long amount)
 \label{lst:tst-theory}
 \end{listing}
 
-Testnavnene følger mønsteret \texttt{Given\ldots\_When\ldots\_Then\ldots}, fx \texttt{GivenDraftTask\_WhenCancelling\_ThenConflict}. Det svarer til Gherkin-formatet i accepttesten og giver sporbarhed fra User Story over scenarie til test.
+Testnavnene følger mønsteret \texttt{Given\ldots\_\allowbreak When\ldots\_\allowbreak Then\ldots}, fx \texttt{GivenDraftTask\_\allowbreak WhenCancelling\_\allowbreak ThenConflict}. Det svarer til Gherkin-formatet i accepttesten og giver sporbarhed fra User Story over scenarie til test.
 
 \subsection{Integrationstest}
 Integrationstestene sender HTTP-requests til den rigtige backend, som starter i hukommelsen via \texttt{WebApplicationFactory}~\cite{ms-integration-tests}. Backenden kører mod en PostgreSQL 17-database, som Testcontainers starter i Docker ved hver testkørsel~\cite{testcontainers-dotnet}. Testene afprøver dermed hele kæden fra endpoint til database med samme skema og constraints som i produktion. Kun tjenester uden for systemets grænse, e-mail og betalingsudbyder, er erstattet af fakes. Hver test opretter sine egne brugere med tilfældige data, så testene er uafhængige og kan køre parallelt.
 
 \subsubsection{Dependency tree og integrationsstrategi}
-Backendens dependency tree er opdelt efter epics. Alle moduler har samme lagdeling: \texttt{Endpoints} $\rightarrow$ \texttt{Handler} $\rightarrow$ \texttt{Service} $\rightarrow$ \texttt{DbContext}. Figur~\ref{fig:tst-dt-betaling} viser træet for Betaling, som er det eneste sted, hvor modulerne kalder hinanden. \texttt{TaskService}, \texttt{RatingService} (Opgaver) og \texttt{RedemptionService} (Belønning) kalder Betaling gennem kontrakter, der alle ender i \texttt{LedgerService} og \texttt{PaymentsDbContext}.
+Backendens dependency tree er vist i figur~\ref{fig:tst-dt-users}--\ref{fig:tst-dt-belonning}. Det er ét samlet træ, men det er delt op efter epics, da et samlet diagram ville blive uoverskueligt. En streg betyder, at komponenten ovenover afhænger af komponenten nedenunder. Farverne angiver modulet: blå for Users, rød for Opgaver, grøn for Betaling og gul for Belønning. En komponent i et andet moduls farve er en afhængighed på tværs af modulerne.
+
+Alle moduler har samme lagdeling: \texttt{Endpoints} $\rightarrow$ \texttt{Handler} $\rightarrow$ \texttt{Service} $\rightarrow$ \texttt{DbContext}. Users (figur~\ref{fig:tst-dt-users}) er en selvstændig gren uden forbindelse til de andre moduler. I Opgaver (figur~\ref{fig:tst-dt-opgaver}) og Belønning (figur~\ref{fig:tst-dt-belonning}) kalder \texttt{TaskService}, \texttt{RatingService} og \texttt{RedemptionService} Betaling gennem kontrakter. Betaling (figur~\ref{fig:tst-dt-betaling}) er derfor det eneste sted, hvor modulerne kalder hinanden, og alle kontrakterne ender i \texttt{LedgerService} og \texttt{PaymentsDbContext}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{IMG/BILAG/Test/dt-users.png}
+    \caption{Dependency tree for Users (Epic 1).}
+    \label{fig:tst-dt-users}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/dt-opgaver.png}
+    \caption{Dependency tree for Opgaver (Epic 2).}
+    \label{fig:tst-dt-opgaver}
+\end{figure}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{IMG/BILAG/Test/dt-betaling.png}
-    \caption{Dependency tree for Betaling. Røde og gule komponenter tilhører henholdsvis Opgaver og Belønning.}
+    \caption{Dependency tree for Betaling (Epic 3).}
     \label{fig:tst-dt-betaling}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{IMG/BILAG/Test/dt-belonning.png}
+    \caption{Dependency tree for Belønning (Epic 4).}
+    \label{fig:tst-dt-belonning}
 \end{figure}
 
 Echo er integreret \textbf{bottom-up}~\cite{myers-art-of-testing}. Opgaver og Belønning kan ikke flytte værdi, før Betaling virker, så de nederste lag afprøves først, og testene ovenover bygger på dem. Testene fungerer selv som drivers ved at kalde en service eller kontrakt direkte. Tabel~\ref{tab:tst-integration} viser rækkefølgen for udsnittet i figur~\ref{fig:tst-dt-betaling}.
