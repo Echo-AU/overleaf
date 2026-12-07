@@ -1,0 +1,113 @@
+% =====================================================================
+% Fælles preamble og forside for guiderne i BILAG/GUIDES.
+% Bruges med \input{BILAG/GUIDES/guide-preamble} lige efter \documentclass.
+% Før \input skal \guidetitel være defineret, fx:
+%   \newcommand{\guidetitel}{Bilag D - Guide til visning af Excalidraw-filer}
+% =====================================================================
+
+% --- Core Layout & Language ---
+\usepackage[danish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage[shortlabels]{enumitem}
+\usepackage{mdframed}
+\usepackage{hyperref}
+\usepackage{url}
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% --- Layout som i de øvrige bilag ---
+\setcounter{tocdepth}{2}
+\pagestyle{fancy}
+\fancyhf{}
+\rfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setcounter{secnumdepth}{0}
+
+% --- Hjælpekommandoer til guiderne ---
+% Knap eller menupunkt man skal klikke på, fx \knap{Install}
+\newcommand{\knap}[1]{\fcolorbox{gray!70}{gray!12}{\small\textsf{#1}}}
+% Tastaturgenvej, fx \tast{Ctrl+O}
+\newcommand{\tast}[1]{\fcolorbox{gray!70}{white}{\small\texttt{#1}}}
+% Fil- eller mappenavn
+\newcommand{\fil}[1]{\texttt{#1}}
+
+% Tip- og advarselsbokse
+\newmdenv[
+    linecolor=blue!60,
+    backgroundcolor=blue!6,
+    linewidth=1pt,
+    innertopmargin=6pt,
+    innerbottommargin=6pt,
+    skipabove=8pt,
+    skipbelow=8pt
+]{tipboks}
+\newmdenv[
+    linecolor=orange!80!black,
+    backgroundcolor=orange!8,
+    linewidth=1pt,
+    innertopmargin=6pt,
+    innerbottommargin=6pt,
+    skipabove=8pt,
+    skipbelow=8pt
+]{advarselboks}
+\newcommand{\tip}[1]{\begin{tipboks}\textbf{Tip:} #1\end{tipboks}}
+\newcommand{\advarsel}[1]{\begin{advarselboks}\textbf{Bemærk:} #1\end{advarselboks}}
+
+% Skærmbillede. Findes filen ikke endnu, vises en ramme med en beskrivelse
+% af, hvad billedet skal vise, så dokumentet altid kan kompileres.
+%   \skaermbillede[bredde]{sti/til/billede.png}{Caption}{Hvad billedet skal vise}
+\newcommand{\skaermbillede}[4][0.9]{%
+    \begin{figure}[H]
+        \centering
+        \edef\skbsti{#2}% udfold fx \billedmappe til den egentlige sti
+        \IfFileExists{\skbsti}{%
+            \includegraphics[width=#1\linewidth]{\skbsti}%
+        }{%
+            \fcolorbox{red!70}{red!4}{\parbox{0.85\linewidth}{\centering
+                \vspace{1.2cm}
+                \textbf{\color{red!70!black}Skærmbillede mangler}\\[4pt]
+                \small\texttt{\expandafter\detokenize\expandafter{\skbsti}}\\[6pt]
+                \footnotesize #4
+                \vspace{1.2cm}}}%
+        }
+        \caption{#3}
+    \end{figure}%
+}
+
+% --- Forside (samme opbygning som de øvrige bilag) ---
+\title{
+    \vspace*{2cm}
+    \textbf{Echo}\\
+    \vspace{0.5cm}
+    \guidetitel
+}
+\author{Group: 45}
+\date{mm dd, 2026\\
+    \vspace{2cm}
+    \textbf{Group Members}\\
+    \vspace{0.5cm}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Name} & \textbf{Student Number} \\
+        \hline
+        Lasse Fink Hansen & 202306755 \\
+        \hline
+        Rene Sand Schumacher & 202305367 \\
+        \hline
+        Simon Bøjgård Nowack & 202308256 \\
+        \hline
+    \end{tabular}
+}

@@ -1,0 +1,126 @@
+% =====================================================================
+% Fælles indhold for draw.io-guiderne (Bilag F og Bilag G).
+% Indsættes med \input{BILAG/GUIDES/guide-drawio-body} efter \begin{document}.
+% Forventer at wrapperen har defineret:
+%   \bilagmappe   - navnet på bilagets mappe, fx "Bilag F - Arkitektur"
+%   \eksempelfil  - en fil der bruges som eksempel i guiden
+%   \filoversigt  - afsnit med oversigt over bilagets .drawio-filer
+% =====================================================================
+
+% Skærmbilleder deles af begge guider (stien er relativ til projektets rod)
+\newcommand{\billedmappe}{IMG/BILAG/GUIDES/drawio}
+
+\maketitle
+\newpage
+\tableofcontents
+\newpage
+
+\section{Indledning}
+Diagrammerne i dette bilag er tegnet i værktøjet draw.io (også kendt som diagrams.net). Diagrammerne er vist som billeder i bilagets PDF, men de originale tegninger er også vedlagt som filer med endelsen \fil{.drawio}. Ved at åbne de originale filer kan man zoome ind på detaljer, som kan være svære at læse i PDF'en, fx i store sekvens- og klassediagrammer.\newline
+
+En \fil{.drawio}-fil kan ikke åbnes ved at dobbeltklikke på den, medmindre man har draw.io installeret. Denne guide beskriver to måder at åbne filerne på:
+
+\begin{enumerate}
+    \item \textbf{I Visual Studio Code} med udvidelsen \textit{Draw.io Integration}. Denne metode egner sig, hvis man allerede bruger VS Code, og gør det nemt at skifte mellem mange filer.
+    \item \textbf{I browseren} på \url{https://app.diagrams.net}. Denne metode kræver ingen installation.
+\end{enumerate}
+
+Begge metoder er gratis og kræver ikke, at man opretter en konto.
+
+\advarsel{Flere af filerne indeholder mere end én side, fx et diagram for både frontend og backend. Siderne vælges med fanerne nederst i vinduet. Husk at kigge efter dem, når en fil er åbnet.}
+
+\filoversigt
+
+\newpage
+%======================================================================
+\section{Metode 1: Visual Studio Code}
+Visual Studio Code (VS Code) kan vise \fil{.drawio}-filer direkte i editoren, når udvidelsen \textit{Draw.io Integration} er installeret. Har man ikke VS Code, kan det hentes gratis på \url{https://code.visualstudio.com}.
+
+\subsection{Trin 1: Installér udvidelsen}
+\begin{enumerate}
+    \item Åbn VS Code.
+    \item Åbn panelet \textit{Extensions} ved at klikke på ikonet med de fire firkanter i venstre side eller trykke \tast{Ctrl+Shift+X} (\tast{Cmd+Shift+X} på Mac).
+    \item Skriv \texttt{Draw.io Integration} i søgefeltet.
+    \item Vælg udvidelsen \textbf{Draw.io Integration} udgivet af \textbf{Henning Dieterichs}, og klik på \knap{Install}.
+\end{enumerate}
+
+\skaermbillede{\billedmappe/vscode-1-extension.png}
+    {Installation af udvidelsen Draw.io Integration i VS Code}
+    {Extensions-panelet med søgningen ``Draw.io Integration''. Markér ikonet for Extensions, udvidelsen fra Henning Dieterichs og knappen Install.}
+
+\subsection{Trin 2: Åbn mappen med bilaget}
+\begin{enumerate}
+    \item Klik på \knap{File} $\rightarrow$ \knap{Open Folder\dots} i menuen øverst.
+    \item Vælg mappen \fil{\bilagmappe}, og klik på \knap{Select Folder}.
+    \item Hvis VS Code spørger, om du stoler på forfatterne af filerne, kan du vælge \knap{Yes, I trust the authors}. Filerne indeholder kun diagrammer og ingen kode.
+\end{enumerate}
+
+Mappens filer vises nu i panelet \textit{Explorer} i venstre side.
+
+\skaermbillede{\billedmappe/vscode-2-open-folder.png}
+    {Bilagets mappe åbnet i VS Code}
+    {Explorer-panelet med bilagets mappe foldet ud, så .drawio-filerne kan ses.}
+
+\subsection{Trin 3: Åbn et diagram}
+Klik på en af \fil{.drawio}-filerne, fx \fil{\eksempelfil}. Filen åbnes som et diagram i en ny fane.
+
+\skaermbillede{\billedmappe/vscode-3-diagram.png}
+    {En draw.io-fil vist i VS Code}
+    {Et diagram åbnet i VS Code. Markér filen i Explorer og fanerne med sidenavne nederst i diagrammet.}
+
+\tip{Vises filen som tekst (XML) i stedet for et diagram, kan du højreklikke på filen i Explorer, vælge \knap{Open With\dots} og derefter \knap{Draw.io}.}
+
+\subsection{Trin 4: Navigér i diagrammet}
+\begin{itemize}
+    \item \textbf{Skift side:} Klik på fanerne nederst i diagrammet.
+    \item \textbf{Zoom:} Hold \tast{Ctrl} nede, og scroll med musehjulet.
+    \item \textbf{Flyt rundt:} Scroll, eller hold \tast{Mellemrum} nede, og træk med musen.
+    \item \textbf{Vis hele diagrammet:} Tryk \tast{Ctrl+Shift+H}.
+\end{itemize}
+
+\advarsel{Diagrammerne kan redigeres i VS Code. Gem ikke ændringer, når du lukker filen (vælg \knap{Don't Save}), så de vedlagte filer forbliver uændrede.}
+
+\newpage
+%======================================================================
+\section{Metode 2: Browseren}
+draw.io kan bruges direkte i browseren uden installation. Når filen åbnes fra computeren, indlæses den lokalt i browseren og gemmes ikke i skyen.
+
+\subsection{Trin 1: Gå til diagrams.net}
+Åbn \url{https://app.diagrams.net} i en browser, fx Chrome, Edge eller Firefox. Første gang siden åbnes, vises en dialog, hvor man vælger, hvor diagrammer skal gemmes.
+
+\begin{enumerate}
+    \item Vælg \knap{Device} (\textit{Enhed}), så filerne læses fra din egen computer.
+    \item Klik på \knap{Open Existing Diagram}.
+\end{enumerate}
+
+\skaermbillede{\billedmappe/browser-1-forside.png}
+    {Startdialogen på app.diagrams.net}
+    {Startdialogen. Markér valget Device og knappen Open Existing Diagram.}
+
+\tip{Åbner siden direkte med et tomt diagram i stedet for startdialogen, kan filen åbnes via menuen \knap{File} $\rightarrow$ \knap{Open from} $\rightarrow$ \knap{Device\dots}.}
+
+\subsection{Trin 2: Vælg filen}
+Find mappen \fil{\bilagmappe} i filvælgeren, vælg en \fil{.drawio}-fil, og klik på \knap{Åbn}.
+
+\skaermbillede{\billedmappe/browser-2-vaelg-fil.png}
+    {Valg af fil i Windows' filvælger}
+    {Filvælgeren med bilagets mappe åben. Markér en .drawio-fil og knappen Åbn.}
+
+\tip{Du kan også trække en \fil{.drawio}-fil fra Stifinder direkte ind i browservinduet.}
+
+\subsection{Trin 3: Navigér i diagrammet}
+Diagrammet vises nu i editoren.
+
+\skaermbillede{\billedmappe/browser-3-diagram.png}
+    {En draw.io-fil vist i browseren}
+    {Et diagram åbnet på app.diagrams.net. Markér fanerne med sidenavne nederst og zoom-knapperne i værktøjslinjen.}
+
+Navigationen fungerer på samme måde som i VS Code:
+\begin{itemize}
+    \item \textbf{Skift side:} Klik på fanerne nederst i vinduet.
+    \item \textbf{Zoom:} Hold \tast{Ctrl} nede, og scroll med musehjulet, eller brug zoom-knapperne i værktøjslinjen øverst.
+    \item \textbf{Flyt rundt:} Scroll, eller hold \tast{Mellemrum} nede, og træk med musen.
+    \item \textbf{Vis hele diagrammet:} Tryk \tast{Ctrl+Shift+H}.
+\end{itemize}
+
+\advarsel{Ændringer i browseren gemmes ikke automatisk i den vedlagte fil. Luk fanen uden at gemme, så filen forbliver uændret.}

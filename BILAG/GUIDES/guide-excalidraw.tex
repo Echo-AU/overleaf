@@ -1,0 +1,153 @@
+\documentclass[12pt,a4paper]{article}
+\newcommand{\guidetitel}{Bilag D - Guide til visning af Excalidraw-filer}
+\input{BILAG/GUIDES/guide-preamble}
+
+% Skærmbilleder lægges i denne mappe (stien er relativ til projektets rod)
+\newcommand{\billedmappe}{IMG/BILAG/GUIDES/excalidraw}
+
+\begin{document}
+
+\maketitle
+\newpage
+\tableofcontents
+\newpage
+
+\section{Indledning}
+UI-mockupene i Bilag D er tegnet i værktøjet Excalidraw. Billeder af mockupene findes i \fil{UI Mocks.pdf}, men de originale tegninger er også vedlagt i mappen \fil{excalidraw/} som filer med endelsen \fil{.excalidraw}. Ved at åbne de originale filer kan man zoome ind på detaljer og se hele tegnefladen, herunder de noter og kladder, der ikke er medtaget i PDF'en.\newline
+
+En \fil{.excalidraw}-fil kan ikke åbnes ved at dobbeltklikke på den, da den kræver Excalidraw for at blive vist som en tegning. Denne guide beskriver to måder at åbne filerne på:
+
+\begin{enumerate}
+    \item \textbf{I Visual Studio Code} med udvidelsen \textit{Excalidraw}. Denne metode egner sig, hvis man allerede bruger VS Code, og gør det nemt at skifte mellem filerne.
+    \item \textbf{I browseren} på \url{https://excalidraw.com}. Denne metode kræver ingen installation.
+\end{enumerate}
+
+Begge metoder er gratis og kræver ikke, at man opretter en konto.
+
+\subsection{Oversigt over filerne}
+Tabel~\ref{tab:excalidraw-filer} viser de vedlagte filer i mappen \fil{excalidraw/}.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|P{5cm}|X|}
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Fil} & \textbf{Indhold} \\
+        \hline
+        \fil{shell.excalidraw} & Applikationens Shell med sidemenu for hver af de tre kontotyper. \\
+        \hline
+        \fil{konto-profil.excalidraw} & Log ind, opret konto og profilsider. \\
+        \hline
+        \fil{con-req.excalidraw} & Views for en Peer i rollerne som Contributor og Requester, fx \textit{Find opgaver}, \textit{Mine opgaver} og opgavedetaljer. \\
+        \hline
+        \fil{org.excalidraw} & Views for en Organization, herunder opgaver og saldo og historik. \\
+        \hline
+        \fil{reward.excalidraw} & Views for en Reward Partner, herunder belønninger og historik. \\
+        \hline
+        \fil{img.excalidraw} & Detaljevisning af en belønning. \\
+        \hline
+        \fil{epics.excalidraw} & Tidlig opdeling af platformens funktionalitet i epics. \\
+        \hline
+        \fil{mock-draft/} & Tidlige kladder af mockupene (belønninger, konto og opgaver), som de endelige mockups bygger videre på. \\
+        \hline
+    \end{tabularx}
+    \caption{Vedlagte Excalidraw-filer}
+    \label{tab:excalidraw-filer}
+\end{table}
+
+\newpage
+%======================================================================
+\section{Metode 1: Visual Studio Code}
+Visual Studio Code (VS Code) kan vise \fil{.excalidraw}-filer direkte i editoren, når udvidelsen \textit{Excalidraw} er installeret. Har man ikke VS Code, kan det hentes gratis på \url{https://code.visualstudio.com}.
+
+\subsection{Trin 1: Installér udvidelsen}
+\begin{enumerate}
+    \item Åbn VS Code.
+    \item Åbn panelet \textit{Extensions} ved at klikke på ikonet med de fire firkanter i venstre side eller trykke \tast{Ctrl+Shift+X} (\tast{Cmd+Shift+X} på Mac).
+    \item Skriv \texttt{Excalidraw} i søgefeltet.
+    \item Vælg udvidelsen \textbf{Excalidraw} udgivet af \textbf{pomdtr}, og klik på \knap{Install}.
+\end{enumerate}
+
+\skaermbillede{\billedmappe/vscode-1-extension.png}
+    {Installation af udvidelsen Excalidraw i VS Code}
+    {Extensions-panelet med søgningen ``Excalidraw''. Markér ikonet for Extensions, udvidelsen fra pomdtr og knappen Install.}
+
+\subsection{Trin 2: Åbn mappen med bilaget}
+\begin{enumerate}
+    \item Klik på \knap{File} $\rightarrow$ \knap{Open Folder\dots} i menuen øverst.
+    \item Vælg mappen \fil{Bilag D - Analyse}, og klik på \knap{Select Folder}.
+    \item Hvis VS Code spørger, om du stoler på forfatterne af filerne, kan du vælge \knap{Yes, I trust the authors}. Filerne indeholder kun tegninger og ingen kode.
+\end{enumerate}
+
+Mappens filer vises nu i panelet \textit{Explorer} i venstre side.
+
+\skaermbillede{\billedmappe/vscode-2-open-folder.png}
+    {Bilagets mappe åbnet i VS Code}
+    {Explorer-panelet med mappen excalidraw/ foldet ud, så .excalidraw-filerne kan ses.}
+
+\subsection{Trin 3: Åbn en tegning}
+Klik på en af filerne i mappen \fil{excalidraw/}, fx \fil{shell.excalidraw}. Filen åbnes som en tegning i en ny fane.
+
+\skaermbillede{\billedmappe/vscode-3-tegning.png}
+    {En Excalidraw-fil vist i VS Code}
+    {shell.excalidraw åbnet i VS Code, hvor tegningen fylder editoren. Markér filen i Explorer og fanen øverst.}
+
+\tip{Vises filen som tekst (JSON) i stedet for en tegning, kan du højreklikke på filen i Explorer, vælge \knap{Open With\dots} og derefter \knap{Excalidraw}.}
+
+\subsection{Trin 4: Navigér i tegningen}
+\begin{itemize}
+    \item \textbf{Zoom:} Hold \tast{Ctrl} nede, og scroll med musehjulet.
+    \item \textbf{Flyt rundt:} Scroll for at bevæge dig op og ned, eller hold \tast{Mellemrum} nede, og træk med musen.
+    \item \textbf{Vis hele tegningen:} Tryk \tast{Shift+1}.
+\end{itemize}
+
+\advarsel{Tegningerne kan redigeres i VS Code. Gem ikke ændringer, når du lukker filen (vælg \knap{Don't Save}), så de vedlagte filer forbliver uændrede.}
+
+\newpage
+%======================================================================
+\section{Metode 2: Browseren}
+Excalidraw kan bruges direkte i browseren uden installation. Filen indlæses lokalt i browseren og bliver ikke delt med andre, medmindre man selv vælger at dele den.
+
+\subsection{Trin 1: Gå til Excalidraw}
+Åbn \url{https://excalidraw.com} i en browser, fx Chrome, Edge eller Firefox. Siden åbner med en tom tegneflade.
+
+\skaermbillede{\billedmappe/browser-1-forside.png}
+    {Excalidraw åbnet i browseren}
+    {excalidraw.com med en tom tegneflade. Markér menuknappen (de tre streger) øverst til venstre.}
+
+\subsection{Trin 2: Åbn filen}
+\begin{enumerate}
+    \item Klik på menuknappen med de tre streger øverst til venstre.
+    \item Vælg \knap{Open} (eller tryk \tast{Ctrl+O}).
+    \item Indeholder tegnefladen allerede noget, advarer Excalidraw om, at indholdet bliver erstattet. Bekræft for at fortsætte.
+    \item Find mappen \fil{Bilag D - Analyse/excalidraw/}, vælg en fil, og klik på \knap{Åbn}.
+\end{enumerate}
+
+\skaermbillede{\billedmappe/browser-2-menu-open.png}
+    {Menuen i Excalidraw med punktet Open}
+    {Menuen foldet ud. Markér punktet Open.}
+
+\skaermbillede{\billedmappe/browser-3-vaelg-fil.png}
+    {Valg af fil i Windows' filvælger}
+    {Filvælgeren med mappen excalidraw/ åben. Markér en .excalidraw-fil og knappen Åbn.}
+
+\tip{Du kan også trække en \fil{.excalidraw}-fil fra Stifinder direkte ind i browservinduet.}
+
+\subsection{Trin 3: Navigér i tegningen}
+Tegningen vises nu på tegnefladen.
+
+\skaermbillede{\billedmappe/browser-4-tegning.png}
+    {En Excalidraw-fil vist i browseren}
+    {En af tegningerne åbnet på excalidraw.com, hvor hele tegningen er synlig.}
+
+Navigationen fungerer på samme måde som i VS Code:
+\begin{itemize}
+    \item \textbf{Zoom:} Hold \tast{Ctrl} nede, og scroll med musehjulet, eller brug knapperne \knap{-} og \knap{+} nederst til venstre.
+    \item \textbf{Flyt rundt:} Scroll, eller hold \tast{Mellemrum} nede, og træk med musen.
+    \item \textbf{Vis hele tegningen:} Tryk \tast{Shift+1}.
+\end{itemize}
+
+\advarsel{Excalidraw husker den seneste tegning i browseren. Åbner du en anden fil, erstattes den forrige tegning på tegnefladen, men den vedlagte fil på din computer ændres ikke.}
+
+\end{document}

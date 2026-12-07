@@ -1,0 +1,30 @@
+\documentclass[12pt,a4paper]{article}
+\newcommand{\guidetitel}{Bilag G - Guide til visning af draw.io-filer}
+\input{BILAG/GUIDES/guide-preamble}
+
+\newcommand{\bilagmappe}{Bilag G - Design}
+\newcommand{\eksempelfil}{ER.drawio}
+
+\newcommand{\filoversigt}{%
+\subsection{Oversigt over filerne}
+Tabel~\ref{tab:drawio-filer-G} viser de vedlagte \fil{.drawio}-filer i bilaget.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|P{5cm}|X|}
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Fil} & \textbf{Indhold} \\
+        \hline
+        \fil{ER.drawio} & ER-diagram over Echos database med tabeller, attributter og relationer for modulerne Users, Tasks, Payments og Rewards. \\
+        \hline
+    \end{tabularx}
+    \caption{Vedlagte draw.io-filer}
+    \label{tab:drawio-filer-G}
+\end{table}
+}
+
+\begin{document}
+\input{BILAG/GUIDES/guide-drawio-body}
+\end{document}

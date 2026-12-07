@@ -1,0 +1,36 @@
+\documentclass[12pt,a4paper]{article}
+\newcommand{\guidetitel}{Bilag F - Guide til visning af draw.io-filer}
+\input{BILAG/GUIDES/guide-preamble}
+
+\newcommand{\bilagmappe}{Bilag F - Arkitektur}
+\newcommand{\eksempelfil}{US5\_Klassediagram.drawio}
+
+\newcommand{\filoversigt}{%
+\subsection{Oversigt over filerne}
+Diagrammerne ligger i mappen \fil{Applikationsmodeller/}, der har en undermappe for hver user story (fx \fil{US5/}). Hver undermappe er opbygget på samme måde, som vist i tabel~\ref{tab:drawio-filer-F}.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|P{5.6cm}|X|}
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Fil eller mappe} & \textbf{Indhold} \\
+        \hline
+        \fil{USx\_Systemsekvensdiagram.drawio} & Systemsekvensdiagram for user storyen, hvor systemet betragtes som en sort boks. \\
+        \hline
+        \fil{USx\_Klassediagram.drawio} & Klassediagrammer for user storyen. Filen har en side for frontend og en side for backend. \\
+        \hline
+        \fil{FE/} & Sekvensdiagrammer for frontend, et pr. operation i user storyen. \\
+        \hline
+        \fil{BE/} & Sekvensdiagrammer for backend, et pr. operation i user storyen. \\
+        \hline
+    \end{tabularx}
+    \caption{Opbygning af en mappe med applikationsmodeller}
+    \label{tab:drawio-filer-F}
+\end{table}
+}
+
+\begin{document}
+\input{BILAG/GUIDES/guide-drawio-body}
+\end{document}
