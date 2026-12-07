@@ -1,7 +1,11 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Arkitektur} % Logical View 
-Dette afsnit beskriver Echos softwarearkitektur, altså de overordnede strukturer, systemet er bygget op af, og hvordan de hænger sammen. Arkitekturen skal sikre, at kravene fra de tidligere beskrevne Epics og user stories kan realiseres i et system, der er til at vedligeholde og udvide. Arkitekturen beskrives fra flere perspektiver, der hver især belyser forskellige aspekter af systemet. Først beskrives systemets logiske opbygning med udgangspunkt i domænemodellen.
+Dette afsnit beskriver Echos softwarearkitektur, altså de overordnede strukturer, systemet er bygget op af, og hvordan de hænger sammen. Arkitekturen skal sikre, at kravene fra de tidligere beskrevne epics og user stories kan realiseres i et system, der er til at vedligeholde og udvide.
 \subsection{Logical view}
+Logical view beskriver systemets funktionalitet set fra brugerens perspektiv, og hvordan den er fordelt på centrale begreber, ansvarsområder og deres indbyrdes relationer.\\
+
+I rapporten gennemgås større dele af arbejdet med Epic 1, som omhandler brugerdomænet. Det dækker de funktioner, der gør det muligt at oprette og anvende brugere i Echo, herunder samtlige roller, som systemet skal kunne håndtere. Hvor det er vurderet relevant, er funktionaliteten for en user story delt op i flere systemsekvensdiagrammer og code-level sekvensdiagrammer, mens det udfyldte klassediagram indeholder samtlige klasser og metoder. En tilsvarende detaljeret gennemgang for de øvrige user stories findes i bilag → projekt → arkitektur for de resterende epics.
+
 \subsubsection{Domænemodel}
 For at sikre, at softwaren afspejler virkeligheden, den skal understøtte, udarbejdes en domænemodel. På den måde dannes et overblik over Echos domæne som helhed og den giver arkitekturen en stabil kerne at bygge omkring:
 
@@ -25,9 +29,122 @@ Bemærkelsesværdigt er generaliseringen Bruger, som har specialiseringerne Orga
 
 Den tydelige opdeling gør det muligt at udvikle og vedligeholde domænerne relativt uafhængigt af hinanden, og den sikrer sammenhæng mellem kravene og koden. Modellen bruges i de følgende afsnit som udgangspunkt for at beskrive systemets moduler og klasser mere detaljeret.
 
-% Systemsevkensdiagrammer
+\subsubsection{Systemsekvensdiagrammer}
 
-% Applikationsmodeller
+Nedenstående figurer viser de to systemsekvensdiagrammer, der tilsammen udgør user story 1: Brugerregistrering og verificering af email:
 
-% SSD 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US01/ssd-1.png}
+    \caption{Systemsekvensdiagram (Registrer som <rolle>)}
+    \label{fig:us01-ssd1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US01/ssd-2.png}
+    \caption{Systemsekvensdiagram (Verificér email)}
+    \label{fig:us01-ssd2}
+\end{figure}
+
+Systemsekvensdiagrammerne indeholder livliner for aktører og CPU'er, og deres interaktioner udpensles. For alle systemsekvensdiagrammer i projektet er der 4 livliner, som altid er inkluderet: Bruger (primær aktør), Client (frontend), Server (backend) og database. På figur \ref{fig:us01-ssd1} er der tilføjet en ekstra livline: systemets eksterne system\footnote{Livlinen er markeret rød for at indikere, at det er en del af systemet, som gruppen ikke selv har udviklet - dette er et gennemgående tema for alle diagrammer relateret til arkitekturen} "Resend", et email API, der agerer supporting actor for denne user story - Den er med andre ord nødvendig for at gennemføre flowet.\\
+
+Systemet håndterer fejl, der opstår, når serveren eller databasen er utilgængelig. Disse fejl er dog ikke vist i diagrammerne, fordi det er en fælles prækondition for alle user stories, at serveren og databasen er tilgængelige.
+
+\subsubsection{Applikationsmodeller}
+
+Systemsekvensdiagrammerne viser dog ikke, hvordan de enkelte dele løser opgaven internt. Det gør applikationsmodellerne, som åbner Client og Server og viser, hvilke klasser der indgår, og hvordan de samarbejder om at gennemføre flowet. Applikationsmodellerne består af klassediagrammer og sekvensdiagrammer for henholdsvis frontend og backend, og de bygger videre på domænemodellen og de interaktioner, der er vist i systemsekvensdiagrammerne. Først laves et diagram over de konceptuele klasser, der kunne tænkes at være nødvendige:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US01/be-tomtklassediagram.png}
+    \caption{Konceptuelt klassediagram (backend) -- US-01}
+    \label{fig:us01-tomtklassediagram-backend}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US01/fe-tomtklassediagram.png}
+    \caption{Konceptuelt klassediagram (frontend) -- US-01}
+    \label{fig:us01-tomtklassediagram-frontend}
+\end{figure}
+
+Disse klasser får hver sin livline i de respektive CPU sekvensdiagrammer\footnote{HttpClient får ikke en livline i sekvensdiagrammerne, da det er indforstået, at al kommunikation mellem frontend og backend foregår via HTTP-forespørgsler}, hvor interaktionerne beskrives som metoder, der bliver en del af source code:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US01/be-sekvensdiagram1.png}
+    \caption{Backend sekvensdiagram (Registrer som <rolle>) -- US-01}
+    \label{fig:us01-sekvensdiagram-backend1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US01/be-sekvensdiagram2.png}
+    \caption{Backend sekvensdiagram (Verificér email) -- US-01}
+    \label{fig:us01-sekvensdiagram-backend2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US01/fe-sekvensdiagram1.png}
+    \caption{Frontend sekvensdiagram (Registrer som <rolle>) -- US-01}
+    \label{fig:us01-sekvensdiagram-frontend1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US01/fe-sekvensdiagram2.png}
+    \caption{Frontend sekvensdiagram (Verificér email) -- US-01}
+    \label{fig:us01-sekvensdiagram-frontend2}
+\end{figure}
+
+Til sidst indsættes de fundne klasser og metoder i det udfyldte klassediagram. Her tilføjes også records (requests og commands), enums og interfaces de større klasser benytter sig af. I de udfyldte klassediagrammer for frontend er interfaces og enums udeladt og i stedet samlet i en separat tabel. På den måde holdes diagrammerne overskuelige, mens de mindre typer stadig er dokumenteret og nemme at slå op:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US01/be-klassediagram.png}
+    \caption{Backend klassediagram -- US-01}
+    \label{fig:us01-klassediagram-backend}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US01/fe-klassediagram.png}
+    \caption{Frontend klassediagram -- US-01}
+    \label{fig:us01-klassediagram-frontend}
+\end{figure}
+
+Den samme fremgangsmåde er fulgt for de øvrige user stories i Epic 1. Deres udfyldte klassediagrammer indeholder også klasser og metoder fra tidligere user stories, så det fremgår, hvordan de bygger videre på hinanden. I disse diagrammer er alle elementer, der er tilføjet i den pågældende user story, markeret med grønt. Da diagrammerne bygger videre på hinanden, samler klassediagrammerne for den sidste user story i en epic alle de klasser og metoder, der hører til den pågældende epic:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US02/be-klassediagram.png}
+    \caption{Backend klassediagram -- US-02}
+    \label{fig:us02-klassediagram-backend}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US02/fe-klassediagram.png}
+    \caption{Frontend klassediagram -- US-02}
+    \label{fig:us02-klassediagram-frontend}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US03/be-klassediagram.png}
+    \caption{Backend klassediagram -- US-03}
+    \label{fig:us03-klassediagram-backend}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{IMG/BILAG/Arkitektur/Epic1-Brugere/US03/fe-klassediagram.png}
+    \caption{Frontend klassediagram -- US-03}
+    \label{fig:us03-klassediagram-frontend}
+\end{figure}
+
+Arkitekturafsnittet har vist, hvordan kravene i Echo omsættes trin for trin fra domæne til kode. Domænemodellen deler Echo op i fire domæneområder, der svarer til projektets epics, og den danner den stabile kerne, som de øvrige modeller bygger på. Med Epic 1 som eksempel er det vist, hvordan systemsekvensdiagrammerne fastlægger samspillet mellem aktøren og systemets komponenter, og hvordan applikationsmodellerne derefter viser den interne struktur.\\
+
 \end{document}

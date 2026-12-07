@@ -6,7 +6,7 @@ Til kravspecifikationen har gruppen anvendt Scrums Epics \& User Stories. De ikk
 
 \subsubsection{Aktør-kontekst diagram}
 Følgende tabel beskriver systemets forskellige aktører [Peer, Organization, Reward Partner]. Her skal en Peer anses som en rolle, der kan påtage sig to forskellige funktioner - enten som bidragsyder eller som bidragsanmoder. \textbf{User} bruges som samlet betegnelse for alle aktører, og den, der har oprettet en opgave eller aktivitet, kaldes \textbf{Poster}.
-
+%TC:ignore
 \begin{table}[H]
     \centering
     \begin{tabularx}{\textwidth}{|l|X|}
@@ -25,7 +25,7 @@ Følgende tabel beskriver systemets forskellige aktører [Peer, Organization, Re
     \caption{Aktører og deres roller}
     \label{tab:ac-diagram}
 \end{table}
-
+%TC:endignore
 
 \subsubsection{Epics}
 Følgende Epics er opsat til at inddele udviklingen af projektet i:
@@ -186,7 +186,7 @@ Som \textbf{Peer} skal jeg kunne gennemse og indløse tilgængelige belønninger
 \newpage
 \subsection{FURPS+}
 FURPS+ anvendes som en overordnet prioritering af de ikke-funktionelle kvalitetsområder. Prioriteringen foretages på en skala fra 1-5, hvor 5 angiver den højeste betydning for projektets succes. For de fuldbyrdede begrundelser henvises til bilag $\rightarrow$ Kravspecifikation.
-
+%TC:ignore
 \begin{table}[H]
     \centering
     \begin{tabularx}{\textwidth}{|l|c|X|}
@@ -210,11 +210,12 @@ FURPS+ anvendes som en overordnet prioritering af de ikke-funktionelle kvalitets
     \caption{FURPS+ prioritering for Echo}
     \label{tab:furps}
 \end{table}
-
+%TC:endignore
 \newpage
 \subsection{MoSCoW}
 Tabellen nedenfor viser prioriteringen af user stories og ikke-funktionelle krav efter MoSCoW-modellen.
 
+%TC:ignore
 \begin{table}[H]
     \centering
     \begin{tabularx}{\textwidth}{|X|X|X|X|}
@@ -277,6 +278,7 @@ Tabellen nedenfor viser prioriteringen af user stories og ikke-funktionelle krav
     \caption{MoSCoW-prioritering af user stories og ikke-funktionelle krav}
     \label{tab:moscow}
 \end{table}
+%TC:endignore
 
 \subsubsection{Brugergrænseflade}
 For at præcisere hvordan de funktionelle krav skal opleves af brugeren, har gruppen udarbejdet skitser af udvalgte skærmbilleder i Excalidraw. Skitserne er bevidst holdt simple og viser layout og placering af centrale elementer som lister, knapper og saldooversigter. Formålet er at skabe en fælles forståelse af platformens centrale områder, inden de implementeres. Da Usability er prioriteret højest i FURPS+ (tabel~\ref{tab:furps}), er skitserne desuden lavet med udgangspunkt i IFK2.1, så en ny bruger kan anvende siden uden introduktion.

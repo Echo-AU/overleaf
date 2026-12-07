@@ -85,10 +85,14 @@ Fem af de syv teknologiske risici (T1, T2, T5, T6 og T7) knytter sig direkte til
 
 % =====================================================================
 \subsection{Teknisk analyse}
+\textcolor{red}{OBS: Størstedelen skal være i bilag, men for nu ligger det hele her}\\
+
 Den tekniske analyse dækker fire domæner: systemarkitektur, backend, frontend og database. For hvert domæne er tre realistiske kandidater vurderet på en skala fra 1 (ekstremt dårligt) til 10 (enestående) ud fra vægtede kriterier, der er udledt af kravspecifikationen. Den samlede score for en kandidat er den vægtede sum af scorerne:
+%TC:ignore
 \[
     S_k = \sum_{i} w_i \cdot s_{i,k}
 \]
+%TC:endignore
 hvor $w_i$ er kriteriets vægt og $s_{i,k}$ er kandidatens score på kriteriet. Backend, frontend og database deler seks generelle kriterier, der tilsammen vægter 55\%: egnethed til projektet (20\%), maintainability (10\%), kompetencer i gruppen (10\%), performance (5\%), ecosystem/tooling (5\%) og fremtidig skalerbarhed (5\%). De resterende 45\% er domænespecifikke kriterier. Systemarkitekturen vurderes ud fra syv egne kriterier, da performance og tooling i højere grad afhænger af sprog og framework end af arkitekturen.\\
 
 Scorerne er gruppens kvalitative vurderinger, understøttet af dokumentation og kilder. Den vægtede score er derfor et værktøj til at gøre afvejningen gennemsigtig, ikke en eksakt måling, og hver beslutning fremhæver de kriterier, der afgør forskellen mellem kandidaterne.\\
@@ -109,6 +113,7 @@ Echo er en domænetung platform med flere brugerroller (Peers, Organizations og 
 
 Samtidig skal arkitekturen understøtte de ikke-funktionelle krav: Koden skal være testbar og bygget på SOLID-principper, og systemet skal være fejltolerant ved integrationer som afsendelse af emails eller eksterne betalinger. Endelig skal arkitekturen være realistisk at implementere og deploye inden for projektets tidsramme, uden at den arkitektoniske kompleksitet overskygger udviklingen af kernefunktionaliteten. Kravene er samlet i syv vægtede kriterier i tabel \ref{tab:v1-ark-kriterier}.
 
+%TC:ignore
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.25}
@@ -139,6 +144,7 @@ Samtidig skal arkitekturen understøtte de ikke-funktionelle krav: Koden skal v�
     \caption{Vurderingskriterier for valg af systemarkitektur}
     \label{tab:v1-ark-kriterier}
 \end{table}
+%TC:endignore
 
 \paragraph{Vurdering}
 \textbf{Transaktionssikkerhed og datakonsistens (20\%).} I både monolith og modular monolith afvikles alle domæner i samme proces mod en delt relationel database, hvilket gør det enkelt at anvende ACID-transaktioner. En overførsel af Karma Koins og et statusskift på en opgave kan gennemføres atomisk i én transaktion. I microservices er disse handlinger fordelt på separate services over netværket. Datakonsistens skal her håndteres med eventual consistency og mønstre som Saga, hvilket tilføjer betydelig kompleksitet og risiko for inkonsistente data ved netværksfejl.\\
@@ -165,6 +171,7 @@ Samtidig skal arkitekturen understøtte de ikke-funktionelle krav: Koden skal v�
 \paragraph{Scoring}
 Tabel \ref{tab:v1-ark-scoring} samler scorerne og den vægtede totalscore.
 
+%TC:ignore
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.2}
@@ -195,6 +202,7 @@ Tabel \ref{tab:v1-ark-scoring} samler scorerne og den vægtede totalscore.
     \caption{Scoring af arkitekturkandidater}
     \label{tab:v1-ark-scoring}
 \end{table}
+%TC:endignore
 
 \paragraph{Beslutning}
 Gruppen har valgt \textbf{Modular Monolith}, som opnår den højeste vægtede score (8,55) og fører med 1,70 point over den klassiske monolith (6,85) og 1,65 point over microservices (6,90). Forspringet skyldes ikke ét enkelt kriterium, men at Modular Monolith er den eneste kandidat uden en markant svaghed i de højest vægtede kriterier:
@@ -210,6 +218,7 @@ Valget har to konsekvenser, som skal håndteres i det videre arbejde. For det f�
 \subsubsection{Backend}
 Backenden skal håndtere forretningslogik, rollebaseret adgangskontrol, opgavestatus, betalinger, Karma Koins, rewards og ratings. Den skal sikre, at brugere kun kan udføre handlinger, de er autoriseret til, og at relaterede ændringer som saldo og transaktionshistorik sker i én transaktion. Desuden stilles der krav om API-responstider under 500 ms, sessionshåndtering med JWT, dokumenterede API'er og høj testdækning. Ud over de generelle kriterier vurderes kandidaterne derfor på authentication og sikkerhed (15\%), database- og transaktionsunderstøttelse (15\%), API-dokumentation og testbarhed (10\%) samt asynkrone processer (5\%).
 
+%TC:ignore
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.2}
@@ -246,6 +255,7 @@ Backenden skal håndtere forretningslogik, rollebaseret adgangskontrol, opgavest
     \caption{Scoring af backend-kandidater}
     \label{tab:v1-backend-scoring}
 \end{table}
+%TC:endignore
 
 Gruppen har valgt \textbf{ASP.NET Core med C\#}, som fører med 1,75 point over Node.js og 1,90 point over Go. ASP.NET Core scorer højest eller delt højest i otte af ti kriterier, og Go vinder kun performance og skalerbarhed, som tilsammen vægter 10\%. Forspringet er koncentreret i sikkerhed og data: ASP.NET Core Identity, JWT og policy-baseret autorisation er indbygget, Entity Framework Core giver transaktioner og migrations, og OpenAPI-dokumentation genereres af frameworket. Gruppens erfaring med C\# bidrager kun med 0,30 af de 1,75 point, så valget hviler primært på teknologiens egnethed.
 
@@ -253,6 +263,7 @@ Gruppen har valgt \textbf{ASP.NET Core med C\#}, som fører med 1,75 point over 
 \subsubsection{Frontend}
 Frontenden udvikles som en responsiv web-app, så Echo kan bruges på desktop, tablet og mobil uden separate klienter. Den skal understøtte mange formularer (konto, login, opgaver og rewards), navigation der afhænger af brugerens rolle, håndtering af loginstatus og saldo samt en sideindlæsning under 5 sekunder. Ud over de generelle kriterier vurderes kandidaterne derfor på responsivt design, formularer og routing, state management og API-integration, type safety og testbarhed samt komponentstruktur.
 
+%TC:ignore
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.2}
@@ -291,6 +302,7 @@ Frontenden udvikles som en responsiv web-app, så Echo kan bruges på desktop, t
     \caption{Scoring af frontend-kandidater}
     \label{tab:v1-frontend-scoring}
 \end{table}
+%TC:endignore
 
 Gruppen har valgt \textbf{Angular}, som fører med 0,95 point over React og 1,25 point over Vue. Forspringet kommer fra egnethed, formularer og routing, maintainability og type safety, hvor Angular leverer routing, typede formularer, route guards og dependency injection som en del af frameworket. Frontend er det domæne, hvor gruppens kompetencer er lavest, og Angular er valgt på trods af og ikke på grund af gruppens erfaring. Netop med begrænset erfaring er Angulars faste struktur en fordel, fordi gruppen ikke selv skal vælge biblioteker og fastlægge konventioner. Læringskurven håndteres med et tidligt proof of concept af et centralt flow, jf. risiko T2.
 
@@ -298,6 +310,7 @@ Gruppen har valgt \textbf{Angular}, som fører med 0,95 point over React og 1,25
 \subsubsection{Database}
 Databasen skal gemme brugere, roller, opgaver, tilbud, betalinger, Karma Koins, rewards, transaktionshistorik og ratings, som er stærkt forbundne. Den skal understøtte transaktioner og constraints, så saldo, opgavestatus og transaktioner aldrig ender i modstrid, og alle saldoændringer skal kunne spores. Ud over de generelle kriterier vurderes kandidaterne derfor på relationel integritet og transaktioner (15\%), datamodel-fit (10\%), auditability (10\%), søgning og filtrering (5\%) samt drift (5\%).
 
+%TC:ignore
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.2}
@@ -336,6 +349,7 @@ Databasen skal gemme brugere, roller, opgaver, tilbud, betalinger, Karma Koins, 
     \caption{Scoring af databasekandidater}
     \label{tab:v1-database-scoring}
 \end{table}
+%TC:endignore
 
 Gruppen har valgt \textbf{PostgreSQL}, som fører med 1,35 point over MySQL og 3,40 point over MongoDB og scorer højest eller delt højest i ti af elleve kriterier. MongoDB er fravalgt, fordi manglen på foreign keys og en EF Core-provider uden migrations og joins rammer netop integritet og sporbarhed. MySQL er et realistisk alternativ, men PostgreSQL har en mere moden EF Core-provider (Npgsql), transaktionel DDL, så en fejlet migration rulles helt tilbage, serialiserbar isolation ved samtidige saldoændringer og bedre understøttelse af JSON-data.
 
@@ -345,6 +359,7 @@ De fire valg danner en sammenhængende teknologistak. Det gennemgående krav er 
 
 Resultaterne er robuste: Det valgte alternativ fører med mindst 0,95 point i alle domæner, og forspringet skyldes primært egnethed og domænespecifikke kriterier frem for gruppens erfaring. Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
 
+%TC:ignore
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.3}
@@ -378,7 +393,7 @@ Resultaterne er robuste: Det valgte alternativ fører med mindst 0,95 point i al
     \caption{Projektets teknologivalg}
     \label{tab:v1-teknologivalg}
 \end{table}
-
+%TC:endignore
 % =====================================================================
 \subsection{UI/UX analyse}
 \label{sec:v1-uiux}

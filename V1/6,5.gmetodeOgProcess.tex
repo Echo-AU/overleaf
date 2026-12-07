@@ -1,34 +1,73 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Metode og proces}
 
-Dette afsnit beskriver kort, hvordan projektet er planlagt og styret, og hvilke metoder der er anvendt for at komme fra krav til dokumenteret og verificeret kode. Den fulde beskrivelse, herunder mødestruktur, samarbejdsaftale og arbejdsfordeling, findes i Bilag $\rightarrow$ Procesbeskrivelse.
-
 \subsection{Proces}
 
-\paragraph{Udviklingsmodel.}
-Projektet følger en hybrid udviklingsmodel, der kombinerer langsigtet planlægning med iterativ udvikling. Afleveringsfristen og semesterets milepæle ligger fast, og den overordnede tidsplan er derfor fastlagt i et Gantt-diagram. Omfanget og rækkefølgen af de enkelte User Stories kunne derimod ikke fastlægges præcist ved projektets start, og den daglige opgavehåndtering styres derfor via et digitalt Kanban-board. Opgaverne udledes af kravspecifikationen og flyttes gennem faste kolonner fra backlog til færdig implementering, så det til enhver tid er synligt, hvad det enkelte gruppemedlem arbejder på.
+Den fulde beskrivelse af projektets proces, herunder udviklingsmodel, planlægning, mødestruktur, arbejdsfordeling og samarbejdsaftale, findes i Bilag $\rightarrow$ Procesbeskrivelse.
+% Husk at oprette individuelle pdf'er for alle proces bilag
 
-\paragraph{Koordinering.}
-Gruppen afholder ugentlige statusmøder inspireret af Scrums standup-møder, hvor den tekniske udvikling synkroniseres, og hvor arkitektoniske problemstillinger drøftes og løses i fællesskab. Derudover afholdes ugentlige vejledermøder med en fast dagsorden, hvor forrige uges mål evalueres, og opgaverne for den kommende uge fastlægges.
+\subsection{Metoder}
 
-\paragraph{Arbejdsfordeling.}
-Gruppen består af tre medlemmer og arbejder uden formaliserede roller. I stedet har hvert gruppemedlem det fulde tekniske ejerskab over udvalgte User Stories og er ansvarlig for at implementere og teste funktionaliteten gennem alle systemets lag. Strukturen holder den organisatoriske overhead nede og giver en entydig ansvarsfordeling for den enkelte feature.
+Nedenfor uddybes de metoder, der har haft betydning for projektets tekniske udformning, samt begrundelsen for valget af dem. Yderligere beskrivelse findes i Bilag $\rightarrow$ Procesbeskrivelse.
 
-\paragraph{Prioritering.}
-For at sikre en realistisk eksekvering inden for tidsrammen er projektets MVP afgrænset til systemets Must-krav, jf. afsnittet Afgrænsning. Krav prioriteret som Should eller Could udgør en backlog, der implementeres i det omfang, tiden tillader det.
+\subsubsection{Accepttestspecifikation}
 
-\paragraph{Kvalitetssikring.}
-Kodebasen versionsstyres i GitHub, hvor main-branchen er beskyttet af et GitHub Ruleset. Direkte commits til main er blokeret, og ny funktionalitet udvikles på separate feature-branches, der integreres via en Pull Request. En Pull Request kræver godkendelse fra mindst ét andet gruppemedlem, og en CI-pipeline i GitHub Actions skal bygge og teste koden uden fejl, før den kan merges.
+Accepttestene er specificeret i Gherkin-syntaks. Gherkin beskriver testscenarier i naturligt sprog efter strukturen \textit{Givet--Når--Så}, hvor udgangssituationen, handlingen og det forventede resultat adskilles. Det gør scenarierne læsbare for både tekniske og ikke-tekniske personer, og de kan derfor anvendes til at afstemme forventningerne til en User Story før den implementeres. Udover dette er gruppen motiveret til at bruge Gherkin, da de har haft god erfaring med dette i tidligere projekter.\newline
 
-\subsection{Metode}
+Scenarierne er udledt af User Stories i kravspecifikationen og fungerer som acceptkriterier for den enkelte User Story. Arbejdet med scenarierne har derved præciseret kravene yderligere, da hvert scenarie tvinger gruppen til at tage stilling til konkrete udgangssituationer og forventede resultater, herunder edge cases som utilstrækkelig saldo.
 
-\paragraph{Accepttestspecifikation.}
-Acceptkriterierne for hver User Story er formuleret som scenarier i Gherkin-syntaks. Strukturen \textit{Givet--Når--Så} omsætter forretningskravene til testbare scenarier i naturligt sprog og danner grundlaget for accepttesten, jf. afsnittet Test.
+\subsubsection{Arkitektur og design}
 
-\paragraph{Arkitekturdokumentation.}
-Arkitekturen dokumenteres med en kombination af C4-modellen og N+1-modellen. Fra C4 anvendes udelukkende kontekstdiagrammet (C1), som viser systemets samspil med brugere og eksterne systemer. Container- og komponentniveauet (C2 og C3) er udeladt, da den interne struktur i stedet beskrives gennem N+1-modellens views: logical, process, deployment, data, security, implementation og development view.
+Arkitekturen dokumenteres med N+1-modellen, der er en udvidelse af Kruchtens 4+1-model. Modellen beskriver softwarearkitekturen fra flere perspektiver, der hver især adresserer en bestemt interessent eller problemstilling og danner en sammenhængende overgang fra arkitektur til kode. Dette er valgt grundet kendskab fra tidligere semestre og projekter.
 
-\paragraph{Fra arkitektur til design.}
-Applikationsmodellerne udarbejdes iterativt for hver User Story. Først skitseres kontrolflowet i et konceptuelt sekvensdiagram, og de nødvendige klasser identificeres i et klassediagram uden metoder. Herefter implementeres og verificeres funktionaliteten mod accepttestene, hvorefter diagrammerne opdateres, så de afspejler den faktiske kode. Den detaljerede fremgangsmåde findes i Bilag $\rightarrow$ Procesbeskrivelse.
+\paragraph{N+1.}
+Følgende views indgår i dokumentationen:
+
+\begin{description}
+    \item[Logical View:] Applikationsmodeller, der beskriver, hvordan systemet er gået fra arkitekturens koncept til den reelle implementering.
+    \item[Process View:] Processer og tråde, deres ansvar og samarbejde samt allokeringen af de logiske elementer.
+    \item[Deployment View:] Den fysiske udrulning til noder, kommunikationsprotokoller og orkestrering i Kubernetes.
+    \item[Data View:] Databaser, skemaer og dataflows i systemet.
+    \item[Security View:] Systemets sikkerhedsmekanismer, herunder autentifikation og autorisation.
+    \item[Implementation View:] Den reelle kildekode, dens organisering og de leverancer, der bygges fra den.
+    \item[Development View:] Den information, fremtidige udviklere har brug for til at opsætte udviklingsmiljøet.
+\end{description}
+
+\paragraph{Applikationsmodellering.}
+Overgangen fra arkitektur til design er foretaget gennem applikationsmodellering. Fremgangsmåden har været iterativ og har fulgt følgende trin for hver User Story:
+
+\begin{enumerate}
+    \item Et konceptuelt sekvensdiagram udarbejdes, der skitserer kontrolflowet i User Storyen.
+    \item De nødvendige klasser identificeres og placeres i et klassediagram uden metoder.
+    \item Funktionaliteten implementeres ud fra konceptet.
+    \item Sekvensdiagrammet opdateres med de faktiske metoder samt de lifelines og klasser, der er fundet nødvendige undervejs.
+    \item Klassediagrammet udfyldes, så det afspejler den reelle implementering.
+\end{enumerate}
+
+Trin 3 til 5 gentages, indtil funktionaliteten består accepttesten, og applikationsmodellen stemmer overens med den leverede kode.
+
+\paragraph{Architecture Decision Records.}
+Væsentlige arkitekturbeslutninger dokumenteres løbende som Architecture Decision Records (ADR). En ADR er et kort dokument, der beskriver én beslutning, begrundelsen for den og dens konsekvenser. Metoden er valgt, fordi flere gruppemedlemmer udvikler features parallelt, og beslutninger som eksempelvis opdelingen af backend i moduler påvirker hele kodebasen. ADR'erne gør det muligt at spore, hvorfor en løsning er valgt, og hvilke konsekvenser den har. Beslutningerne gennemgås i afsnittet Arkitektur.
+
+\subsubsection{Versionsstyring}
+
+Kodebasen versionsstyres i GitHub og er fordelt på tre repositories: et til backend, et til frontend og et GitOps-repository med systemets Kubernetes-konfiguration. Dette skyldes at alle gruppens medlemmer har rig erfaring med GitHub og ønsker at integrere projektet med GitHub actions. Derudover er GitHub støttet af en stor brugerbase, som gør fejlsøgning og research af andre kodebaser nemmere. \newline
+
+Al ny funktionalitet udvikles på separate feature-branches, og main-branchen er beskyttet af et GitHub Ruleset, der sikrer følgende:
+
+\begin{itemize}
+    \item Direkte commits til main er blokeret, og al kode integreres via en Pull Request.
+    \item En Pull Request skal godkendes af mindst ét andet gruppemedlem.
+    \item Alle automatiserede tests og byggeprocesser skal passere, før koden kan merges.
+\end{itemize}
+
+Rulesettet er versionsstyret som en fil i repositoriet, så beskyttelsen af main er dokumenteret sammen med koden.
+
+\subsubsection{CI/CD}
+
+Continuous Integration er implementeret med GitHub Actions. Ved hver Pull Request og push til main bygges backend, og systemets unit- og integrationstests køres, mens frontend formatkontrolleres, bygges og unit-testes. Kombineret med rulesettet sikrer det, at kode, der ikke bygger eller ikke består testene, ikke kan integreres i main. Motivationen bag dette kommer af industristandard og et ønske om at vedligeholde en god proces.\newline
+
+
+Udrulningen følger GitOps-princippet, hvor Git er den eneste kilde til, hvad der kører i produktion. Når der oprettes en release, bygges et container-image, og pipelinen opdaterer image-referencen i GitOps-repositoriet. ArgoCD overvåger dette repository og synkroniserer automatisk ændringerne til Kubernetes-klyngen. Manuelle ændringer i klyngen rulles tilbage, så den kørende konfiguration altid svarer til den, der ligger i Git. Hele udrulningen kan dermed genskabes fra Git, og hver ændring i produktionsmiljøet kan spores til et commit. Den konkrete udrulning beskrives i N+1-modellens Deployment View.
 
 \end{document}

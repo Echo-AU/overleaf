@@ -51,6 +51,7 @@
 \usepackage{qtree}
 
 % --- Lists & Styling ---
+\usepackage[bottom]{footmisc}
 \usepackage[shortlabels]{enumitem} % Superior to 'enumerate'
 \usepackage{mdframed}
 \usepackage{xcolor}
@@ -181,8 +182,10 @@
 }
 \author{Group: X}
 \date{mm dd, 2026\\
+    \vspace{0.5cm}
+    Antal tegn: \tegn\\
     \vspace{2cm}
-    \textbf{Group Members}\\
+    \textbf{Gruppemedlememr}\\
     \vspace{0.5cm}
     \begin{tabular}{|l|l|}
         \hline
@@ -197,17 +200,26 @@
     \end{tabular}
 }
 
-\begin{document}
+\newcommand{\tegn}{%
+  \IfFileExists{tegntaeller.pl}{%
+    \immediate\write18{perl tegntaeller.pl main.tex > tegnantal.txt 2> tegnfejl.log}%
+    \IfFileExists{tegnantal.txt}{\input{tegnantal.txt}}{(shell escape er slået fra)}%
+  }{(tegntaeller.pl ligger ikke ved siden af main.tex)}%
+}
 
+\begin{document}
+%TC:ignore
 \maketitle
 \newpage
 \tableofcontents
 \newpage
-
+%TC:endignore
 % MAIN PAGES
+%TC:ignore
 \subfile{V1/1-resume}
 \subfile{V1/2-forord}
 \subfile{V1/3-ordliste}
+%TC:endignore
 \subfile{V1/4-indledning}
 \subfile{V1/5-kravspec}
 \subfile{V1/6-afgraensninger}

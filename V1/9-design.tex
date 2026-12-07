@@ -2,16 +2,126 @@
 \section{Design} 
 
 % Process view
-% CHECK MED DOCUMENT OG CLAUDE
-% Load-balancer eller lign
-% Flere brugere på en gang
-% Threads - thread-pool
-% Hvad har vi gjort for at klare flere samtidige hændelser i backend
+\subsection{Process View}
+Herunder beskrives de processer og tråde Echo består af i drift, hvordan de samarbejder, og hvordan systemet håndterer flere samtidige brugere. Der lægges særlig vægt på, hvordan kritiske data, herunder brugerens saldi, beskyttes ved samtidig adgang. 
+% TODO (Rene): figur, der viser kæden klient -> Traefik -> nginx -> backend -> PostgreSQL, evt. genbrugt fra Deployment View.
+
+\subsection*{Processer i drift}
+Echo kører på én server med k3s, hvor hver proces afvikles som en container i sin egen pod. Tabel~\ref{tab:processer} viser systemets processer.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{lXc}
+\toprule
+Proces & Ansvar & Instanser \\
+\midrule
+Traefik & Ingress og reverse proxy. Modtager al HTTPS-trafik på echo-au.dk, afslutter TLS og videresender trafikken til frontend. & 1 \\
+Frontend (nginx) & Leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. & 1 \\
+Backend (.NET, Kestrel) & Modulær monolit med modulerne Users, Tasks, Payments og Rewards i én proces. & 1 \\
+PostgreSQL & Én database med ét schema pr. modul. & 1 \\
+ArgoCD, cert-manager & Udrulning fra Git og udstedelse af TLS-certifikater. & -- \\
+\bottomrule
+\end{tabularx}
+\caption{Echos processer i drift.}
+\label{tab:processer}
+\end{table}
+
+Da backend er en modular monolit, kalder modulerne hinanden som almindelige metodekald gennem kontraktprojekter i samme proces, jf. ADR 0004. Der er derfor ingen kommunikation mellem processer i form af beskedkøer eller lignende mellem modulerne. Den eneste kommunikation mellem processer er HTTP-kald fra klienten gennem Traefik og nginx til backend samt databaseforbindelserne fra backend til PostgreSQL. 
+
+\subsubsection*{Load balancing og skalering}
+Traefik og Kubernetes' Services kan fordele trafikken mellem flere instanser af samme pod, men da hver proces kører med én replika, sker der i praksis ingen load balancing. Det er et bevidst valg ud fra projektets omfang, hvor systemet afvikles på én server med et begrænset antal brugere.\newline
+
+Én replika gør backend til et single point of failure. Ved udrulning af en ny version fjerner Kubernetes dog ikke den gamle pod, før den nye er klar, så systemet forbliver tilgængeligt under en opdatering. Et nedbrud af selve serveren vil derimod gøre hele systemet utilgængeligt.\newline
+
+Backend er udformet, så den i princippet kan skaleres vandret ved at øge antallet af replikaer, da al tilstand, bortset fra data protection-nøglerne, ligger i databasen. To forhold skal dog løses, før det er muligt:
+
+\begin{itemize}
+    \item \textbf{Databasemigrationer:} Migrationerne køres ved backendens opstart. Med flere replikaer ville de køre samtidigt i hver pod, og de skal derfor flyttes til et separat Kubernetes-job.
+    \item \textbf{Data Protection-nøgler:} ASP.NET signerer login-tokens og bekræftelseslinks med nøgler, der i den nuværende version kun ligger i hukommelsen.Allerede med én replika betyder det, at alle brugere logges ud ved hver genstart og udrulning af backend. Med flere replikaer ville hver pod have sine egne nøgler, og et token udstedt af én pod ville blive afvist af en anden. Nøglerne skal derfor gemmes i databasen.
+\end{itemize}
+
+\subsubsection*{Håndtering af samtidige requests}
+
+Backend afvikles af ASP.NET Core's webserver Kestrel, der anvender .NET's delte trådpulje~\cite{ASPNETDocumentation}. Hver indkommende request afvikles af en tråd fra puljen. Da koden er asynkron hele vejen fra endpoint gennem EF Core til databasedriveren Npgsql, beholder en request dog ikke sin tråd, mens den venter på databasen. Ved \texttt{await} frigives tråden og returneres til puljen, hvor den kan betjene andre requests. Når databasekaldet er afsluttet, genoptages metoden af en ledig tråd. Et lille antal tråde kan dermed betjene mange samtidige brugere, da trådene ikke blokeres af I/O.
+
+Samtidige requests isoleres fra hinanden på følgende måder:
+
+\begin{itemize}
+    \item \textbf{Et DI-scope pr. request:} Hver request får sit eget dependency injection-scope og dermed sin egen instans af modulernes \texttt{DbContext}, der er registreret som \textit{scoped}. Da en \texttt{DbContext} ikke er trådsikker, deles den aldrig mellem requests. Når frontend eksempelvis henter saldo og transaktionshistorik samtidigt, håndteres de to kald i hver sit scope.
+    \item \textbf{Forbindelsespulje:} Npgsql genbruger databaseforbindelser fra en pulje, så samtidige requests deler et begrænset antal forbindelser i stedet for at åbne en ny for hvert kald.
+    \item \textbf{Ingen baggrundsjobs:} Backend udfører kun arbejde, når en bruger sender en request. Der kører ingen jobs i baggrunden, som eksempelvis kunne udbetale beløb på et fast tidspunkt. Samtidig adgang til data opstår derfor kun, når flere requests ankommer på samme tid, og det er udelukkende disse situationer, mekanismerne i næste afsnit skal håndtere.
+\end{itemize}
+
+\subsubsection*{Beskyttelse af kritiske data}
+
+Når flere brugere tilgår de samme data på samme tid, kan der opstå fejl. Et eksempel er to samtidige overførsler fra samme konto: Begge læser saldoen, begge ser, at der er penge nok, og begge trækker beløbet. Saldoen er dermed brugt to gange.\newline
+
+PostgreSQL forhindrer ikke dette af sig selv. Databasen anvender Multiversion Concurrency Control (MVCC), hvor læsninger og skrivninger ikke venter på hinanden~\cite{PostgreSQLDocs}. PostgreSQL's standardisolationsniveau er \textit{Read Committed}, hvor en forespørgsel kun ser data, som andre transaktioner allerede har gemt. Begge overførsler kan derfor læse saldoen, før den anden har trukket beløbet. Echo håndterer i stedet samtidig adgang med mekanismerne i tabel~\ref{tab:samtidighed}. De virker alle i databasen og ikke i backendens hukommelse, da en lås i hukommelsen kun gælder inden for én proces.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+Mekanisme & Anvendelse & Forhindrer \\
+\midrule
+Pessimistisk lås (\texttt{SELECT \dots\ FOR UPDATE}) & Payments: afsenderens konto låses, før dækningen tjekkes, når afsenderen er en bruger eller escrow. & At samme saldo bruges to gange ved samtidige overførsler (double spend). \\
+Idempotensnøgle med unikt indeks & Payments: hver overførsel har en nøgle afledt af hændelsen. & At et genforsøg eller to samtidige requests for samme hændelse giver mere end én overførsel. \\
+Unikt indeks på kontoejer & Payments: oprettelse af konti ved første overførsel. & At der oprettes to konti til samme bruger. \\
+\textit{Serializable}-transaktion & Tasks: bedømmelser og accept af ansøgninger. & At en beslutning træffes på en forældet tilstand. \\
+Unikke indeks & Tasks, Rewards og kategorier. & Dubletter ved samtidige oprettelser. \\
+Optimistisk låsning (\texttt{ConcurrencyStamp}) & Users: Identitys egne opdateringer (e-mailbekræftelse, logout). & At to samtidige Identity-opdateringer af samme bruger overskriver hinanden. \\
+\bottomrule
+\end{tabularx}
+\caption{Mekanismer til beskyttelse af data ved samtidig adgang.}
+\label{tab:samtidighed}
+\end{table}
+
+\paragraph{Låsning af konti.}
+Ledgeren er systemets mest kritiske data, da en fejl betyder, at kroner eller Karma Koins kan bruges to gange. Når en bruger- eller escrowkonto sender en overførsel, låses kontoen derfor, før det tjekkes, om der er dækning (pessimistisk låsning). Kommer der samtidig en anden overførsel fra samme konto, må den vente, til den første er færdig, og ser derefter den nye saldo. Systemets egne konti, fx kontoen der udsteder Karma Koins, låses ikke, da de altid står i minus og derfor ikke kan mangle dækning.
+
+\paragraph{Eftervisning af kontolåsen.}
+Da kontolåsen skal sikre, at ledgeren forbliver konsistent, og dermed er afgørende for Reliability, jf. tabel~\ref{tab:furps}, er dens effekt eftervist med et eksperiment. En Peer med 100 Karma Koins forsøger at indløse en reward til 100 Karma Koins med op til 100 samtidige requests. Forsøget er gennemført både med kontolåsen og med en version, hvor udelukkende låsen er slået fra, så forskellen mellem de to kan tilskrives låsen alene. Uden låsen endte saldoen i minus i samtlige forsøg med to eller flere samtidige requests, og ved 100 requests blev op til 86 indløsninger godkendt ud over den ene, saldoen dækkede, jf. figur~\ref{fig:ds-overforbrug}. \newline
+
+Med låsen blev præcis én indløsning godkendt i alle forsøg. Låsen medfører et lavere gennemløb, men kun når mange requests rammer den samme konto på samme tid, hvilket i Echo kræver, at den samme bruger indløser mange gange samtidigt. Målingerne er foretaget lokalt, og det er derfor forholdet mellem de to versioner og ikke de absolutte tal, der kan anvendes. Den fulde beskrivelse af eksperimentet findes i Bilag $\rightarrow$ Process View.
+% TODO (Rene): Ret bilagshenvisningen til bilagets faktiske navn.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{IMG/BILAG/doublespendtest/fig2_for_mange_godkendt.png}
+    \caption{Antal indløsninger godkendt ud over den ene, saldoen dækkede, med og uden kontolås. X-aksen viser antallet af samtidige requests, og y-aksen viser, hvor mange indløsninger der blev godkendt for meget, dvs. antallet af double spends. Hvert punkt er gennemsnittet over 30 gentagelser, og den lodrette linje viser spændet fra den laveste til den højeste værdi i de 30 gentagelser. Linjen er altså ikke et konfidensinterval. Med kontolåsen ligger alle forsøg på 0.}
+    \label{fig:ds-overforbrug}
+\end{figure}
+
+\paragraph{Idempotens.}
+Hver overførsel får en nøgle, der er afledt af den hændelse, der udløste den, fx belønningen af et bestemt bidrag. Nøglen er unik i databasen, så den samme hændelse højst kan give én overførsel. Sendes den samme request to gange, fx fordi et kald gentages efter en fejl, afvises den anden. Det gør det sikkert at gentage et kald. Det udnyttes, når et modul beder Payments om at betale: Betalingen gennemføres først, og modulet gemmer derefter sin egen ændring. Fejler gemningen, kan hele kaldet gentages, uden at der betales to gange. Beslutningen er dokumenteret i ADR 0004, jf. afsnit~\ref{sec:arkitektur}.
+% TODO: Ret label til arkitekturafsnittets faktiske label.
+
+\paragraph{Serializable-transaktioner.}
+Ved accept af ansøgninger kan der opstå samme problem som ved saldoen. Har en opgave én ledig plads tilbage, og accepterer opgavens opretter to ansøgere på samme tid, kan begge transaktioner se, at der er en ledig plads. Begge ansøgere bliver da accepteret, og opgaven får flere deltagere end tilladt. Det samme gælder bedømmelser, hvor to samtidige bedømmelser af samme bidrag begge kan se, at bidraget endnu ikke er bedømt.
+
+Disse handlinger afvikles derfor med isolationsniveauet \textit{Serializable}, der sikrer samme resultat, som hvis transaktionerne var udført én ad gangen. Her ville den anden accept være afvist, da pladsen var optaget. Databasen afbryder derfor den ene transaktion, og backend svarer 409 Conflict.\newline
+
+%Måske i bilag:
+\paragraph{Profilændringer.}
+ASP.NET Identity beskytter brugerdata med et \texttt{ConcurrencyStamp}, en værdi der ændres ved hver opdatering, så en opdatering baseret på forældede data afvises~\cite{EFCoreDocumentation}. Det gælder dog kun Identitys egne opdateringer, fx bekræftelse af e-mail. Profilændringer som navn, bio og links skrives direkte og er ikke beskyttet. Gemmer en bruger sin profil fra to faner samtidigt, er det derfor den sidste ændring, der gælder. Det vurderes acceptabelt, da en profil kun redigeres af ejeren selv.
+
+\subsubsection*{Opstartsrækkefølge}
+
+Kubernetes starter ikke processerne i en fast rækkefølge. Rækkefølgen nedenfor opstår, fordi backend afhænger af databasen: Starter backend, før PostgreSQL er klar, fejler migrationen, processen stopper, og Kubernetes genstarter den, indtil databasen svarer.
+
+\begin{enumerate}
+    \item PostgreSQL starter som et StatefulSet med et persistent volume.
+    \item Backend starter og kører migrationerne for alle moduler, før den begynder at modtage requests.
+    \item Backendens readiness probe tjekker forbindelsen til databasen for alle modulernes \texttt{DbContext}. Først når den svarer OK, sendes der trafik til poden. Liveness proben tjekker udelukkende, at processen svarer.
+    \item Frontend er uafhængig af de øvrige processer og kan starte når som helst.
+\end{enumerate}
+
+Når backend er startet, betyder opdelingen i readiness og liveness, at en midlertidigt utilgængelig database ikke får Kubernetes til at genstarte backend, men blot til at stoppe trafikken til den, indtil forbindelsen er genetableret.
 
 % Deployment view
 % Kommunikationsprotokoller
 % REST - minimal API
-
+\newpage
 \subsection{Data view}
 \label{sec:v1-data-view}
 % Lange kodenavne i \texttt kan ikke orddeles; lidt ekstra strækplads undgår, at linjer går ud i margenen.
@@ -56,6 +166,31 @@ Entiteterne sendes aldrig direkte ud af backenden. Hvert endpoint returnerer en 
 
 \setlength{\emergencystretch}{0pt} % kun for Data view
 
-% Security view
+\newpage
+\subsection{Security view}
+
+Dette afsnit præsenterer et udvalg af de mest centrale sikkerhedsfunktioner, som systemet er udstyret med. Formålet er at give et overblik over, hvordan systemet sikrer fortrolighed, integritet og tilgængelighed af data, samt at forklare de valg, der ligger bag de enkelte løsninger. Der vil derudover kommenteres på fundne sikkerhedshuller, som systemet på nuværende tidspunkt indeholder.
+
+\subsubsection{Login og autentificering}
+
+Brugere og adgangskoder håndteres af ASP.NET Core Identity, så systemet ikke bygger på egenudviklet kryptografi. Adgangskoder gemmes aldrig i klartekst, men som en hash lavet med PBKDF2 (HMAC-SHA512) og et tilfældigt salt for hver bruger. Det gør det dyrt at knække adgangskoderne, selv hvis databasen bliver lækket. En adgangskode skal have mindst 8 tegn, et stort bogstav og et tal. Reglen håndhæves i backend og spejles i frontend af hensyn til brugeroplevelsen. En ny bruger skal verificere sin email via et tidsbegrænset, signeret link, før der kan logges ind. Hver email og hvert CVR-nummer kan kun være knyttet til én konto. De privilegerede roller Admin og Reward Partner kan ikke oprettes via registreringen. De oprettes ved opstart ud fra miljøvariabler, så ingen kan give sig selv en privilegeret rolle.\\
+
+Login kan i dag ikke modstå brute force-angreb, fordi der hverken er kontolåsning efter gentagne fejlforsøg eller rate limiting. Desuden afslører registreringen og beskeden om manglende emailverificering, om en email allerede er i brug. Begge dele bør rettes, før systemet kommer i produktion.
+
+\subsubsection{Autorisation}
+
+Systemet har fire roller: Peer, Organization, Reward Partner og Admin. Alle endpoints kræver login, undtagen registrering, login og emailverificering. Endpoints er desuden begrænset til bestemte roller. Det er fx kun Admins, der kan oprette kategorier, og kun Peers, der kan udbetale kroner. Ud over rollen tjekkes ejerskab for at forhindre Broken Access Control (OWASP A01). Endpoints til saldo og transaktioner tager ikke et bruger-id som parameter, men læser brugeren fra tokenet. En opgave kan kun ændres eller slettes af den bruger, der har oprettet den, og en fremmed opgave behandles som ikke-eksisterende (404), så dens eksistens ikke afsløres. Frontend har route guards, der holder brugere ude af andre rollers sider. De er udelukkende til brugeroplevelsen, da klienten aldrig kan stoles på. Det er backend, der håndhæver alle rettigheder.
+
+\subsubsection{Sessioner og tokens}
+
+Et vellykket login giver et access token og et refresh token. Frontend sender access tokenet i Authorization-headeren ved hvert kald til API'et. Tokenet er krypteret og signeret med ASP.NET's Data Protection, så klienten hverken kan læse eller ændre indholdet, og det udløber efter en fast periode. Bearer tokens er stateless og kan normalt ikke trækkes tilbage, før de udløber. I Echo er det løst ved, at logout udskifter brugerens security stamp, og en middleware afviser alle tokens med et forældet stamp ved hvert kald. Logout lukker derfor reelt alle brugerens sessioner.\\
+
+Tokens gemmes i browserens localStorage. Det er en kendt afvejning: det er simpelt, men tokens kan stjæles, hvis der opstår en XSS-sårbarhed. En HttpOnly-cookie ville være mere sikker. Refresh tokenet bruges endnu ikke, så brugeren skal logge ind igen, når access tokenet udløber.
+
+\subsubsection{Datakommunikation og kryptering}
+
+Frontend serveres af nginx, som også videresender kald til /api til backend. Frontend og backend deler derfor origin, og der er ingen CORS-konfiguration, der kan sættes forkert op. Backend kører som en intern service i Kubernetes-clusteret og er ikke tilgængelig udefra. Trafikken mellem browser og cluster er krypteret med TLS, som afsluttes i clusterets ingress [tjek opsætningen i gitops-repoet]. Inde i clusteret går trafikken over HTTP. Emails sendes via Resends API over HTTPS. Forbindelsen til databasen er ikke eksplicit konfigureret med TLS, og der mangler HSTS og sikkerhedsheaders som Content-Security-Policy i nginx. Det er oplagte næste skridt.
+
+Inputvalidering, integritet i det økonomiske system og håndtering af hemmeligheder i drift er beskrevet i [Bilag X].
 
 \end{document}
