@@ -312,6 +312,60 @@ En postering (\texttt{LedgerEntry}) har et \texttt{Money} som beløb, der gemmes
 
 Ulempen ved den valgte løsning er, at EF Core ikke kender nøglerne, så de ville forsvinde, hvis migrationerne blev genereret på ny. Integrationstests i \texttt{LedgerPersistenceTests} beskytter dem derfor ved at forsøge at gemme en postering i kroner på en Karma Koin-konto og en Karma Koin-postering på en kronekonto og forvente, at databasen afviser begge.
 
+\subsection{Rewards og indløsning}
+\label{bilag:impl-rewards}
+
+Rewards-modulet lader Reward Partners oprette, redigere og tilbagetrække rewards og Peers indløse dem for Karma Koins. Modulet er opbygget efter use case på samme måde som Users-modulet. Endpoints er samlet i grupper pr. rolle, hvor gruppen kræver rollen med \texttt{RequireRole}, så det enkelte endpoint ikke selv skal tjekke den. En Reward Partner kan kun ændre sine egne rewards, da alle opslag filtrerer på \texttt{PartnerId} fra tokenet. En anden Reward Partners reward giver derfor 404 frem for 403, så dens eksistens ikke afsløres.
+
+En reward slettes aldrig, men får status \texttt{WITHDRAWN}, jf. Data view. Tilbagetrækningen udføres som én \texttt{UPDATE}-sætning med \texttt{ExecuteUpdateAsync}, der kun rammer en aktiv reward. To samtidige tilbagetrækninger kan derfor ikke begge se rewarden som aktiv, og kun den ene får et succesfuldt svar.
+
+\subsubsection*{Indløsning}
+En Peer indløser en reward med \texttt{POST /rewards/\{id\}/redemptions}. Indløsningen oprettes altså på den reward, den indløser, og svaret er 201 med koden, 404, hvis rewarden ikke findes eller er tilbagetrukket, eller 409, hvis Peeren ikke har Karma Koins nok. Forløbet ligger i \texttt{RedemptionService}:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Indløsning i \texttt{RedemptionService} (forkortet).}, label={lst:redeem-reward}]
+var reward = await db.Rewards.AsNoTracking()
+    .SingleOrDefaultAsync(r => r.Id == rewardId && r.Status == RewardStatus.ACTIVE, ct);
+if (reward is null) return new RedeemResult(RedeemOutcome.NotFound);
+
+var redemptionId = Guid.CreateVersion7();
+if (await redeemReward.HandleAsync(new RedeemRewardCommand(
+        redemptionId, peerId, reward.PartnerId, reward.PriceKK), ct)
+    == RedeemRewardOutcome.InsufficientKarmaKoins)
+{
+    return new RedeemResult(RedeemOutcome.InsufficientKarmaKoins);
+}
+
+var redemption = await SaveAsync(reward, redemptionId, peerId, ct);
+return new RedeemResult(RedeemOutcome.Succeeded, ToDto(redemption));
+\end{lstlisting}
+
+Rewards kender ikke Payments, men kalder kontrakten \texttt{IRedeemReward} i \texttt{Payments.Contracts}. Payments vælger selv konti og transaktionstype og flytter Karma Koins fra Peerens konto til Reward Partnerens. Reward Partnerens konto oprettes ved det første salg.
+
+Rækkefølgen følger ADR 0004: Først betales der, og derefter gemmes indløsningen. Dækningstjekket er det sidste tjek, der kan afvise indløsningen, og det ligger i Payments. Betales der først, gemmes der aldrig en indløsning, som Peeren ikke har råd til. Indløsningens id vælges før betalingen og indgår i overførslens idempotensnøgle (\texttt{reward-redemption:<id>}), så et genforsøg med samme id ikke trækker beløbet to gange. Rewards og Payments har hver sin \texttt{DbContext} og deler derfor ikke en transaktion. Fejler gemningen af indløsningen af en anden grund end en optaget kode, fx fordi databasen er utilgængelig, har Peeren betalt uden at få en kode. Overførslen kan dog spores via sit \texttt{RedemptionId}.
+
+\subsubsection*{Øjebliksbillede af rewarden}
+En indløsning (\texttt{Redemption}) gemmer en kopi af rewardens titel, beskrivelse, Reward Partnerens navn og prisen på indløsningstidspunktet. Peerens liste over indløsninger læses alene fra kopierne, så en reward, der senere redigeres eller trækkes tilbage, aldrig ændrer, hvad Peeren ser, eller hvad Peeren har betalt. Fremmednøglen til \texttt{Rewards} har \texttt{DeleteBehavior.Restrict}, så en reward med indløsninger ikke kan slettes ved en fejl.
+
+\subsubsection*{Indløsningskoden}
+Koden er det, Peeren viser hos Reward Partneren, fx \texttt{K7QM-2XDP}. Den dannes af \texttt{RedemptionCode}:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{RedemptionCode} (forkortet).}, label={lst:redemption-code}]
+private const string Alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+public static string New()
+{
+    var code = RandomNumberGenerator.GetString(Alphabet, 8);
+    return $"{code[..4]}-{code[4..]}";
+}
+\end{lstlisting}
+
+Alfabetet udelader tegn, der let forveksles, når koden læses op eller tastes ind ved en kasse: 0 og O samt 1, I og L. Med 31 tegn og 8 pladser er der omkring $8{,}5 \cdot 10^{11}$ mulige koder. \texttt{RandomNumberGenerator} er kryptografisk sikker, så en kode ikke kan gættes ud fra en anden.
+
+Koden har et unikt indeks. Når indløsningen gemmes, har Peeren allerede betalt, så en kode, der tilfældigvis er optaget, må ikke få hele requestet til at fejle. \texttt{SaveAsync} fanger derfor netop en unik-fejl på indekset \texttt{IX\_Redemptions\_Code} og forsøger igen med en ny kode, op til tre gange, med det samme indløsnings-id.
+
+\subsubsection*{Statistik for Reward Partners}
+En Reward Partner kan se antallet af indløsninger af en reward fordelt på dage. Dagene regnes i dansk tid (\texttt{Europe/Copenhagen}) og ikke i UTC, så en indløsning kl.\ 00:30 dansk tid tælles på den rigtige dato. Npgsql oversætter konverteringen til \texttt{AT TIME ZONE}, så grupperingen udføres i databasen, og kun én række pr.\ dag sendes til backend.
+
 \subsection{Kontoregistrering, login og logud}
 \label{bilag:impl-auth}
 
@@ -381,7 +435,7 @@ return QueryHelpers.AddQueryString(
 
 Linket peger på siden \texttt{/verify-email} i frontend og ikke direkte på backend. Siden læser \texttt{userId} og \texttt{code} fra URL'en, kalder \texttt{GET /auth/verify-email} og sender ved succes brugeren videre til login-siden, der viser en besked om, at emailen er bekræftet. Navigationen erstatter den aktuelle side i browserens historik, så koden ikke ligger i historikken.\\
 
-Adressen på siden, \texttt{ConfirmationUrl}, er konfiguration og ikke kode, da den er forskellig under udvikling og i produktion. Den bindes til klassen \texttt{EmailVerificationOptions} og valideres ved opstart med \texttt{ValidateOnStart}. Mangler adressen, starter backend ikke, frem for at fejle ved den første registrering. Netop det skete ved den første udrulning med emailverificering, hvor adressen kun var sat i \texttt{appsettings.Development.json}, og fejlen blev dermed opdaget med det samme.
+Adressen på siden, \texttt{ConfirmationUrl}, er konfiguration og ikke kode, da den er forskellig under udvikling og i produktion. Under udvikling står den i \texttt{appsettings.Development.json} og peger på Angulars udviklingsserver (\texttt{http://localhost:4200/verify-email}). I produktion gives den til backend som miljøvariablen \texttt{EmailVerification\_\_ConfirmationUrl} i \texttt{deployment.yaml} i \texttt{echo-gitops}. Adressen bindes til klassen \texttt{EmailVerificationOptions} og valideres ved opstart med \texttt{ValidateOnStart}. Mangler adressen, starter backend ikke, frem for at fejle ved den første registrering. Netop det skete ved den første udrulning med emailverificering, hvor miljøvariablen endnu ikke var sat, og fejlen blev dermed opdaget med det samme.\\
 
 Ved verificering afkodes koden og gives til Identitys \texttt{ConfirmEmailAsync}. En ukendt bruger, en kode, der ikke kan afkodes, og et ugyldigt eller udløbet token giver alle \texttt{false} og dermed det samme 400-svar.
 
@@ -402,16 +456,16 @@ if (result.IsLockedOut) return LoginOutcome.LockedOut;
 return result.Succeeded ? LoginOutcome.Succeeded : LoginOutcome.InvalidCredentials;
 \end{lstlisting}
 
-\texttt{SignInManager} logger som standard ind med en cookie. Når skemaet sættes til bearer-skemaet, skriver Identity i stedet selv access og refresh token i svaret ved et vellykket login. Endpointet returnerer derfor blot \texttt{TypedResults.Empty} ved succes. \texttt{lockoutOnFailure: true} får Identity til at tælle forkerte adgangskoder med i kontolåsningen.
+\texttt{SignInManager} logger som standard ind med en cookie. Når skemaet sættes til bearer-skemaet, skriver Identity i stedet selv access og refresh token i svaret ved et vellykket login. Endpointet returnerer derfor blot \texttt{TypedResults.Empty} ved succes. \texttt{lockoutOnFailure: true} får Identity til at tælle forkerte adgangskoder med i kontolåsningen.\\
 
-Når tokenet udstedes, danner Identity brugerens claims. Standardudgaven indeholder bl.a. id, email, rolle og security stamp. \texttt{ApplicationUserClaimsPrincipalFactory} udvider den med brugerens navn. Andre moduler må ikke afhænge af Users-modulet, jf. ADR 0003, og læser derfor id og navn direkte fra tokenet, fx når en opgave oprettes med opretterens navn.
+Når tokenet udstedes, danner Identity brugerens claims. Standardudgaven indeholder bl.a. id, email, rolle og security stamp. \texttt{ApplicationUserClaimsPrincipalFactory} udvider den med brugerens navn. Andre moduler må ikke afhænge af Users-modulet, jf. ADR 0003, og læser derfor id og navn direkte fra tokenet, fx når en opgave oprettes med opretterens navn.\\
 
-Tokenet kan ikke læses af frontend, så login sker i to kald: Først \texttt{/auth/login}, der giver tokens, og derefter \texttt{/auth/me}, der giver navn og rolle. \texttt{SessionService} gemmer tokens sammen med udløbstidspunktet, beregnet ud fra \texttt{expiresIn} i svaret, og \texttt{CurrentUserService} gemmer navn og rolle. Rollen afgør, hvilken side brugeren sendes til. Fejler det andet kald, afsluttes sessionen igen, så brugeren aldrig er halvt logget ind med et token, men uden rolle.
+Tokenet kan ikke læses af frontend, så login sker i to kald: Først \texttt{/auth/login}, der giver tokens, og derefter \texttt{/auth/me}, der giver navn og rolle. \texttt{SessionService} gemmer tokens sammen med udløbstidspunktet, beregnet ud fra \texttt{expiresIn} i svaret, og \texttt{CurrentUserService} gemmer navn og rolle. Rollen afgør, hvilken side brugeren sendes til. Fejler det andet kald, afsluttes sessionen igen, så brugeren aldrig er halvt logget ind med et token, men uden rolle.\\
 
 En interceptor tilføjer access tokenet til \texttt{Authorization}-headeren, men kun når kaldet går til Echos eget API (\texttt{API\_BASE\_URL}). Route guards tjekker ved hver navigation, om tokenet er udløbet, og logger i så fald brugeren ud lokalt og sender vedkommende til login-siden.
 
 \subsubsection*{Logud}
-Logud udskifter brugerens security stamp, så alle tidligere udstedte tokens afvises. Endpointet læser brugerens id fra tokenet, og handleren kalder \texttt{RevokeAllSessionsAsync}, der kalder Identitys \texttt{UpdateSecurityStampAsync}.
+Logud udskifter brugerens security stamp, så alle tidligere udstedte tokens afvises. Endpointet læser brugerens id fra tokenet, og handleren kalder \texttt{RevokeAllSessionsAsync}, der kalder Identitys \texttt{UpdateSecurityStampAsync}.\\
 
 Identity tjekker security stamp periodisk for cookies, men bearer-skemaet tjekker det ikke. Modulet har derfor sin egen middleware, \texttt{UseUsersModule}, der ved hvert autentificeret kald sammenligner tokenets stamp med brugerens aktuelle stamp i databasen:
 
@@ -436,21 +490,11 @@ app.Use(async (context, next) =>
 });
 \end{lstlisting}
 
-Middlewaren er placeret mellem \texttt{UseAuthentication} og \texttt{UseAuthorization} i \texttt{Program.cs}. \texttt{UseAuthentication} danner brugeren ud fra tokenet, middlewaren gør brugeren anonym, hvis stamp er forældet, og \texttt{UseAuthorization} afviser derefter kaldet med 401 på alle endpoints, der kræver login. Et tilbagetrukket token behandles dermed som et manglende token, og ingen endpoints skal selv tage højde for logud.
+Middlewaren er placeret mellem \texttt{UseAuthentication} og \texttt{UseAuthorization} i \texttt{Program.cs}. \texttt{UseAuthentication} danner brugeren ud fra tokenet, middlewaren gør brugeren anonym, hvis stamp er forældet, og \texttt{UseAuthorization} afviser derefter kaldet med 401 på alle endpoints, der kræver login. Et tilbagetrukket token behandles dermed som et manglende token, og ingen endpoints skal selv tage højde for logud.\\
 
-Da middlewaren alligevel henter brugeren, opdaterer den også navne-claimet. Skifter brugeren navn på sin profil, indeholder tokenet stadig det gamle navn, og uden opdateringen ville andre moduler kopiere det gamle navn over på nye opgaver og ansøgninger.
+Da middlewaren alligevel henter brugeren, opdaterer den også navne-claimet. Skifter brugeren navn på sin profil, indeholder tokenet stadig det gamle navn, og uden opdateringen ville andre moduler kopiere det gamle navn over på nye opgaver og ansøgninger.\\
 
 I frontend kalder logud-knappen \texttt{/auth/logout} med det nuværende token, og først når backend har svaret, slettes tokenet, og brugeren sendes til login-siden. Det sker uanset svaret, også hvis kaldet fejler, fx fordi tokenet allerede er trukket tilbage, da det ville være værre, at brugeren forblev logget ind efter at have trykket ``Log ud''.
-
-\subsubsection*{Test}
-Funktionerne er dækket af integrationstests mod en rigtig PostgreSQL-database i \texttt{EchoBackend.IntegrationTests/UserTests}, med én testklasse pr. use case. \texttt{LogoutTests} verificerer fx, at et token afvises efter logud, at logud på én enhed også afviser tokenet på en anden, og at et nyt login efter logud giver et gyldigt token.
-
-\subsubsection*{Begrænsninger}
-Ud over begrænsningerne i Security view har implementeringen følgende:
-\begin{itemize}
-    \item \textbf{Samtidige registreringer med samme CVR-nummer.} Passerer to registreringer begge tjekket af CVR-nummeret, afviser det unikke indeks den ene. Fejlen fanges ikke, så brugeren får en uventet fejl (500) i stedet for 409. Det samme gælder emailen: Identity tjekker, om emailen er optaget, før brugeren gemmes, og ved to samtidige registreringer med samme email er det Identitys unikke indeks på brugernavnet, som her er emailen, der afviser den ene.
-    \item \textbf{Låst konto vises som en ukendt fejl.} Login-siden har kun beskeder for 401 og 403. En låst konto (429) giver derfor den generelle besked ``Noget gik galt'', selvom backend svarer, at kontoen er låst midlertidigt.
-\end{itemize}
 
 % Implementation view: integrationen med Resend
 % Kræver i preamblen: listings (\usepackage{listings}) og evt. en lstset med sprog C#.
