@@ -368,10 +368,8 @@ Fejl fra Identity omsættes af \texttt{ToFailure} til feltfejl, der grupperes un
 
 For en Organization tjekker handleren først, at CVR-nummeret består af præcis otte cifre. Derefter tjekker \texttt{IdentityService}, om CVR-nummeret allerede er registreret, før brugeren oprettes, så brugeren får et 409-svar med en forklaring. Det unikke indeks på \texttt{Cvr} er den egentlige garanti mod dubletter, da to samtidige registreringer begge kan passere tjekket.
 
-Efter oprettelsen sendes verifikationsmailen.
-
 \subsubsection*{Emailverificering}
-Verifikationslinket dannes af \texttt{CreateEmailVerificationLinkAsync}. Identity udsteder et token med \texttt{GenerateEmailConfirmationTokenAsync}. Tokenet kan indeholde tegn som \texttt{+} og \texttt{/}, der har en særlig betydning i en URL, og det kodes derfor med Base64Url, før det sættes i linket sammen med brugerens id:
+Efter oprettelsen sendes verifikationsmailen. Verifikationslinket dannes af \texttt{CreateEmailVerificationLinkAsync}. Identity udsteder et token med \texttt{GenerateEmailConfirmationTokenAsync}. Tokenet kan indeholde tegn som \texttt{+} og \texttt{/}, der har en særlig betydning i en URL, og det kodes derfor med Base64Url, før det sættes i linket sammen med brugerens id:
 
 \begin{lstlisting}[language={[Sharp]C}, caption={Dannelse af verifikationslinket i \texttt{IdentityService} (forkortet).}, label={lst:verification-link}]
 var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -381,7 +379,7 @@ return QueryHelpers.AddQueryString(
     new Dictionary<string, string?> { ["userId"] = user.Id.ToString(), ["code"] = code });
 \end{lstlisting}
 
-Linket peger på siden \texttt{/verify-email} i frontend og ikke direkte på backend. Siden læser \texttt{userId} og \texttt{code} fra URL'en, kalder \texttt{GET /auth/verify-email} og sender ved succes brugeren videre til login-siden, der viser en besked om, at emailen er bekræftet. Navigationen erstatter den aktuelle side i browserens historik, så koden ikke ligger i historikken.
+Linket peger på siden \texttt{/verify-email} i frontend og ikke direkte på backend. Siden læser \texttt{userId} og \texttt{code} fra URL'en, kalder \texttt{GET /auth/verify-email} og sender ved succes brugeren videre til login-siden, der viser en besked om, at emailen er bekræftet. Navigationen erstatter den aktuelle side i browserens historik, så koden ikke ligger i historikken.\\
 
 Adressen på siden, \texttt{ConfirmationUrl}, er konfiguration og ikke kode, da den er forskellig under udvikling og i produktion. Den bindes til klassen \texttt{EmailVerificationOptions} og valideres ved opstart med \texttt{ValidateOnStart}. Mangler adressen, starter backend ikke, frem for at fejle ved den første registrering. Netop det skete ved den første udrulning med emailverificering, hvor adressen kun var sat i \texttt{appsettings.Development.json}, og fejlen blev dermed opdaget med det samme.
 
