@@ -2,30 +2,50 @@
 %TC:ignore
 %TC:endignore
 \section{Fremtidigt arbejde}
-Echo er udviklet som en MVP, og accepttesten viser, at kravene med prioritet MUST og SHOULD i det væsentlige er opfyldt. Dette afsnit beskriver de områder, gruppen ville arbejde videre med: først de dele af MVP'en, der ikke er færdige, derefter administration og mobilvisning og til sidst det, der skal til, før Echo kan håndtere rigtige penge.
+Echo er udviklet som en MVP, og accepttesten viser, at kravene med prioritet MUST og SHOULD i det væsentlige er opfyldt. Tabel~\ref{tab:future-work} samler de områder, gruppen ville arbejde videre med: først de dele af MVP'en, der ikke er færdige, derefter administration og mobilvisning og til sidst det, der skal til, før Echo kan håndtere rigtige penge.
 
-\subsection{Færdiggørelse af MVP}
-Accepttesten og de åbne punkter i kodebasen peger på tre mangler i de eksisterende User Stories:
-\begin{itemize}
-    \item \textbf{Profil (US-03).} US-03 er den eneste User Story under 80\,\% i accepttesten. Profilen kan endnu ikke redigeres, og andre brugeres profiler kan ikke ses. Profilen er forudsætningen for, at Peers og Organizations kan træffe et informeret valg om at interagere med hinanden.
-    \item \textbf{Omdømme ud fra bedømmelser.} En Poster kan bedømme en Contributor (US-08), og bedømmelsen gemmes i Opgaver-modulet. Den opdaterer dog ikke Peerens samlede omdømme, da Users-modulet ikke har en entitet til det. En Poster har derfor intet at vælge mellem ansøgere ud fra. Opgaver kan levere bedømmelserne til Users gennem en kontrakt eller en hændelse, på samme måde som modulerne i dag kalder Betaling.
-    \item \textbf{Sikker indløsning af rewards.} Ændrer en Reward Partner prisen, mens en Peer bekræfter en indløsning, trækkes den nye pris, selvom Peeren har godkendt den gamle. Requestet bør derfor indeholde den pris, Peeren har set, så backenden kan afvise indløsningen, hvis prisen er ændret. Tilsvarende giver et dobbeltklik i dag to indløsninger. Det kan løses med en idempotensnøgle fra klienten, som udbetalinger allerede anvender.
-\end{itemize}
-
-\subsection{Administration}
-Admin-rollen kan i dag kun oprette og slette kategorier for opgaver og rewards gennem API'et, og der er endnu ingen brugergrænseflade til den. Reward Partnere kan kun oprettes ved at blive seedet fra konfigurationen, når backenden starter. En admin-oversigt bør som minimum gøre det muligt at oprette og deaktivere Reward Partnere uden en ny udrulning. Derudover bør en admin kunne moderere indhold, fx fjerne opgaver og rewards, der overtræder platformens retningslinjer.
-
-Administration er også svaret på en bevidst svaghed i afgrænsningen: der er intet loft over, hvor mange Karma Koins en Organization kan udstede. Da hver udstedelse registreres i ledgeren med reference til det godkendte bidrag, kan en admin-oversigt vise udstedelserne pr. Organization og gøre misbrug synligt. Et loft kan derefter tilføjes uden at ændre eksisterende posteringer.
-
-\subsection{Mobilvisning}
-Mobilunderstøttelse (IFK2.3) blev ikke opfyldt i accepttesten. Frontenden er ikke tilpasset smalle skærme, men den centrale styling og komponentbiblioteket samler allerede farver, afstande og typografi i tokens, så tilpasningen kan ske ét sted pr. komponent. Det næste skridt er at gøre komponenterne responsive, så navigation, lister og formularer tilpasser sig en smal skærm. Da en stor del af Echos brug foregår på farten, fx når en Peer finder en opgave i nærheden eller viser en indløsningskode ved kassen, er mobilvisning vigtigere for platformen, end prioriteten COULD antyder. En egentlig mobilapplikation (IFK2.5) er fortsat fravalgt.
-
-\subsection{Rigtig betalingsudbyder}
-Betalinger med rigtige penge er i dag mocked (IFK1.8). Al kommunikation med betalingsudbyderen går gennem interfacet \texttt{IPaymentProvider} med to operationer: at trække et beløb på brugerens kort og at udbetale til brugerens bankkonto. Den nuværende implementering, \texttt{FakePaymentProvider}, godkender alle kald. En rigtig udbyder kan derfor sættes ind uden at ændre ledgeren eller de moduler, der bruger Betaling. Hvert kald identificeres desuden af ledgerens transaktions-id, så udbyderen kan genkende et genforsøg.
-
-Interfacet er dog synkront: det forventer, at udbyderen svarer med det samme, om betalingen lykkedes. Rigtige betalingsudbydere bekræfter ofte betalinger og udbetalinger asynkront, fx via webhooks. Ledgeren kan allerede markere en transaktion som afventende, men flowet skal ændres, så transaktionen først bogføres, når udbyderen har bekræftet den. Derudover ligger kortregistrering hos udbyderen og uden for Echo (PCI DSS), og udbetalinger kræver typisk, at brugerens identitet er verificeret. Begge dele skal integreres i brugerflowet, før Echo kan håndtere rigtige penge.
-
-\subsection{Backup af DB - rene}
-Rene indstætter her...
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\textwidth}{|P{2.6cm}|X|X|}
+    \caption{Fremtidigt arbejde.}
+    \label{tab:future-work} \\
+    \hline
+    \rowcolor{gray!50}
+    \textbf{Område} & \textbf{Nuværende status} & \textbf{Fremtidigt arbejde} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{gray!50}
+    \textbf{Område} & \textbf{Nuværende status} & \textbf{Fremtidigt arbejde} \\
+    \hline
+    \endhead
+    \multicolumn{3}{|l|}{\cellcolor{gray!20}\textbf{Færdiggørelse af MVP}} \\
+    \hline
+    Profil (US-03) & Profilen kan ikke redigeres, og andre brugeres profiler kan ikke ses. US-03 er den eneste User Story under 80\,\% i accepttesten. & Redigerbar profil og offentlige profiler, så Peers og Organizations kan træffe et informeret valg om at interagere med hinanden. \\
+    \hline
+    Omdømme ud fra bedømmelser & En Poster kan bedømme en Contributor (US-08), men bedømmelsen gemmes kun i Opgaver-modulet og opdaterer ikke Peerens samlede omdømme. & Opgaver leverer bedømmelserne til Users gennem en kontrakt eller en hændelse, så en Poster kan vælge mellem ansøgere ud fra deres omdømme. \\
+    \hline
+    Indløsning af rewards & Ændres prisen, mens en Peer bekræfter en indløsning, trækkes den nye pris. Et dobbeltklik giver to indløsninger. & Requestet indeholder den pris, Peeren har set, så en ændret pris afvises, og en idempotensnøgle fra klienten forhindrer dobbelte indløsninger, som ved udbetalinger. \\
+    \hline
+    \multicolumn{3}{|l|}{\cellcolor{gray!20}\textbf{Administration}} \\
+    \hline
+    Admin-oversigt & Admin kan kun oprette og slette kategorier gennem API'et og har ingen brugergrænseflade. Reward Partnere kan kun oprettes ved seeding. & En admin-oversigt, hvor Reward Partnere kan oprettes og deaktiveres uden en ny udrulning, og hvor opgaver og rewards, der overtræder retningslinjerne, kan fjernes. \\
+    \hline
+    Udstedelse af Karma Koins & Der er intet loft over, hvor mange Karma Koins en Organization kan udstede (jf. afgrænsningen). & Admin-oversigten viser udstedelserne pr. Organization ud fra ledgeren, så misbrug bliver synligt. Et loft kan tilføjes uden at ændre eksisterende posteringer. \\
+    \hline
+    \multicolumn{3}{|l|}{\cellcolor{gray!20}\textbf{Brugeroplevelse}} \\
+    \hline
+    Mobilvisning (IFK2.3) & Kravet blev ikke opfyldt i accepttesten, da frontenden ikke er tilpasset smalle skærme. & Responsive komponenter, så navigation, lister og formularer tilpasser sig mobil. Det er vigtigt for Echo, da platformen ofte bruges på farten, fx når en indløsningskode vises ved kassen. \\
+    \hline
+    \multicolumn{3}{|l|}{\cellcolor{gray!20}\textbf{Mod produktion}} \\
+    \hline
+    Rigtig betalingsudbyder (IFK1.8) & Betalinger er mocked. \texttt{FakePaymentProvider} implementerer \texttt{IPaymentProvider} og godkender alle kald, så en rigtig udbyder kan sættes ind uden at ændre ledgeren. & Understøtte asynkron bekræftelse fra udbyderen, fx via webhooks, så transaktioner først bogføres, når de er bekræftet. Kortregistrering (PCI DSS) og identitetsverifikation ved udbetalinger skal integreres i brugerflowet. \\
+    \hline
+    Backup af database & % TODO (Rene): Beskriv nuværende status.
+    & % TODO (Rene): Beskriv fremtidigt arbejde.
+    \\
+    \hline
+\end{xltabular}
+}
 
 \end{document}
