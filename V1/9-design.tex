@@ -342,7 +342,9 @@ Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyd
 
 En dybere dokumentation af ovenstående punkter samt afsnit om inputvalidering og håndtering af hemmeligheder i drift er beskrevet i bilag.
 
-\bibliographystyle{plainurl}
-\bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
+\ifSubfilesClassLoaded{%
+  \bibliographystyle{plainurl}
+  \bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
+}{}
 
 \end{document}
