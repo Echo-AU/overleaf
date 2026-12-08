@@ -278,7 +278,7 @@ Backenden er en Modular Monolith (ADR 0003), og det afspejles direkte i database
 Users & \texttt{users} & ASP.NET Core Identity: \texttt{AspNetUsers}, \texttt{AspNetRoles}, \texttt{AspNetUserRoles} m.fl. \\
 Tasks & \texttt{tasks} & \texttt{Tasks}, \texttt{OrganizationTasks}, \texttt{PeerTasks}, \texttt{TaskCategories}, \texttt{TaskApplications}, \texttt{Contributions}, \texttt{Ratings} \\
 Payments & \texttt{payments} & \texttt{Accounts}, \texttt{Transactions}, \texttt{LedgerEntries} \\
-Rewards & \texttt{rewards} & \texttt{Rewards}, \texttt{RewardCategories} \\
+Rewards & \texttt{rewards} & \texttt{Rewards}, \texttt{RewardCategories}, \texttt{Redemptions} \\
 \bottomrule
 \end{tabular}
 \caption{Moduler, skemaer og tabeller.}
@@ -364,9 +364,11 @@ Hver af de håndskrevne regler er dækket af en integrationstest, så de ikke fo
 
 % =====================================================================
 \subsection{Rewards}
-Rewards-modulet har to tabeller. \texttt{RewardCategories} har et unikt navn. \texttt{Rewards} indeholder titel (højst 200 tegn), beskrivelse (højst 2000 tegn), pris i Karma Koins (\texttt{PriceKK}, CHECK $\geq 1$), kategori og status. En belønning slettes aldrig; når en Reward Partner fjerner den, får den status \texttt{WITHDRAWN}. Tidligere indløsninger kan dermed stadig pege på belønningen, og en kategori kan ikke slettes, så længe en belønning, også en tilbagetrukket, bruger den.
+Rewards-modulet har tre tabeller. \texttt{RewardCategories} har et unikt navn. \texttt{Rewards} indeholder titel (højst 200 tegn), beskrivelse (højst 2000 tegn), pris i Karma Koins (\texttt{PriceKK}, CHECK $\geq 1$), kategori og status. En belønning slettes aldrig; når en Reward Partner fjerner den, får den status \texttt{WITHDRAWN}. Tidligere indløsninger kan dermed stadig pege på belønningen, og en kategori kan ikke slettes, så længe en belønning, også en tilbagetrukket, bruger den.
 
-Indløsning (\emph{Redemption}) er endnu ikke implementeret som en tabel. \texttt{Transactions.\allowbreak RedemptionId} og transaktionstypen \texttt{REWARD\_REDEMPTION} er forberedt, så indløsninger kan tilføjes uden at ændre ledgeren.
+\texttt{Redemptions} har én række pr.\ indløsning med Peerens id (\texttt{PeerId}), den indløste belønning (\texttt{RewardId}), tidspunktet (\texttt{RedeemedAt}) og den kode, Peeren viser hos Reward Partneren (\texttt{Code}). Koden er unik på tværs af alle indløsninger. Rækken gemmer desuden belønningens titel, beskrivelse, Reward Partnerens navn og prisen (\texttt{PriceKK}, CHECK $\geq 1$), som de var ved indløsningen. Det er bevidst denormalisering: En belønning, der senere redigeres eller trækkes tilbage, ændrer hverken, hvad Peeren ser, eller hvad Peeren har betalt. Foreign key'en til \texttt{Rewards} har \texttt{ON DELETE RESTRICT}, så en belønning med indløsninger ikke kan slettes. Derudover har tabellen et indeks på \texttt{PeerId} til Peerens liste over indløsninger og et sammensat indeks på \texttt{(RewardId, RedeemedAt)} til Reward Partnerens statistik over indløsninger pr.\ dag.
+
+Selve betalingen gemmes ikke i \texttt{Redemptions}, men i ledgeren som en transaktion af typen \texttt{REWARD\_REDEMPTION}, der peger på indløsningen med \texttt{Transactions.\allowbreak RedemptionId}. Da tabellerne ligger i hvert sit skema, er det en logisk reference uden foreign key, jf.\ \hyperref[sec:f-tvaergaaende]{Tværgående valg}.
 
 % =====================================================================
 \subsection{Tværgående valg}
@@ -382,7 +384,7 @@ Indløsning (\emph{Redemption}) er endnu ikke implementeret som en tabel. \textt
 \subsubsection{Ingen foreign keys mellem moduler}
 Fordi hvert modul har sit eget skema, kan databasen ikke sikre, at et bruger-id i \texttt{tasks}- eller \texttt{rewards}-skemaet findes. Det er accepteret af to grunde. Bruger-id'er i Tasks kommer fra den indloggede brugers token og findes derfor, når de skrives. Og der er endnu ingen funktion til at slette brugere; når den bygges, skal de moduler, der holder id'erne, håndtere sletningen.
 
-Konsekvensen er også, at et modul ikke kan joine på en anden moduls tabeller. Navne, der skal vises sammen med data fra et andet modul, gemmes derfor som et øjebliksbillede: \texttt{Tasks.\allowbreak PostedByName}, \texttt{TaskApplications.\allowbreak ApplicantName} og \texttt{Rewards.\allowbreak PartnerName}. Det er bevidst denormalisering. Navnet afspejler tidspunktet for oprettelsen og opdateres ikke, hvis brugeren senere skifter navn.
+Konsekvensen er også, at et modul ikke kan joine på en anden moduls tabeller. Navne, der skal vises sammen med data fra et andet modul, gemmes derfor som et øjebliksbillede: \texttt{Tasks.\allowbreak PostedByName}, \texttt{TaskApplications.\allowbreak ApplicantName} og \texttt{Rewards.\allowbreak PartnerName}. \texttt{Redemptions} går et skridt videre og kopierer også belønningens titel, beskrivelse og pris, jf.\ afsnittet om Rewards. Det er bevidst denormalisering. Navnet afspejler tidspunktet for oprettelsen og opdateres ikke, hvis brugeren senere skifter navn.
 
 \subsubsection{Samtidighed}
 Flere brugere kan handle på de samme data samtidig. Følgende greb sikrer, at data forbliver konsistente:
@@ -429,8 +431,10 @@ ER-diagrammet blev tegnet før og under implementeringen og er derfor gennemgåe
     \item \textbf{Task og TaskApplication:} \texttt{location}, \texttt{time\_slot} og \texttt{posted\_by\_name} på \texttt{Task} samt \texttt{applicant\_name} på \texttt{TaskApplication} er tilføjet.
     \item \textbf{PeerTask:} \texttt{currency} bruger den fælles \texttt{ASSET}-enum i stedet for \texttt{VALUTA}.
     \item \textbf{Relationer på tværs af moduler:} En note forklarer, at FK-kolonner, der peger ind i et andet modul, er logiske referencer uden foreign key-constraint, jf.\ ADR 0003.
+    \item \textbf{Redemption:} Indløsning blev implementeret efter resten af modellen og er tilføjet som entitet med en relation til Reward og en logisk relation til den Peer, der indløser.
 \end{itemize}
-Payments- og Rewards-delen svarede allerede til koden. Indløsning (\emph{Redemption}) er ikke tegnet, da den endnu ikke findes i koden.
+% TODO: Tilføj Redemption i IMG/er-diagram.png (relation til Reward med FK, logisk relation til User), så teksten ovenfor passer til figuren.
+Payments- og Rewards-delen svarede i øvrigt allerede til koden.
 
 % Bilag: Security view (uddybning)
 % Kræver i preamblen: xltabular, xcolor med [table] (eller colortbl)
