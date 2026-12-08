@@ -1,4 +1,20 @@
 \documentclass[../main.tex]{subfiles}
+
+% Til tabellen over guards og cascades i afsnittet "Tilstandsmaskine for opgaver" (flyttet fra Bilag E).
+\usepackage{seqsplit}
+
+% Farverne matcher hex-værdierne i state-machine.drawio (siden "State Machine Diagram - Task").
+\definecolor{guardgrey}{HTML}{8C8C8C}
+\definecolor{cascadeorange}{HTML}{FF9933}
+
+\newcommand{\GuardCell}{\cellcolor{guardgrey!20}\textcolor{guardgrey!80!black}{\textbf{Guard}}}
+\newcommand{\CascadeCell}{\cellcolor{cascadeorange!20}\textcolor{cascadeorange!70!black}{\textbf{Cascade}}}
+
+% Lader lange CamelCase-navne bryde over flere linjer i smalle monospace-celler.
+\newcommand{\code}[1]{\texttt{\seqsplit{#1}}}
+
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
 \begin{document}
 % Bilagsversion af Implementation View. Samme struktur og underoverskrifter som i rapporten.
 % Kræver pakkerne listings, tabularx, float (til [H]) og xcolor med table-option (til \rowcolor). Kodeudsnit indeholder bevidst ingen æ/ø/å.
@@ -148,6 +164,114 @@ Tabel~\ref{tab:bilag-versioner} viser de væsentligste frameworks, biblioteker o
     \label{tab:bilag-versioner}
 \end{table}
 % TODO (Rene): Udfyld versioner. På serveren: k3s --version, kubectl -n argocd get deploy argocd-server -o jsonpath='{..image}', kubectl -n cert-manager get deploy cert-manager -o jsonpath='{..image}'. Angular fra echo-frontend/package.json.
+
+\subsection{Tilstandsmaskine for opgaver}
+\label{bilag:tilstandsmaskine}
+
+Task-domænet består af tre entiteter med hver deres status: \texttt{Task} (\texttt{TaskStatus}), \texttt{TaskApplication} (\texttt{ApplicationStatus}) og \texttt{Contribution} (\texttt{ContributionStatus}). Figur~\ref{fig:state-machine-task} viser de tre tilstandsmaskiner samlet. Fuldt optrukne pile er overgange, som entiteten selv udfører med et metodekald. Orange pile er \textit{cascades}, hvor en overgang også ændrer en anden entitets status. Grå pile er \textit{guards}, hvor en overgang kun er gyldig, når en anden entitet har en bestemt status. De nummererede markører henviser til tabel~\ref{tab:state-machine-guards}.
+
+\begin{figure}[H]
+    \centering
+    % TODO (Lasse): Eksportér siden "State Machine Diagram - Task" fra artifacts/drawio/other-diagrams/state-machine.drawio til denne sti.
+    \includegraphics[width=\textwidth]{IMG/BILAG/ImplementationView/state-machine-task.png}
+    \caption{Tilstandsmaskiner for \texttt{Task}, \texttt{TaskApplication} og \texttt{Contribution}.}
+    \label{fig:state-machine-task}
+\end{figure}
+
+\subsubsection*{Guards og cascades}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{C{0.45cm} C{1.5cm} P{3.0cm} P{3.5cm} P{6.0cm}}
+\caption{Guards og cascades mellem Task-domænets entiteter. Numrene svarer til markørerne i figur~\ref{fig:state-machine-task}.}
+\label{tab:state-machine-guards} \\
+\toprule
+\textbf{\#} & \textbf{Type} & \textbf{Trigger} & \textbf{Påvirker} & \textbf{Regel} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Type} & \textbf{Trigger} & \textbf{Påvirker} & \textbf{Regel} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+
+1 & \GuardCell & \code{Apply()} &
+  \code{Application.PENDING} kræver \code{Task.OPEN} &
+  At oprette en Application er kun tilladt, mens dens Task er OPEN. En Peer kan kun søge den samme Task én gang, hvilket håndhæves af et unikt indeks på \texttt{(TaskId, PeerId)}. \\[4pt]
+
+2 & \GuardCell & \code{Accept()} &
+  \code{Application.ACCEPTED} kræver \code{Task.OPEN} &
+  At acceptere en PENDING Application er kun tilladt, mens Task'en er OPEN,
+  og der stadig er en ledig plads. Pladsen tjekkes i en transaktion med isolationsniveauet \textit{Serializable}, så to samtidige accepter ikke kan overfylde Task'en. \\[4pt]
+
+3 & \CascadeCell & \code{Task.Start()} &
+  \code{Application.PENDING} $\rightarrow$ \code{REJECTED} &
+  Når en Task startes, bliver alle Applications, der stadig er PENDING,
+  automatisk afvist --- Task'en vil aldrig igen acceptere nye ansøgere. \\[4pt]
+
+4 & \CascadeCell & \code{Accept()} &
+  \code{Contribution} oprettes (\code{IN\_PROGRESS}) &
+  En Contribution oprettes i samme transaktion, som dens Application accepteres. Den findes altså allerede, mens Task'en er OPEN, og ikke først når Task'en startes. \\[4pt]
+
+5 & \GuardCell & \emph{(Contribution-livscyklus)} &
+  \code{Contribution.IN\_PROGRESS} kræver \code{Application.ACCEPTED} &
+  En Contribution eksisterer altid kun, hvis der findes en tilsvarende
+  ACCEPTED Application; den har ingen selvstændig oprettelsesvej. \\[4pt]
+
+6 & \GuardCell & \code{Task.Complete()} &
+  \code{Task.COMPLETED} blokeres af \code{Contribution.IN\_PROGRESS} &
+  En Task kan ikke udføre Complete(), mens en af dens Contributions stadig
+  er IN\_PROGRESS. Posteren afslutter selv Task'en, når alle Contributions er bedømt. \\[4pt]
+
+7 & \CascadeCell & \code{Contribution.Rate()} &
+  Udbetaling via Payments-modulet &
+  Når en Contribution bedømmes og dermed bliver COMPLETED, udbetales belønningen: For en Peer Task frigives \texttt{RewardAmount} fra escrow, og for en Organization Task tildeles \texttt{RewardPointsPerContributor} som Karma Koins. Task'en afsluttes ikke automatisk, jf. 6. \\[4pt]
+
+8 & \GuardCell & \code{Contribution.Rate()} &
+  \code{Contribution.COMPLETED} kræver \code{Task.IN\_PROGRESS} &
+  At bedømme en Contribution (og dermed fuldføre den) er kun tilladt, mens
+  dens Task er IN\_PROGRESS. \\[4pt]
+
+9 & \CascadeCell & \code{Task.Cancel()} (fra IN\_PROGRESS) &
+  \code{Application.PENDING} $\rightarrow$ \code{REJECTED} &
+  Annullering af en IN\_PROGRESS Task tvinger alle Applications, der stadig
+  er PENDING, til at blive afvist. \\[4pt]
+
+10 & \CascadeCell & \code{Task.Cancel()} (fra IN\_PROGRESS) &
+  \code{Contribution.IN\_PROGRESS} $\rightarrow$ \code{CANCELLED} &
+  Annullering af en IN\_PROGRESS Task tvinger alle Contributions, der
+  stadig er IN\_PROGRESS, til at blive annulleret. I praksis gælder det kun Organization Tasks, da en Peer Task med en aktiv Contribution ikke kan annulleres, jf. 13. \\[4pt]
+
+11 & \CascadeCell & \code{Task.Cancel()} (fra OPEN) &
+  \code{Application.PENDING} $\rightarrow$ \code{REJECTED} &
+  Den samme tvungne afvisning af PENDING Applications gælder, når en OPEN Task annulleres. \\[4pt]
+
+12 & \CascadeCell & \code{Task.Cancel()} (fra OPEN) &
+  \code{Contribution.IN\_PROGRESS} $\rightarrow$ \code{CANCELLED} &
+  Da Contributions oprettes ved accept (jf. 4), kan en OPEN Task allerede have Contributions. De annulleres også. For en Peer Task tilbagebetales den del af escrow, der ikke er udbetalt. \\[4pt]
+
+13 & \GuardCell & \code{Task.Cancel()} (fra IN\_PROGRESS) &
+  blokeres af \code{Contribution.IN\_PROGRESS} (Peer Task) &
+  Annullering af en IN\_PROGRESS Task afvises for en Peer Task, der stadig
+  har en aktiv (IN\_PROGRESS) Contribution under udførelse. Belønningen tilhører den, der arbejder på opgaven, så Posteren må ikke trække den tilbage alene. \\[4pt]
+
+14 & \CascadeCell & \code{Withdraw()} (fra ACCEPTED) &
+  \code{Contribution.IN\_PROGRESS} $\rightarrow$ \code{CANCELLED} &
+  Når en accepteret bidragsyder trækker sig, annulleres dens Contribution i samme \texttt{SaveChanges}, og pladsen frigives. En bedømt (COMPLETED) Contribution kan ikke forlades. \\[4pt]
+
+15 & \GuardCell & \code{Task.Start()} &
+  \code{Task.IN\_PROGRESS} kræver mindst én \code{Contribution} &
+  En Task kan kun startes, når den har mindst én Contribution, der ikke er CANCELLED. \\
+
+\end{longtable}
+\endgroup
+
+\subsubsection*{Placering af reglerne}
+Hver entitet vogter kun sine egne overgange og returnerer \texttt{false} ved en ulovlig overgang. Guards og cascades kræver data fra flere entiteter og ligger derfor i servicelaget (\texttt{TaskService}, \texttt{TaskApplicationService} og \texttt{RatingService}). Her gemmes alle ændringer fra én handling i én \texttt{SaveChanges}, så fx en annulleret Task aldrig efterlader ventende Applications eller igangværende Contributions. Slettes en DRAFT Task, fjernes rækken helt, da en kladde ikke har været offentlig og derfor ikke har Applications.
 
 \subsection{Repræsentation af beløb}
 

@@ -309,17 +309,17 @@ stortbillede.jpg & filen overskrider den maksimale størrelse på 5 MB \\
 
 
 %=======================================================
-% US-04a.1
+% US-04a
 %=======================================================
-\egenskab{US4a.1 -- Opret organisationsopgave}
+\egenskab{US4a -- Opret og publicer organisationsopgave}
 Som Organization\par\smallskip
-Ønsker jeg at kunne oprette aktiviteter\par\smallskip
-Så Peers kan finde og tilmelde sig dem for at bidrage til min organisations formål
+Ønsker jeg at kunne oprette og offentliggøre aktiviteter\par\smallskip
+Så Contributors kan finde og tilmelde sig dem for at bidrage til min organisations formål
 
 \baggrund
 \Givet{at Torben er logget ind med en verificeret konto som Organization}
 \Og{han befinder sig på siden ``Mine opgaver''}
-\Og{han har trykket på ``Opret opgave'', så formularen ``Opret opgave'' er åben}
+\Og{der findes en verificeret Peer med brugernavnet ``Simon''}
 
 \begin{datablok}
 \textbf{[GYLDIGE AKTIVITETSOPLYSNINGER]}\\[1mm]
@@ -340,7 +340,8 @@ Så Peers kan finde og tilmelde sig dem for at bidrage til min organisations for
 
 % ------------------------------------------------------------
 \scenarie{Opret aktivitet -- succesfuld oprettelse som kladde}
-\Naar{Torben udfylder alle felter med gyldige aktivitetsoplysninger}
+\Naar{Torben åbner formularen ``Opret opgave''}
+\Og{udfylder alle felter med gyldige aktivitetsoplysninger}
 \Og{trykker på ``Opret opgave''}
 \Saa{bliver aktiviteten ``Strandrensning i Aarhus'' oprettet med status ``Kladde''}
 \Og{han får vist beskeden ``Opgaven er oprettet som kladde. Tryk "Se opgave" og derefter "Publicer" for at åbne den.''}
@@ -349,7 +350,8 @@ Så Peers kan finde og tilmelde sig dem for at bidrage til min organisations for
 
 % ------------------------------------------------------------
 \abstraktscenarie{Opret aktivitet -- påkrævet felt mangler}
-\Naar{Torben udfylder alle felter med gyldige aktivitetsoplysninger}
+\Naar{Torben åbner formularen ``Opret opgave''}
+\Og{udfylder alle felter med gyldige aktivitetsoplysninger}
 \Og{lader feltet <felt> være tomt}
 \Og{trykker på ``Opret opgave''}
 \Saa{bliver feltet <felt> markeret med fejlteksten <fejltekst>}
@@ -370,7 +372,8 @@ Tidsrum     & ``Skriv et tidsrum.'' \\
 
 % ------------------------------------------------------------
 \abstraktscenarie{Opret aktivitet -- ugyldig Karma Koin-belønning}
-\Naar{Torben udfylder alle felter med gyldige aktivitetsoplysninger}
+\Naar{Torben åbner formularen ``Opret opgave''}
+\Og{udfylder alle felter med gyldige aktivitetsoplysninger}
 \Og{ændrer belønning pr. deltager til ``<belønning>''}
 \Og{trykker på ``Opret opgave''}
 \Saa{bliver feltet ``Belønning pr. deltager'' markeret med fejlteksten ``Mindst 1 KK (hele tal).''}
@@ -387,7 +390,8 @@ Tidsrum     & ``Skriv et tidsrum.'' \\
 
 % ------------------------------------------------------------
 \scenarie{Opret aktivitet -- maks. antal deltagere kan ikke komme under 1}
-\Naar{Torben udfylder alle felter med gyldige aktivitetsoplysninger}
+\Naar{Torben åbner formularen ``Opret opgave''}
+\Og{udfylder alle felter med gyldige aktivitetsoplysninger}
 \Og{trykker på ``--'' ved ``Maks. deltagere'', indtil værdien er 1}
 \Saa{er ``--''-knappen deaktiveret}
 \Og{værdien for ``Maks. deltagere'' forbliver 1}
@@ -395,29 +399,18 @@ Tidsrum     & ``Skriv et tidsrum.'' \\
 % ------------------------------------------------------------
 \scenarie{Opret aktivitet -- dato ligger i fortiden}
 \fejler{Formularen tjekker kun, at en dato er valgt, ikke at den ligger i fremtiden. Backend gemmer tidspunktet som fritekst (\texttt{TimeSlot}) og kan derfor heller ikke validere det.}
-\Naar{Torben udfylder alle felter med gyldige aktivitetsoplysninger}
+\Naar{Torben åbner formularen ``Opret opgave''}
+\Og{udfylder alle felter med gyldige aktivitetsoplysninger}
 \Og{ændrer datoen til ``01-09-2026''}
 \Og{trykker på ``Opret opgave''}
 \Saa{får han vist en fejlmeddelelse om, at datoen ikke må ligge i fortiden}
 \Og{aktiviteten bliver ikke oprettet}
 
-%=======================================================
-% US-04a.2
-%=======================================================
-\egenskab{US4a.2 -- Publicer organisationsopgave}
-Som Organization\par\smallskip
-Ønsker jeg at kunne offentliggøre mine aktiviteter\par\smallskip
-Så Peers kan finde og tilmelde sig dem
-
-\baggrund
-\Givet{at Torben er logget ind med en verificeret konto som Organization}
-\Og{han har oprettet aktiviteten ``Strandrensning i Aarhus''}
-\Og{der findes en verificeret Peer med brugernavnet ``Simon''}
-
 % ------------------------------------------------------------
 \scenarie{Publicer aktivitet -- succesfuld offentliggørelse}
-\Givet{at Torben har navigeret til ``Opgavedetaljer'' for ``Strandrensning i Aarhus''}
-\Og{at opgaven har status ``Kladde''}
+\Givet{at Torben har oprettet aktiviteten ``Strandrensning i Aarhus''}
+\Og{han har navigeret til ``Opgavedetaljer'' for ``Strandrensning i Aarhus''}
+\Og{opgaven har status ``Kladde''}
 \Naar{han trykker på ``Publicer''}
 \Saa{ændres opgavens status til ``Afventer svar''}
 \Og{han får vist beskeden ``Opgaven er publiceret og kan nu findes af Contributors.''}
@@ -427,7 +420,7 @@ Så Peers kan finde og tilmelde sig dem
 % ------------------------------------------------------------
 \scenarie{Publicer aktivitet -- en publiceret opgave kan ikke publiceres igen}
 \Givet{at Torben har navigeret til ``Opgavedetaljer'' for ``Strandrensning i Aarhus''}
-\Og{at opgaven har status ``Afventer svar''}
+\Og{opgaven har status ``Afventer svar''}
 \Saa{bliver knappen ``Publicer'' ikke vist}
 \Og{forespørger Torben alligevel at publicere opgaven}
 \Saa{bliver anmodningen afvist med beskeden ``Opgavens status tillader ikke denne handling.''}
@@ -442,23 +435,22 @@ Så Peers kan finde og tilmelde sig dem
 % ------------------------------------------------------------
 \scenarie{Slet kladde -- en kladde kan slettes før publicering}
 \Givet{at Torben har navigeret til ``Opgavedetaljer'' for ``Strandrensning i Aarhus''}
-\Og{at opgaven har status ``Kladde''}
+\Og{opgaven har status ``Kladde''}
 \Naar{han trykker på ``Slet''}
 \Saa{bliver opgaven slettet}
 \Og{han bliver sendt tilbage til ``Mine opgaver''}
 
 %=======================================================
-% US-04b.1
+% US-04b
 %=======================================================
-\egenskab{US4b.1 -- Opret peer-opgave}
+\egenskab{US4b -- Opret og publicer peer-opgave}
 Som Peer\par\smallskip
-Ønsker jeg at kunne oprette opgaver\par\smallskip
-Så andre Peers kan finde og tilmelde sig dem
+Ønsker jeg at kunne oprette opgaver, der beskriver den hjælp, jeg har brug for\par\smallskip
+Så Contributors kan finde og tilmelde sig dem
 
 \baggrund
 \Givet{at Simon er logget ind med en verificeret konto som Peer}
 \Og{han befinder sig på siden ``Mine opgaver''}
-\Og{han har trykket på ``Opret opgave'', så formularen ``Opret opgave'' er åben}
 
 \begin{datablok}
 \textbf{[GYLDIGE OPGAVEOPLYSNINGER]}\\[1mm]
@@ -478,7 +470,8 @@ Så andre Peers kan finde og tilmelde sig dem
 
 % ------------------------------------------------------------
 \scenarie{Opret peer-opgave -- succesfuld oprettelse som kladde}
-\Naar{Simon udfylder alle felter med gyldige opgaveoplysninger}
+\Naar{Simon åbner formularen ``Opret opgave''}
+\Og{udfylder alle felter med gyldige opgaveoplysninger}
 \Og{trykker på ``Opret opgave''}
 \Saa{bliver opgaven ``Hjælp til flytning'' oprettet med status ``Kladde''}
 \Og{han får vist beskeden ``Opgaven er oprettet som kladde. Tryk "Se opgave" og derefter "Publicer" for at åbne den.''}
@@ -486,7 +479,8 @@ Så andre Peers kan finde og tilmelde sig dem
 
 % ------------------------------------------------------------
 \abstraktscenarie{Opret peer-opgave -- belønning uden for det tilladte interval}
-\Naar{Simon udfylder alle felter med gyldige opgaveoplysninger}
+\Naar{Simon åbner formularen ``Opret opgave''}
+\Og{udfylder alle felter med gyldige opgaveoplysninger}
 \Og{ændrer belønning pr. deltager til ``<belønning>''}
 \Og{trykker på ``Opret opgave''}
 \Saa{bliver feltet ``Belønning pr. deltager'' markeret med fejlteksten ``Beløb mellem 10 og 50000 DKK.''}
@@ -504,7 +498,8 @@ abc \\
 
 % ------------------------------------------------------------
 \abstraktscenarie{Opret peer-opgave -- påkrævet felt mangler}
-\Naar{Simon udfylder alle felter med gyldige opgaveoplysninger}
+\Naar{Simon åbner formularen ``Opret opgave''}
+\Og{udfylder alle felter med gyldige opgaveoplysninger}
 \Og{lader feltet <felt> være tomt}
 \Og{trykker på ``Opret opgave''}
 \Saa{bliver feltet <felt> markeret}
@@ -521,22 +516,11 @@ Lokation \\
 \bottomrule
 \end{tabular}
 
-%=======================================================
-% US-04b.2
-%=======================================================
-\egenskab{US4b.2 -- Publicer peer-opgave}
-Som Peer\par\smallskip
-Ønsker jeg at kunne offentliggøre mine opgaver\par\smallskip
-Så andre Peers kan finde og tilmelde sig dem
-
-\baggrund
-\Givet{at Simon er logget ind med en verificeret konto som Peer}
-\Og{han har oprettet opgaven ``Hjælp til flytning'' med 2 maks. deltagere og 200 DKK pr. deltager}
-\Og{han har navigeret til ``Opgavedetaljer'' for ``Hjælp til flytning''}
-\Og{opgaven har status ``Kladde''}
-
 % ------------------------------------------------------------
 \scenarie{Publicer peer-opgave -- belønningen reserveres i escrow}
+\Givet{at Simon har oprettet opgaven ``Hjælp til flytning'' med gyldige opgaveoplysninger}
+\Og{han har navigeret til ``Opgavedetaljer'' for ``Hjælp til flytning''}
+\Og{opgaven har status ``Kladde''}
 \Naar{Simon trykker på ``Publicer''}
 \Saa{ændres opgavens status til ``Afventer svar''}
 \Og{der bliver reserveret 400 DKK (200 DKK $\times$ 2 deltagere) i escrow}
@@ -544,7 +528,10 @@ Så andre Peers kan finde og tilmelde sig dem
 
 % ------------------------------------------------------------
 \scenarie{Publicer peer-opgave -- betalingen bliver afvist}
-\Givet{at Simons betalingskort bliver afvist}
+\Givet{at Simon har oprettet opgaven ``Hjælp til flytning'' med gyldige opgaveoplysninger}
+\Og{han har navigeret til ``Opgavedetaljer'' for ``Hjælp til flytning''}
+\Og{opgaven har status ``Kladde''}
+\Og{Simons betalingskort bliver afvist}
 \Naar{Simon trykker på ``Publicer''}
 \Saa{får han vist beskeden ``Kortet blev afvist, så opgaven blev ikke publiceret.''}
 \Og{opgaven forbliver i status ``Kladde''}
@@ -552,7 +539,8 @@ Så andre Peers kan finde og tilmelde sig dem
 
 % ------------------------------------------------------------
 \scenarie{Annuller peer-opgave -- reserveret beløb bliver refunderet}
-\Givet{at opgaven ``Hjælp til flytning'' har status ``Afventer svar''}
+\Givet{at Simon har navigeret til ``Opgavedetaljer'' for ``Hjælp til flytning''}
+\Og{opgaven har status ``Afventer svar'' med 400 DKK reserveret i escrow}
 \Naar{Simon trykker på ``Annuller''}
 \Saa{ændres opgavens status til ``Annulleret''}
 \Og{de 400 DKK i escrow bliver refunderet til Simons saldo}

@@ -28,6 +28,29 @@ For at sikre at alle moduler anvender de samme versioner af deres delte (NuGet) 
 
 % TODO (gruppen): Indsæt jeres delafsnit her =====================
 
+\subsection{Tilstandsmaskine for opgaver}
+Opgaver (\texttt{Task}), ansøgninger (\texttt{TaskApplication}) og bidrag (\texttt{Contribution}) har hver deres status, der afgør, hvad brugerne må. Det samlede tilstandsdiagram og reglerne mellem entiteterne findes i Bilag $\rightarrow$ Implementation View.
+
+\begin{lstlisting}[language={[Sharp]C}, basicstyle=\ttfamily\footnotesize, frame=single, caption={Forkortet uddrag af \texttt{Task.cs} i Tasks-modulet. Præfikset \texttt{Enums.TaskStatus} er udeladt.}, label={lst:task-transitions}]
+public bool Open()   => TransitionTo(OPEN);
+public bool Cancel() => TransitionTo(CANCELLED);
+
+private bool CanTransitionTo(TaskStatus next) => (Status, next) switch
+{
+    (DRAFT, OPEN)                    => true,
+    (OPEN, IN_PROGRESS)              => true,
+    (IN_PROGRESS, COMPLETED)         => true,
+    (OPEN or IN_PROGRESS, CANCELLED) => true,
+    _                                => false,
+};
+\end{lstlisting}
+
+Overgangene for \texttt{Task} udtrykkes som et \textit{switch expression} over nuværende og ønsket status, jf. listing~\ref{lst:task-transitions}. Par, der ikke er nævnt, afvises af \texttt{\_}-grenen, og da \texttt{Status} har en privat setter, kan den kun ændres gennem metoder som \texttt{Open()}.
+
+I modsætning til \texttt{Money} kaster \texttt{Task} ikke en exception ved en ulovlig overgang, men returnerer \texttt{false}, da det er en forventelig situation, fx at opgaven allerede er startet i en anden fane. Servicelaget besvarer den med \texttt{409 Conflict}.
+
+Regler på tværs af entiteterne ligger i servicelaget og er enten \textit{guards}, hvor en overgang kræver en bestemt status hos en anden entitet, eller \textit{cascades}, hvor den også ændrer andre entiteter. Fx afviser en annullering ventende ansøgninger og annullerer igangværende bidrag. Ændringerne gemmes i én \texttt{SaveChanges}, så de gennemføres samlet.
+
 \subsection{Repræsentation af beløb}
 Echo håndterer to valutaer, kroner og Karma Koins, i samme ledger. Et beløb er derfor kun meningsfyldt sammen med sin valuta, og 120 Karma Koins må aldrig kunne forveklses eller lægges sammen. Desuden må et beløb ikke ændre sig ved afrunding, da ledgeren så ikke længere ville summere til nul. Afrunding skal derfor enten undgås eller ske efter eksplicitte regler.
 

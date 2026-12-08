@@ -35,10 +35,10 @@ Figur~\ref{fig:accept-us} viser resultatet for hver User Story, grupperet efter 
     \label{fig:accept-us}
 \end{figure}
 
-I alt er der udført 137 tests, hvoraf 129 bestod (94\,\%). Alle User Stories med prioritet MUST og SHOULD ligger i det grønne interval, og 12 af de 18 User Stories bestod fuldt ud. De otte tests, der ikke bestod, fordeler sig således:
+I alt er der udført 137 tests, hvoraf 129 bestod (94\,\%). Alle User Stories med prioritet MUST og SHOULD ligger i det grønne interval, og 10 af de 16 User Stories bestod fuldt ud. De otte tests, der ikke bestod, fordeler sig således:
 \begin{itemize}
     \item \textbf{US-03 Vedligehold profil (COULD):} 3 af 9 tests bestod ikke (67\,\%). % TODO: Angiv hvilke scenarier og hvorfor.
-    \item \textbf{US-02, US-04a.1, US-05, US-06 og US-14:} én test bestod ikke i hver. % TODO: Angiv hvilke scenarier og hvorfor.
+    \item \textbf{US-02, US-04a, US-05, US-06 og US-14:} én test bestod ikke i hver. % TODO: Angiv hvilke scenarier og hvorfor.
 \end{itemize}
 
 \subsection{Resultat for ikke-funktionelle krav}
@@ -102,29 +102,23 @@ Tabel~\ref{tab:accept-scenarier} viser resultatet for hvert scenarie i accepttes
     21 & Vedligehold profil -- ugyldigt link & & \\
     22 & Vedligehold profil -- navn er påkrævet & & \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US4a.1 -- Opret organisationsopgave}} \\
+    \multicolumn{4}{l}{\textbf{US4a -- Opret og publicer organisationsopgave}} \\
     \midrule
     23 & Opret aktivitet -- succesfuld oprettelse som kladde & & \\
     24 & Opret aktivitet -- påkrævet felt mangler & & \\
     25 & Opret aktivitet -- ugyldig Karma Koin-belønning & & \\
     26 & Opret aktivitet -- maks. antal deltagere kan ikke komme under 1 & & \\
     27 & Opret aktivitet -- dato ligger i fortiden & & \\
-    \midrule
-    \multicolumn{4}{l}{\textbf{US4a.2 -- Publicer organisationsopgave}} \\
-    \midrule
     28 & Publicer aktivitet -- succesfuld offentliggørelse & & \\
     29 & Publicer aktivitet -- en publiceret opgave kan ikke publiceres igen & & \\
     30 & Publicer aktivitet -- maks. antal deltagere er låst efter publicering & & \\
     31 & Slet kladde -- en kladde kan slettes før publicering & & \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US4b.1 -- Opret peer-opgave}} \\
+    \multicolumn{4}{l}{\textbf{US4b -- Opret og publicer peer-opgave}} \\
     \midrule
     32 & Opret peer-opgave -- succesfuld oprettelse som kladde & & \\
     33 & Opret peer-opgave -- belønning uden for det tilladte interval & & \\
     34 & Opret peer-opgave -- påkrævet felt mangler & & \\
-    \midrule
-    \multicolumn{4}{l}{\textbf{US4b.2 -- Publicer peer-opgave}} \\
-    \midrule
     35 & Publicer peer-opgave -- belønningen reserveres i escrow & & \\
     36 & Publicer peer-opgave -- betalingen bliver afvist & & \\
     37 & Annuller peer-opgave -- reserveret beløb bliver refunderet & & \\
