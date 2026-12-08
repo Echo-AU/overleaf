@@ -173,7 +173,7 @@ Task-domænet består af tre entiteter med hver deres status: \texttt{Task} (\te
 \begin{figure}[H]
     \centering
     % TODO (Lasse): Eksportér siden "State Machine Diagram - Task" fra artifacts/drawio/other-diagrams/state-machine.drawio til denne sti.
-    \includegraphics[width=\textwidth]{IMG/BILAG/ImplementationView/state-machine-task.png}
+    \includegraphics[width=\textwidth]{IMG/BILAG/ImplementationView/state-machine.png}
     \caption{Tilstandsmaskiner for \texttt{Task}, \texttt{TaskApplication} og \texttt{Contribution}.}
     \label{fig:state-machine-task}
 \end{figure}
@@ -311,6 +311,150 @@ En postering (\texttt{LedgerEntry}) har et \texttt{Money} som beløb, der gemmes
 \end{itemize}
 
 Ulempen ved den valgte løsning er, at EF Core ikke kender nøglerne, så de ville forsvinde, hvis migrationerne blev genereret på ny. Integrationstests i \texttt{LedgerPersistenceTests} beskytter dem derfor ved at forsøge at gemme en postering i kroner på en Karma Koin-konto og en Karma Koin-postering på en kronekonto og forvente, at databasen afviser begge.
+
+\subsection{Kontoregistrering, login og logud}
+\label{bilag:impl-auth}
+
+Registrering, emailverificering, login og logud ligger i Users-modulet og bygger på ASP.NET Core Identity. Sikkerhedsvalgene, fx krav til adgangskoder, kontolåsning, rate limiting og tokens, er beskrevet i Security view, og brugernes data i Data view. Dette afsnit beskriver, hvordan funktionerne er implementeret.\\
+
+Identity tilbyder færdige endpoints til registrering og login (\texttt{MapIdentityApi}), men de anvendes ikke, da en registrering i Echo også skal tage navn, rolle og for en Organization et CVR-nummer, og da verifikationsmailen sendes via Resend (afsnit~\ref{sec:impl-resend}). Tabel~\ref{tab:auth-endpoints} viser modulets egne endpoints.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Metode} & \textbf{Sti} & \textbf{Svar} \\
+        \hline
+        POST & \texttt{/auth/register/peer} & 201, 400 med feltfejl, 409 ved optaget email \\
+        \hline
+        \rowcolor{gray!20}
+        POST & \texttt{/auth/register/organization} & 201, 400 med feltfejl, 409 ved optaget email eller CVR-nummer \\
+        \hline
+        GET & \texttt{/auth/verify-email} & 204, 400 ved ugyldigt eller udløbet link \\
+        \hline
+        \rowcolor{gray!20}
+        POST & \texttt{/auth/login} & 200 med tokens, 401, 403 ved ubekræftet email, 429 ved låst konto \\
+        \hline
+        POST & \texttt{/auth/logout} & 204, 401 hvis brugeren ikke er logget ind \\
+        \hline
+        \rowcolor{gray!20}
+        GET & \texttt{/auth/me} & 200 med navn, email og rolle \\
+        \hline
+    \end{tabularx}
+    \caption{Endpoints til registrering, login og logud. De fire første kan kaldes uden login og er underlagt rate limiting.}
+    \label{tab:auth-endpoints}
+\end{table}
+
+\subsubsection*{Registrering}
+Identity kræver et brugernavn, men brugere i Echo logger ind med deres email. Brugernavnet sættes derfor til emailen. Oprettelsen af brugeren og tildelingen af rollen er to separate kald til Identity, der hver gemmer i databasen. De er samlet i én transaktion, så der aldrig findes en bruger uden rolle:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Oprettelse af en Peer i \texttt{IdentityService} (forkortet).}, label={lst:create-peer-user}]
+var user = new ApplicationUser { Name = name, UserName = email, Email = email };
+
+await using (var transaction = await db.Database.BeginTransactionAsync(ct))
+{
+    var created = await userManager.CreateAsync(user, password);
+    if (!created.Succeeded) return ToFailure(created);
+
+    var roleAdded = await userManager.AddToRoleAsync(user, role);
+    if (!roleAdded.Succeeded) return ToFailure(roleAdded);
+
+    await transaction.CommitAsync(ct);
+}
+\end{lstlisting}
+
+Invarianten bruges andre steder i modulet. \texttt{/auth/me} henter fx brugerens rolle med \texttt{GetRolesAsync(user).Single()}, der kaster en exception, hvis brugeren har nul eller flere roller.
+
+Fejl fra Identity omsættes af \texttt{ToFailure} til feltfejl, der grupperes under nøglerne \texttt{Password} og \texttt{Email}. Fejlen \texttt{DuplicateUserName} frasorteres, da brugernavnet er emailen, og en optaget email ellers ville give to fejlbeskeder om det samme. Indeholder fejlene \texttt{DuplicateEmail}, bliver udfaldet \texttt{EmailTaken} og svaret 409. Frontend placerer feltfejlene under de tilsvarende felter i formularen ud fra nøglerne.
+
+For en Organization tjekker handleren først, at CVR-nummeret består af præcis otte cifre. Derefter tjekker \texttt{IdentityService}, om CVR-nummeret allerede er registreret, før brugeren oprettes, så brugeren får et 409-svar med en forklaring. Det unikke indeks på \texttt{Cvr} er den egentlige garanti mod dubletter, da to samtidige registreringer begge kan passere tjekket.
+
+Efter oprettelsen sendes verifikationsmailen, jf. listing~\ref{lst:register-peer} i afsnittet om Resend.
+
+\subsubsection*{Emailverificering}
+Verifikationslinket dannes af \texttt{CreateEmailVerificationLinkAsync}. Identity udsteder et token med \texttt{GenerateEmailConfirmationTokenAsync}. Tokenet kan indeholde tegn som \texttt{+} og \texttt{/}, der har en særlig betydning i en URL, og det kodes derfor med Base64Url, før det sættes i linket sammen med brugerens id:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Dannelse af verifikationslinket i \texttt{IdentityService} (forkortet).}, label={lst:verification-link}]
+var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+return QueryHelpers.AddQueryString(
+    emailVerification.Value.ConfirmationUrl,
+    new Dictionary<string, string?> { ["userId"] = user.Id.ToString(), ["code"] = code });
+\end{lstlisting}
+
+Linket peger på siden \texttt{/verify-email} i frontend og ikke direkte på backend. Siden læser \texttt{userId} og \texttt{code} fra URL'en, kalder \texttt{GET /auth/verify-email} og sender ved succes brugeren videre til login-siden, der viser en besked om, at emailen er bekræftet. Navigationen erstatter den aktuelle side i browserens historik, så koden ikke ligger i historikken.
+
+Adressen på siden, \texttt{ConfirmationUrl}, er konfiguration og ikke kode, da den er forskellig under udvikling og i produktion. Den bindes til klassen \texttt{EmailVerificationOptions} og valideres ved opstart med \texttt{ValidateOnStart}. Mangler adressen, starter backend ikke, frem for at fejle ved den første registrering. Netop det skete ved den første udrulning med emailverificering, hvor adressen kun var sat i \texttt{appsettings.Development.json}, og fejlen blev dermed opdaget med det samme.
+
+Ved verificering afkodes koden og gives til Identitys \texttt{ConfirmEmailAsync}. En ukendt bruger, en kode, der ikke kan afkodes, og et ugyldigt eller udløbet token giver alle \texttt{false} og dermed det samme 400-svar.
+
+\subsubsection*{Login}
+Login udføres af \texttt{PasswordSignInAsync} i \texttt{IdentityService}:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Login i \texttt{IdentityService} (forkortet).}, label={lst:password-sign-in}]
+var user = await userManager.FindByEmailAsync(email);
+if (user is null) return LoginOutcome.UserNotFound;
+if (!user.EmailConfirmed) return LoginOutcome.EmailNotVerified;
+
+signInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
+
+var result = await signInManager.PasswordSignInAsync(
+    user, password, isPersistent: false, lockoutOnFailure: true);
+if (result.IsLockedOut) return LoginOutcome.LockedOut;
+
+return result.Succeeded ? LoginOutcome.Succeeded : LoginOutcome.InvalidCredentials;
+\end{lstlisting}
+
+\texttt{SignInManager} logger som standard ind med en cookie. Når skemaet sættes til bearer-skemaet, skriver Identity i stedet selv access og refresh token i svaret ved et vellykket login. Endpointet returnerer derfor blot \texttt{TypedResults.Empty} ved succes. \texttt{lockoutOnFailure: true} får Identity til at tælle forkerte adgangskoder med i kontolåsningen.
+
+Når tokenet udstedes, danner Identity brugerens claims. Standardudgaven indeholder bl.a. id, email, rolle og security stamp. \texttt{ApplicationUserClaimsPrincipalFactory} udvider den med brugerens navn. Andre moduler må ikke afhænge af Users-modulet, jf. ADR 0003, og læser derfor id og navn direkte fra tokenet, fx når en opgave oprettes med opretterens navn.
+
+Tokenet kan ikke læses af frontend, så login sker i to kald: Først \texttt{/auth/login}, der giver tokens, og derefter \texttt{/auth/me}, der giver navn og rolle. \texttt{SessionService} gemmer tokens sammen med udløbstidspunktet, beregnet ud fra \texttt{expiresIn} i svaret, og \texttt{CurrentUserService} gemmer navn og rolle. Rollen afgør, hvilken side brugeren sendes til. Fejler det andet kald, afsluttes sessionen igen, så brugeren aldrig er halvt logget ind med et token, men uden rolle.
+
+En interceptor tilføjer access tokenet til \texttt{Authorization}-headeren, men kun når kaldet går til Echos eget API (\texttt{API\_BASE\_URL}). Route guards tjekker ved hver navigation, om tokenet er udløbet, og logger i så fald brugeren ud lokalt og sender vedkommende til login-siden.
+
+\subsubsection*{Logud}
+Logud udskifter brugerens security stamp, så alle tidligere udstedte tokens afvises. Endpointet læser brugerens id fra tokenet, og handleren kalder \texttt{RevokeAllSessionsAsync}, der kalder Identitys \texttt{UpdateSecurityStampAsync}.
+
+Identity tjekker security stamp periodisk for cookies, men bearer-skemaet tjekker det ikke. Modulet har derfor sin egen middleware, \texttt{UseUsersModule}, der ved hvert autentificeret kald sammenligner tokenets stamp med brugerens aktuelle stamp i databasen:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{UseUsersModule} i \texttt{UsersModule} (forkortet).}, label={lst:use-users-module}]
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity is ClaimsIdentity { IsAuthenticated: true } identity)
+    {
+        var user = await signInManager.ValidateSecurityStampAsync(context.User);
+        if (user is null)
+        {
+            context.User = new ClaimsPrincipal(new ClaimsIdentity());
+        }
+        else if (identity.FindFirst(ClaimTypes.GivenName) is { } nameClaim
+                 && nameClaim.Value != user.Name)
+        {
+            identity.RemoveClaim(nameClaim);
+            identity.AddClaim(new Claim(ClaimTypes.GivenName, user.Name));
+        }
+    }
+    await next(context);
+});
+\end{lstlisting}
+
+Middlewaren er placeret mellem \texttt{UseAuthentication} og \texttt{UseAuthorization} i \texttt{Program.cs}. \texttt{UseAuthentication} danner brugeren ud fra tokenet, middlewaren gør brugeren anonym, hvis stamp er forældet, og \texttt{UseAuthorization} afviser derefter kaldet med 401 på alle endpoints, der kræver login. Et tilbagetrukket token behandles dermed som et manglende token, og ingen endpoints skal selv tage højde for logud.
+
+Da middlewaren alligevel henter brugeren, opdaterer den også navne-claimet. Skifter brugeren navn på sin profil, indeholder tokenet stadig det gamle navn, og uden opdateringen ville andre moduler kopiere det gamle navn over på nye opgaver og ansøgninger.
+
+I frontend kalder logud-knappen \texttt{/auth/logout} med det nuværende token, og først når backend har svaret, slettes tokenet, og brugeren sendes til login-siden. Det sker uanset svaret, også hvis kaldet fejler, fx fordi tokenet allerede er trukket tilbage, da det ville være værre, at brugeren forblev logget ind efter at have trykket ``Log ud''.
+
+\subsubsection*{Test}
+Funktionerne er dækket af integrationstests mod en rigtig PostgreSQL-database i \texttt{EchoBackend.IntegrationTests/UserTests}, med én testklasse pr. use case. \texttt{LogoutTests} verificerer fx, at et token afvises efter logud, at logud på én enhed også afviser tokenet på en anden, og at et nyt login efter logud giver et gyldigt token.
+
+\subsubsection*{Begrænsninger}
+Ud over begrænsningerne i Security view har implementeringen følgende:
+\begin{itemize}
+    \item \textbf{Samtidige registreringer med samme CVR-nummer.} Passerer to registreringer begge tjekket af CVR-nummeret, afviser det unikke indeks den ene. Fejlen fanges ikke, så brugeren får en uventet fejl (500) i stedet for 409. Det samme gælder emailen: Identity tjekker, om emailen er optaget, før brugeren gemmes, og ved to samtidige registreringer med samme email er det Identitys unikke indeks på brugernavnet, som her er emailen, der afviser den ene.
+    \item \textbf{Låst konto vises som en ukendt fejl.} Login-siden har kun beskeder for 401 og 403. En låst konto (429) giver derfor den generelle besked ``Noget gik galt'', selvom backend svarer, at kontoen er låst midlertidigt.
+\end{itemize}
 
 % Implementation view: integrationen med Resend
 % Kræver i preamblen: listings (\usepackage{listings}) og evt. en lstset med sprog C#.
