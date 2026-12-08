@@ -1,16 +1,21 @@
 % Echo-logo tegnet i TikZ. Farverne er brandfarverne fra echo-frontend (green-800 og yellow-500).
-% Idé: hjælpen spreder sig som et ekko (bølger) ud fra en Karma Koin (guldmønten).
+% Idé: Echos kerneflow som en løkke om navnet. Den grønne pil er opgaven/hjælpen der gives,
+% den gule pil er belønningen (DKK via escrow eller Karma Koins) der kommer tilbage som et ekko.
 % Brug: \echologo eller \echologo[0.6] for en skaleret udgave. Kræver tikz og xcolor.
 \definecolor{echogreen}{HTML}{166534}
 \definecolor{echogold}{HTML}{EAB308}
 \newcommand{\echologo}[1][1]{%
-  \begin{tikzpicture}[scale=#1, line cap=round]
-    \fill[echogold] (0,0) circle[radius=0.45];
-    \foreach \r/\o in {0.9/1, 1.4/0.65, 1.9/0.35}{
-      \draw[echogreen, draw opacity=\o, line width=#1*0.25cm]
-        ({\r*cos(-55)},{\r*sin(-55)}) arc[start angle=-55, end angle=55, radius=\r];
-    }
-    \node[anchor=base west, inner sep=0, text=echogreen, scale=#1]
-      at (2.55,-0.42) {\fontsize{48}{48}\selectfont\sffamily\bfseries echo};
+  \begin{tikzpicture}[scale=#1, line cap=round, line join=round]
+    % Opgaven (grøn, øverst)
+    \draw[echogreen, line width=#1*0.25cm] ({2.625*cos(160)},{1.2*sin(160)})
+      arc[start angle=160, end angle=20, x radius=2.625, y radius=1.2];
+    \fill[echogreen] (2.685,0.1365) -- (2.623,0.535) -- (2.31,0.286) -- cycle;
+    % Belønningen (guld, nederst)
+    \draw[echogold, line width=#1*0.25cm] ({2.625*cos(-20)},{1.2*sin(-20)})
+      arc[start angle=-20, end angle=-160, x radius=2.625, y radius=1.2];
+    \fill[echogold] (-2.685,-0.1365) -- (-2.623,-0.535) -- (-2.31,-0.286) -- cycle;
+    % Ordmærke i midten
+    \node[anchor=base, inner sep=0, text=echogreen, scale=#1]
+      at (0,-0.33) {\fontsize{36}{36}\selectfont\sffamily\bfseries echo};
   \end{tikzpicture}%
 }
