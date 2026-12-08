@@ -28,8 +28,17 @@ For at sikre at alle moduler anvender de samme versioner af deres delte (NuGet) 
 
 % TODO (gruppen): Indsæt jeres delafsnit her =====================
 
-\subsection{Tilstandsmaskine for opgaver}
-Opgaver (\texttt{Task}), ansøgninger (\texttt{TaskApplication}) og bidrag (\texttt{Contribution}) har hver deres status, der afgør, hvad brugerne må. Det samlede tilstandsdiagram og reglerne mellem entiteterne findes i Bilag $\rightarrow$ Implementation View.
+Opgaver (\texttt{Task}), ansøgninger (\texttt{TaskApplication}) og bidrag (\texttt{Contribution}) har hver deres status, der afgør, hvad brugerne må. Figur~\ref{fig:state-machine} viser tilstandsmaskinerne, og reglerne bag de nummererede markører findes i Bilag $\rightarrow$ Implementation View.
+
+\begin{figure}[H]
+    \centering
+    % Samme billede som i Bilag H. Eksporteres fra artifacts/drawio/other-diagrams/state-machine.drawio (siden "State Machine Diagram - Task").
+    \includegraphics[width=\textwidth]{IMG/BILAG/ImplementationView/state-machine.png}
+    \caption{Tilstandsmaskiner for \texttt{Task}, \texttt{TaskApplication} og \texttt{Contribution}. Orange pile er cascades, grå pile er guards.}
+    \label{fig:state-machine}
+\end{figure}
+
+Opgaver (\texttt{Task}), ansøgninger (\texttt{TaskApplication}) og bidrag (\texttt{Contribution}) har hver deres status, der afgør, hvad brugerne må.
 
 \begin{lstlisting}[language={[Sharp]C}, basicstyle=\ttfamily\footnotesize, frame=single, caption={Forkortet uddrag af \texttt{Task.cs} i Tasks-modulet. Præfikset \texttt{Enums.TaskStatus} er udeladt.}, label={lst:task-transitions}]
 public bool Open()   => TransitionTo(OPEN);
