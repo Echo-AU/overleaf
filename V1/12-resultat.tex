@@ -1,9 +1,100 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
-\section{Results}
-Lorem ipsum
+\section{Resultater}
+\label{sec:resultater}
 
-\subsection{Functional requirements - accepttest}
+Dette afsnit præsenterer resultatet af accepttesten, der er beskrevet i afsnittet Test. Resultaterne holdes op imod kravspecifikationens User Stories og ikke-funktionelle krav, mens vurderingen af dem følger i Diskussion. Resultatet af hvert enkelt scenarie findes i Bilag $\rightarrow$ Test.
 
-\subsection{Non-Functional requirements - accepttest}
+\subsection{Funktionelle krav}
+
+Accepttesten består af 137 tests fordelt på 108 Gherkin-scenarier, hvoraf 129 tests er bestået (94\,\%). Figur~\ref{fig:tst-accept-us} viser resultatet for hver User Story, grupperet efter epics og med MoSCoW-prioritet.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/Accepttest.drawio.png}
+    \caption{Accepttest: status pr. User Story.}
+    \label{fig:tst-accept-us}
+\end{figure}
+
+% TODO (Rene): Tilføj en sætning om, hvor mange User Stories der er grønne, gule og røde med de nye farvegrænser.
+
+Da en User Story med de nye farvegrænser bliver gul, så snart blot ét scenarie fejler, viser tabel~\ref{tab:accept-fejlede} de tests, der ikke bestod, og årsagen til hver af dem.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|l|X|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Test} & \textbf{Scenarie} & \textbf{Type} & \textbf{Bemærkning} \\
+        \hline
+        US02-4 & Log ind -- nulstil adgangskode & Ikke impl. & Funktionen til nulstilling af adgangskode findes ikke. \\
+        \hline
+        \rowcolor{gray!20}
+        US03-1 & Vedligehold profil -- upload profilbillede & Ikke impl. & Et profilbillede kan ikke tilføjes. \\
+        \hline
+        US03-5a & Ugyldigt profilbillede -- PDF-dokument & Ikke impl. & Følger af US03-1. \\
+        \hline
+        \rowcolor{gray!20}
+        US03-5b & Ugyldigt profilbillede -- billede på 12 MB & Ikke impl. & Følger af US03-1. \\
+        \hline
+        US4a.1-5 & Opret aktivitet -- dato ligger i fortiden & Ikke impl. & En aktivitet kan oprettes med en dato i fortiden. \\
+        \hline
+        \rowcolor{gray!20}
+        US5-8 & Ansøg til opgave -- med en motiveret besked & Ikke impl. & En ansøgning kan ikke indeholde en besked. \\
+        \hline
+        US6-6 & Forlad opgave -- sidste deltager forlader en startet opgave & Fejl & Opgaven skifter tilbage til status ikke startet. \\
+        \hline
+        \rowcolor{gray!20}
+        US14-5 & Indløs reward -- rewardens pris er ændret imens & Delvist impl. & Den nye pris anvendes, men brugeren advares ikke om prisændringen. \\
+        \hline
+    \end{tabularx}
+    \caption{Accepttests, der ikke bestod.}
+    \label{tab:accept-fejlede}
+\end{table}
+
+Syv af de otte tests fejler, fordi funktionaliteten ikke er implementeret eller kun er delvist implementeret. Funktionaliteten blev prioriteret fra undervejs, da den ikke var nødvendig for kernen i de pågældende User Stories, jf. trappemodellen i afsnittet Metode og proces. Kun US6-6 skyldes en fejl i den implementerede funktionalitet. Tre af testene hører til US-03 (Vedligehold profil), der er prioriteret COULD.
+% TODO (Rene): Bekræft at alle syv er fravalgt bevidst via trappemodellen, og at trappemodellen er beskrevet i Metode og proces. Ellers skal sætningen justeres.
+% TODO (Rene): Angiv prioriteten for US-02, US-04a, US-05, US-06 og US-14, hvis det er relevant at nævne, at MUST-stories er berørt.
+
+\subsection{Ikke-funktionelle krav}
+
+Figur~\ref{fig:tst-accept-ifk} viser resultatet for de ikke-funktionelle krav. Tabel~\ref{tab:ifk-fejlede} viser de krav, der ikke er opfyldt.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/accepttest-ifk.png}
+    \caption{Accepttest: status for ikke-funktionelle krav.}
+    \label{fig:tst-accept-ifk}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Krav} & \textbf{Prioritet} & \textbf{Bemærkning} \\
+        \hline
+        IFK2.3 Mobilunderstøttelse & COULD & Frontend er ikke udviklet til browsere på mobile enheder. \\
+        \hline
+        \rowcolor{gray!20}
+        IFK3.1 Fejltolerance & MUST & Fejl isoleres pr. request, men ikke pr. komponent. En fejl i databasen, ved opstart eller hos e-mailudbyderen påvirker hele systemet. \\
+        \hline
+        IFK5.1 Dokumentation & COULD & Dokumentationen findes som Markdown-filer i repositories, men er ikke publiceret. \\
+        \hline
+    \end{tabularx}
+    \caption{Ikke-funktionelle krav, der ikke er opfyldt.}
+    \label{tab:ifk-fejlede}
+\end{table}
+% TODO (Rene): Det tidligere testafsnit nævnte IFK3.2 (Concurrency) som delvist opfyldt. Tjek om det stadig gælder, og tilføj det i så fald.
+
+IFK3.1 er det eneste MUST-krav, der ikke er opfyldt. Konsekvensen ses blandt andet ved e-mailudbyderen Resend, hvor en fejl under registrering efterlader en bruger, der ikke kan bekræfte sin e-mail, jf. Deployment View.
+
+\subsection{Ledgerens konsistens}
+
+Ud over accepttesten er kontolåsens effekt eftervist med et eksperiment, jf. Process View. Uden låsen blev op til 86 indløsninger godkendt ud over den ene, saldoen dækkede, mens præcis én indløsning blev godkendt i alle forsøg med låsen.
+% TODO (Rene): Beslut om eksperimentets figur og resultat skal flyttes hertil fra Process View, så Process View kun beskriver mekanismen og henviser hertil.
+
+Modul- og integrationstestene dækker desuden 96,0\,\% af backendens linjer og 84,7\,\% af grenene, jf. afsnittet Test.
 
 \end{document}

@@ -347,7 +347,7 @@ Identity tilbyder færdige endpoints til registrering og login (\texttt{MapIdent
 \end{table}
 
 \subsubsection*{Registrering}
-Identity kræver et brugernavn, men brugere i Echo logger ind med deres email. Brugernavnet sættes derfor til emailen. Oprettelsen af brugeren og tildelingen af rollen er to separate kald til Identity, der hver gemmer i databasen. De er samlet i én transaktion, så der aldrig findes en bruger uden rolle:
+Identity kræver et brugernavn, men brugere i Echo logger ind med deres email. Brugernavnet sættes derfor til emailen. Oprettelsen af brugeren og tildelingen af rollen er to separate kald til Identity, der hver gemmer i databasen. De er samlet i én transaktion, så der aldrig findes en bruger uden rolle\footnote{Dette forklares også i backend-sekvensdiagrammet for brugerregistrering}:
 
 \begin{lstlisting}[language={[Sharp]C}, caption={Oprettelse af en Peer i \texttt{IdentityService} (forkortet).}, label={lst:create-peer-user}]
 var user = new ApplicationUser { Name = name, UserName = email, Email = email };
@@ -364,13 +364,11 @@ await using (var transaction = await db.Database.BeginTransactionAsync(ct))
 }
 \end{lstlisting}
 
-Invarianten bruges andre steder i modulet. \texttt{/auth/me} henter fx brugerens rolle med \texttt{GetRolesAsync(user).Single()}, der kaster en exception, hvis brugeren har nul eller flere roller.
-
-Fejl fra Identity omsættes af \texttt{ToFailure} til feltfejl, der grupperes under nøglerne \texttt{Password} og \texttt{Email}. Fejlen \texttt{DuplicateUserName} frasorteres, da brugernavnet er emailen, og en optaget email ellers ville give to fejlbeskeder om det samme. Indeholder fejlene \texttt{DuplicateEmail}, bliver udfaldet \texttt{EmailTaken} og svaret 409. Frontend placerer feltfejlene under de tilsvarende felter i formularen ud fra nøglerne.
+Fejl fra Identity omsættes af \texttt{ToFailure} til feltfejl, der grupperes under nøglerne \texttt{Password} og \texttt{Email}. Fejlen \texttt{DuplicateUserName} frasorteres, da brugernavnet er emailen, og en optaget email ellers ville give to fejlbeskeder om det samme. Indeholder fejlene \texttt{DuplicateEmail}, bliver udfaldet \texttt{EmailTaken} og svaret 409. Frontend placerer feltfejlene under de tilsvarende felter i formularen ud fra nøglerne.\\
 
 For en Organization tjekker handleren først, at CVR-nummeret består af præcis otte cifre. Derefter tjekker \texttt{IdentityService}, om CVR-nummeret allerede er registreret, før brugeren oprettes, så brugeren får et 409-svar med en forklaring. Det unikke indeks på \texttt{Cvr} er den egentlige garanti mod dubletter, da to samtidige registreringer begge kan passere tjekket.
 
-Efter oprettelsen sendes verifikationsmailen, jf. listing~\ref{lst:register-peer} i afsnittet om Resend.
+Efter oprettelsen sendes verifikationsmailen.
 
 \subsubsection*{Emailverificering}
 Verifikationslinket dannes af \texttt{CreateEmailVerificationLinkAsync}. Identity udsteder et token med \texttt{GenerateEmailConfirmationTokenAsync}. Tokenet kan indeholde tegn som \texttt{+} og \texttt{/}, der har en særlig betydning i en URL, og det kodes derfor med Base64Url, før det sættes i linket sammen med brugerens id:
