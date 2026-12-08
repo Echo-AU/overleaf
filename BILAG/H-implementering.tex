@@ -429,13 +429,29 @@ Er der ikke angivet en API-nøgle, fx under lokal udvikling, registreres
 sende en mail. Udviklere kan dermed registrere og verificere brugere uden adgang til
 Resend, og backend starter også, hvis nøglen mangler i produktion. I produktion gives
 nøglen til backend som miljøvariablen \texttt{Resend\_\_ApiKey} fra en
-Kubernetes-secret (se afsnit~\ref{app:security-view} om håndteringen af
-hemmeligheder). \texttt{ResendClient} registreres som typed \texttt{HttpClient}, så
+Kubernetes-secret. \texttt{ResendClient} registreres som typed \texttt{HttpClient}, så
 .NET's \texttt{IHttpClientFactory} styrer forbindelserne til Resend.
 
 \subsubsection*{Udskiftelighed og test}
 Abstraktionen har i praksis tre implementeringer, som vist i
 tabel~\ref{tab:email-senders}. Handlerne er de samme i alle tilfælde.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|r|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Parent Genre} & \textbf{Subgenres} & \textbf{Songs} \\
+        \hline
+        Blues \& Soul & blues, soul, funk, gospel, trip-hop, groove & 1000 \\
+        \hline
+        \rowcolor{gray!20}
+        Classical \& Opera & classical, opera, piano, new-age, ambient & 1000 \\
+        \hline
+    \end{tabularx}
+    \caption{A standard table}
+    \label{tab:table}
+\end{table}
 
 \begin{table}[H]
     \centering
