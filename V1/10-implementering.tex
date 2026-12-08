@@ -93,4 +93,175 @@ I modsætning til \texttt{Money} kaster \texttt{Task} ikke en exception ved en u
 
 Regler på tværs af entiteterne ligger i servicelaget og er enten \textit{guards}, hvor en overgang kræver en bestemt status hos en anden entitet, eller \textit{cascades}, hvor den også ændrer andre entiteter. Fx afviser en annullering ventende ansøgninger og annullerer igangværende bidrag. Ændringerne gemmes i én \texttt{SaveChanges}, så de gennemføres samlet.
 
+\subsection{Integration med Resend}
+\label{sec:impl-resend}
+
+Når en Peer eller en Organization registrerer sig, skal brugeren have en email med et
+link til at verificere sin emailadresse. Echo sender ikke selv mails, men bruger den
+eksterne tjeneste Resend, som kaldes over HTTPS med en API-nøgle. Integrationen ligger i
+Users-modulet og er opbygget efter dependency inversion-princippet: applikationslaget
+kender kun en abstraktion, mens den konkrete afhængighed af Resend er isoleret i
+infrastrukturlaget.
+
+\subsubsection*{Abstraktionen i applikationslaget}
+Applikationslaget definerer interfacet \texttt{IEmailSender}, som beskriver, hvad
+systemet har brug for, uden at nævne, hvordan eller med hvilken tjeneste det sker:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{IEmailSender} i \texttt{Application}.}, label={lst:iemailsender}]
+public interface IEmailSender
+{
+    Task SendVerificationEmailAsync(string name, string email,
+        string verificationLink, CancellationToken ct);
+}
+\end{lstlisting}
+
+Handlerne for registrering af Peers og Organizations afhænger kun af dette interface.
+Efter at brugeren er oprettet, dannes et verifikationslink, og mailen sendes:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Registrering af en Peer (forkortet).}, label={lst:register-peer}]
+public sealed class Handler(IIdentityService identity, IEmailSender emailSender)
+{
+    public async Task<RegisterResult> HandleAsync(Command command, CancellationToken ct)
+    {
+        var result = await identity.CreatePeerUserAsync(...);
+        if (!result.Succeeded) return result;
+
+        var link = await identity.CreateEmailVerificationLinkAsync(command.Email, ct);
+        await emailSender.SendVerificationEmailAsync(command.Name, command.Email, link, ct);
+        return result;
+    }
+}
+\end{lstlisting}
+
+Afhængigheden peger dermed fra infrastrukturlaget ind mod applikationslaget og ikke
+omvendt. Applikationslaget har ingen reference til Resends NuGet-pakke.
+
+\subsubsection*{Adapteren i infrastrukturlaget}
+\texttt{ResendEmailSender} implementerer \texttt{IEmailSender} ved hjælp af Resends
+.NET-klient. Klassen er erklæret \texttt{internal}, så den ikke kan ses uden for
+Users-modulet:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{ResendEmailSender} i \texttt{Infrastructure/Email}.}, label={lst:resend-sender}]
+internal sealed class ResendEmailSender(IResend resend) : IEmailSender
+{
+    public Task SendVerificationEmailAsync(string name, string email,
+        string verificationLink, CancellationToken ct) =>
+        resend.EmailSendAsync(new EmailMessage
+        {
+            To = { email },
+            Template = new EmailMessageTemplate
+            {
+                TemplateId = "email-verification-mail",
+                Variables = new()
+                {
+                    ["verification_url"] = verificationLink,
+                    ["first_name"] = name
+                },
+            },
+        }, ct);
+}
+\end{lstlisting}
+
+Mailens afsender, emne og indhold er ikke en del af koden, men ligger som en template, som er lavet i Resends brugergrænseflade. Backend leverer kun de to variabler, som templaten
+indsætter: brugerens fornavn og verifikationslinket. Ansvaret er dermed delt, så
+backend bestemmer, \emph{hvem} der skal have en mail og \emph{hvilket} link den skal
+indeholde, mens Resend bestemmer, hvordan mailen ser ud.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/ImplementationView/resend-template.png}
+    \caption{Verifikationsmail - template lavet i Resend}
+    \label{fig:fig-name}
+\end{figure}
+
+Fordelen er, at teksten kan
+rettes uden en ny release af backend. Ulempen er, at templaten ikke er versioneret i
+Git sammen med koden, og at et omdøbt eller slettet template-id i Resend først opdages,
+når en mail fejler.
+
+\subsection{Kontoregistrering, login og logud}
+\label{bilag:impl-auth}
+
+\subsubsection*{Registrering}
+Identity kræver et brugernavn, men brugere i Echo logger ind med deres email. Brugernavnet sættes derfor til emailen. Oprettelsen af brugeren og tildelingen af rollen er to separate kald til Identity, der hver gemmer i databasen. De er samlet i én transaktion, så der aldrig findes en bruger uden rolle\footnote{Dette forklares også i backend-sekvensdiagrammet for brugerregistrering}:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Oprettelse af en Peer i \texttt{IdentityService} (forkortet).}, label={lst:create-peer-user}]
+var user = new ApplicationUser { Name = name, UserName = email, Email = email };
+
+await using (var transaction = await db.Database.BeginTransactionAsync(ct))
+{
+    var created = await userManager.CreateAsync(user, password);
+    if (!created.Succeeded) return ToFailure(created);
+
+    var roleAdded = await userManager.AddToRoleAsync(user, role);
+    if (!roleAdded.Succeeded) return ToFailure(roleAdded);
+
+    await transaction.CommitAsync(ct);
+}
+\end{lstlisting}
+
+\subsubsection*{Emailverificering}
+Efter oprettelsen sendes verifikationsmailen. Verifikationslinket dannes af \texttt{CreateEmailVerificationLinkAsync}. Identity udsteder et token med \texttt{GenerateEmailConfirmationTokenAsync}. Tokenet kan indeholde tegn som \texttt{+} og \texttt{/}, der har en særlig betydning i en URL, og det kodes derfor med Base64Url, før det sættes i linket sammen med brugerens id:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Dannelse af verifikationslinket i \texttt{IdentityService} (forkortet).}, label={lst:verification-link}]
+var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+return QueryHelpers.AddQueryString(
+    emailVerification.Value.ConfirmationUrl,
+    new Dictionary<string, string?> { ["userId"] = user.Id.ToString(), ["code"] = code });
+\end{lstlisting}
+
+Linket peger på siden \texttt{/verify-email} i frontend og ikke direkte på backend. Siden læser \texttt{userId} og \texttt{code} fra URL'en, kalder \texttt{GET /auth/verify-email} og sender ved succes brugeren videre til login-siden, der viser en besked om, at emailen er bekræftet. Navigationen erstatter den aktuelle side i browserens historik, så koden ikke ligger i historikken.\\
+
+Ved verificering afkodes koden og gives til Identitys \texttt{ConfirmEmailAsync}. En ukendt bruger, en kode, der ikke kan afkodes, og et ugyldigt eller udløbet token giver alle \texttt{false} og dermed det samme 400-svar.
+
+\subsubsection*{Login}
+Login udføres af \texttt{PasswordSignInAsync} i \texttt{IdentityService}:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Login i \texttt{IdentityService} (forkortet).}, label={lst:password-sign-in}]
+var user = await userManager.FindByEmailAsync(email);
+if (user is null) return LoginOutcome.UserNotFound;
+if (!user.EmailConfirmed) return LoginOutcome.EmailNotVerified;
+
+signInManager.AuthenticationScheme = IdentityConstants.BearerScheme;
+
+var result = await signInManager.PasswordSignInAsync(
+    user, password, isPersistent: false, lockoutOnFailure: true);
+if (result.IsLockedOut) return LoginOutcome.LockedOut;
+
+return result.Succeeded ? LoginOutcome.Succeeded : LoginOutcome.InvalidCredentials;
+\end{lstlisting}
+
+\texttt{SignInManager} logger som standard ind med en cookie. Når skemaet sættes til bearer-skemaet, skriver Identity i stedet selv access og refresh token i svaret ved et vellykket login. Endpointet returnerer derfor blot \texttt{TypedResults.Empty} ved succes. \texttt{lockoutOnFailure: true} får Identity til at tælle forkerte adgangskoder med i kontolåsningen.\\
+
+Når tokenet udstedes, danner Identity brugerens claims. Standardudgaven indeholder bl.a. id, email, rolle og security stamp. \texttt{ApplicationUserClaimsPrincipalFactory} udvider den med brugerens navn. Andre moduler må ikke afhænge af Users-modulet, jf. ADR 0003, og læser derfor id og navn direkte fra tokenet, fx når en opgave oprettes med opretterens navn.\\
+
+\subsubsection*{Logud}
+Logud udskifter brugerens security stamp, så alle tidligere udstedte tokens afvises. Endpointet læser brugerens id fra tokenet, og handleren kalder \texttt{RevokeAllSessionsAsync}, der kalder Identitys \texttt{UpdateSecurityStampAsync}.\\
+
+Identity tjekker security stamp periodisk for cookies, men bearer-skemaet tjekker det ikke. Modulet har derfor sin egen middleware, \texttt{UseUsersModule}, der ved hvert autentificeret kald sammenligner tokenets stamp med brugerens aktuelle stamp i databasen:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{UseUsersModule} i \texttt{UsersModule} (forkortet).}, label={lst:use-users-module}]
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity is ClaimsIdentity { IsAuthenticated: true } identity)
+    {
+        var user = await signInManager.ValidateSecurityStampAsync(context.User);
+        if (user is null)
+        {
+            context.User = new ClaimsPrincipal(new ClaimsIdentity());
+        }
+        else if (identity.FindFirst(ClaimTypes.GivenName) is { } nameClaim
+                 && nameClaim.Value != user.Name)
+        {
+            identity.RemoveClaim(nameClaim);
+            identity.AddClaim(new Claim(ClaimTypes.GivenName, user.Name));
+        }
+    }
+    await next(context);
+});
+\end{lstlisting}
+
+Middlewaren er placeret mellem \texttt{UseAuthentication} og \texttt{UseAuthorization} i \texttt{Program.cs}. \texttt{UseAuthentication} danner brugeren ud fra tokenet, middlewaren gør brugeren anonym, hvis stamp er forældet, og \texttt{UseAuthorization} afviser derefter kaldet med 401 på alle endpoints, der kræver login. Et tilbagetrukket token behandles dermed som et manglende token, og ingen endpoints skal selv tage højde for logud.
+
 \end{document}
