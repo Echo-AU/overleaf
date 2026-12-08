@@ -1,5 +1,17 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Konklusion}
-Lorem ipsum...
+% Indledende udkast. TODO (gruppen): Gennemlæs og tilpas, når resultat- og diskussionsafsnittet er færdige.
+
+Projektet har undersøgt, hvordan en digital platform kan understøtte og motivere lokale borgere til at hjælpe hinanden gennem både betalte hverdagsopgaver og frivillige aktiviteter, samtidig med at den skaber tillid mellem aktørerne og muliggør verificering og belønning af sociale bidrag. Svaret er webplatformen Echo, der er udviklet som en MVP og udrullet på echo-au.dk. Accepttesten viser, at 129 af 137 tests bestod (94\,\%), og at alle User Stories prioriteret MUST og SHOULD har en succesrate på mindst 80\,\%. Underspørgsmålene besvares således:
+
+\begin{enumerate}
+    \item \textbf{To typer hjælp på én platform:} Peer Tasks og Organization Tasks deler opgave, ansøgningsflow og tilstandsmaskine og adskiller sig kun i belønningen. En Peer Task betales i kroner gennem escrow, mens en Organization Task belønnes med Karma Koins. Begge typer findes og søges derfor samme sted.
+    \item \textbf{Tillid:} Alle brugere har en verificeret email, adgang styres af roller og ejerskab, og belønningen for en Peer Task reserveres, før arbejdet begynder. Spørgsmålet er dog kun delvist besvaret, da offentlige profiler og et samlet omdømme ud fra bedømmelser ikke er implementeret.
+    \item \textbf{Verificering af frivillige aktiviteter:} Karma Koins udstedes først, når Organizationen har bedømt bidraget, og hvert bidrag kan højst belønnes én gang. Platformen stoler dog på Organizationens bedømmelse og har intet loft over udstedelsen, så misbrug kan spores i ledgeren, men ikke forhindres.
+    \item \textbf{Et konsistent og sporbart pointsystem:} Alle bevægelser af kroner og Karma Koins bogføres i en fælles ledger, hvor hver transaktion summerer til nul. Samtidige overførsler håndteres med låse og idempotensnøgler, og et eksperiment har eftervist, at kontolåsen forhindrer double spend.
+    \item \textbf{Udvidelse uden ændringer af kernen:} Backend er en modulær monolit, hvor modulerne kun kender hinandens kontrakter, og betalingsudbyderen er skjult bag en abstraktion. Nye opgavetyper, belønninger og en rigtig betalingsudbyder kan derfor tilføjes uden at ændre ledgeren, men forskelle mellem opgavetyper håndteres i dag som særtilfælde i servicelaget.
+\end{enumerate}
+
+Samlet set demonstrerer Echo kernekonceptet: Borgere kan finde og udføre både betalte og frivillige opgaver og blive belønnet for det, og belønningerne håndteres konsistent og sporbart. Den største mangel i forhold til problemformuleringen er tillid mellem fremmede, hvor profiler og omdømme mangler. Det er sammen med administration af Organizations og en rigtig betalingsudbyder de vigtigste skridt, før platformen kan tages i brug, jf. afsnittet om fremtidigt arbejde.
 
 \end{document}
