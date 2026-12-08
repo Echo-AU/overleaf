@@ -315,10 +315,7 @@ Ulempen ved den valgte løsning er, at EF Core ikke kender nøglerne, så de vil
 \subsection{Kontoregistrering, login og logud}
 \label{bilag:impl-auth}
 
-Registrering, emailverificering, login og logud ligger i Users-modulet og bygger på ASP.NET Core Identity. Sikkerhedsvalgene, fx krav til adgangskoder, kontolåsning, rate limiting og tokens, er beskrevet i Security view, og brugernes data i Data view. Dette afsnit beskriver, hvordan funktionerne er implementeret.
-
-\subsubsection*{Opbygning}
-Modulet er organiseret efter use case (\textit{vertical slices}). Hver use case har en mappe i \texttt{Api} med endpoint og request og en mappe i \texttt{Application} med command og handler, fx \texttt{Api/Login/Endpoint.cs} og \texttt{Application/Login/Handler.cs}. Endpointet oversætter HTTP til en command, og handleren udfører use casen. Handlerne kender ikke Identity, men afhænger af interfacet \texttt{IIdentityService}. Implementeringen, \texttt{IdentityService} i \texttt{Infrastructure/Identity}, er den eneste klasse, der bruger Identitys \texttt{UserManager} og \texttt{SignInManager}.
+Registrering, emailverificering, login og logud ligger i Users-modulet og bygger på ASP.NET Core Identity. Sikkerhedsvalgene, fx krav til adgangskoder, kontolåsning, rate limiting og tokens, er beskrevet i Security view, og brugernes data i Data view. Dette afsnit beskriver, hvordan funktionerne er implementeret.\\
 
 Identity tilbyder færdige endpoints til registrering og login (\texttt{MapIdentityApi}), men de anvendes ikke, da en registrering i Echo også skal tage navn, rolle og for en Organization et CVR-nummer, og da verifikationsmailen sendes via Resend (afsnit~\ref{sec:impl-resend}). Tabel~\ref{tab:auth-endpoints} viser modulets egne endpoints.
 
@@ -348,8 +345,6 @@ Identity tilbyder færdige endpoints til registrering og login (\texttt{MapIdent
     \caption{Endpoints til registrering, login og logud. De fire første kan kaldes uden login og er underlagt rate limiting.}
     \label{tab:auth-endpoints}
 \end{table}
-
-Handlerne returnerer et udfald som en enum, fx \texttt{RegisterOutcome} eller \texttt{LoginOutcome}, og endpointet oversætter udfaldet til en statuskode med et \textit{switch expression}. Handlerne kender dermed ikke HTTP, og alle statuskoder for en use case står samlet ét sted.
 
 \subsubsection*{Registrering}
 Identity kræver et brugernavn, men brugere i Echo logger ind med deres email. Brugernavnet sættes derfor til emailen. Oprettelsen af brugeren og tildelingen af rollen er to separate kald til Identity, der hver gemmer i databasen. De er samlet i én transaktion, så der aldrig findes en bruger uden rolle:
