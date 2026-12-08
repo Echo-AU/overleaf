@@ -196,9 +196,10 @@ Tabel~\ref{tab:forbindelser} viser systemets forbindelser. Alle forbindelser sen
 
 Systemet anvender ingen egenudviklede protokoller. Det, der er specifikt for Echo, er API'et mellem frontend og backend, hvor data udveksles som JSON over HTTP, og brugeren identificeres med et bearer token i \texttt{Authorization}-headeren. \\
 
-Trafikken krypteres kun mellem browseren og Traefik, hvor TLS afsluttes. Inde i klyngen sendes trafikken som ukrypteret HTTP. Det vurderes acceptabelt, da al trafik efter Traefik forbliver på den samme server og aldrig sendes over et netværk. Fordeles klyngen på flere servere, skal trafikken mellem dem også krypteres, fx med gensidig TLS.\\
+Trafikken krypteres kun mellem browseren og Traefik, hvor TLS afsluttes. Inde i klyngen sendes trafikken som ukrypteret HTTP. Det vurderes acceptabelt, da al trafik efter Traefik forbliver på den samme server og aldrig forlader den. Fordeles klyngen på flere servere, skal trafikken mellem dem også krypteres, fx med gensidig TLS.\\
 
-Da nginx videresender kald til \texttt{/api} til backend, henter browseren både applikationen og data fra samme domæne. Browseren behandler dermed ikke API-kaldene som kald til et andet domæne, og backend skal ikke tillade dem med CORS-headere. Samtidig er frontend den eneste tjeneste, Traefik sender trafik videre til, så backend og database ikke kan nås udefra.
+Da nginx videresender kald til \texttt{/api} til backend, henter browseren både applikationen og data fra samme domæne. Browseren behandler dermed ikke API-kaldene som kald til et andet domæne, og backend skal ikke tillade dem med CORS-headere. Samtidig er frontend den eneste tjeneste, Traefik sender trafik videre til, så backend kun kan nås gennem nginx, og databasen slet ikke kan nås udefra. Backend og database har kun interne adresser i klyngen (ClusterIP), og serverens firewall åbner kun for SSH, HTTP og HTTPS.
+
 %=============================================================
 \newpage
 \subsection{Data view}

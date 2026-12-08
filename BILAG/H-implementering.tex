@@ -261,11 +261,19 @@ internal sealed class ResendEmailSender(IResend resend) : IEmailSender
 }
 \end{lstlisting}
 
-Mailens afsender, emne og indhold er ikke en del af koden, men ligger som en template,
-der er publiceret i Resend. Backend leverer kun de to variabler, som templaten
+Mailens afsender, emne og indhold er ikke en del af koden, men ligger som en template, som er lavet i Resends brugergrænseflade. Backend leverer kun de to variabler, som templaten
 indsætter: brugerens fornavn og verifikationslinket. Ansvaret er dermed delt, så
 backend bestemmer, \emph{hvem} der skal have en mail og \emph{hvilket} link den skal
-indeholde, mens Resend bestemmer, hvordan mailen ser ud. Fordelen er, at teksten kan
+indeholde, mens Resend bestemmer, hvordan mailen ser ud.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/ImplementationView/resend-template.png}
+    \caption{Verifikationsmail - template lavet i Resend}
+    \label{fig:fig-name}
+\end{figure}
+
+Fordelen er, at teksten kan
 rettes uden en ny release af backend. Ulempen er, at templaten ikke er versioneret i
 Git sammen med koden, og at et omdøbt eller slettet template-id i Resend først opdages,
 når en mail fejler.
