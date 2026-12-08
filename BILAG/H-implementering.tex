@@ -312,93 +312,10 @@ En postering (\texttt{LedgerEntry}) har et \texttt{Money} som beløb, der gemmes
 
 Ulempen ved den valgte løsning er, at EF Core ikke kender nøglerne, så de ville forsvinde, hvis migrationerne blev genereret på ny. Integrationstests i \texttt{LedgerPersistenceTests} beskytter dem derfor ved at forsøge at gemme en postering i kroner på en Karma Koin-konto og en Karma Koin-postering på en kronekonto og forvente, at databasen afviser begge.
 
-\subsection{Rewards og indløsning}
-\label{bilag:impl-rewards}
-
-Rewards-modulet lader Reward Partners oprette, redigere og tilbagetrække rewards og Peers indløse dem for Karma Koins. Modulet er opbygget efter use case på samme måde som Users-modulet. Endpoints er samlet i grupper pr. rolle, hvor gruppen kræver rollen med \texttt{RequireRole}, så det enkelte endpoint ikke selv skal tjekke den. En Reward Partner kan kun ændre sine egne rewards, da alle opslag filtrerer på \texttt{PartnerId} fra tokenet. En anden Reward Partners reward giver derfor 404 frem for 403, så dens eksistens ikke afsløres.
-
-En reward slettes aldrig, men får status \texttt{WITHDRAWN}, jf. Data view. Tilbagetrækningen udføres som én \texttt{UPDATE}-sætning med \texttt{ExecuteUpdateAsync}, der kun rammer en aktiv reward. To samtidige tilbagetrækninger kan derfor ikke begge se rewarden som aktiv, og kun den ene får et succesfuldt svar.
-
-\subsubsection*{Indløsning}
-En Peer indløser en reward med \texttt{POST /rewards/\{id\}/redemptions}. Indløsningen oprettes altså på den reward, den indløser, og svaret er 201 med koden, 404, hvis rewarden ikke findes eller er tilbagetrukket, eller 409, hvis Peeren ikke har Karma Koins nok. Forløbet ligger i \texttt{RedemptionService}:
-
-\begin{lstlisting}[language={[Sharp]C}, caption={Indløsning i \texttt{RedemptionService} (forkortet).}, label={lst:redeem-reward}]
-var reward = await db.Rewards.AsNoTracking()
-    .SingleOrDefaultAsync(r => r.Id == rewardId && r.Status == RewardStatus.ACTIVE, ct);
-if (reward is null) return new RedeemResult(RedeemOutcome.NotFound);
-
-var redemptionId = Guid.CreateVersion7();
-if (await redeemReward.HandleAsync(new RedeemRewardCommand(
-        redemptionId, peerId, reward.PartnerId, reward.PriceKK), ct)
-    == RedeemRewardOutcome.InsufficientKarmaKoins)
-{
-    return new RedeemResult(RedeemOutcome.InsufficientKarmaKoins);
-}
-
-var redemption = await SaveAsync(reward, redemptionId, peerId, ct);
-return new RedeemResult(RedeemOutcome.Succeeded, ToDto(redemption));
-\end{lstlisting}
-
-Rewards kender ikke Payments, men kalder kontrakten \texttt{IRedeemReward} i \texttt{Payments.Contracts}. Payments vælger selv konti og transaktionstype og flytter Karma Koins fra Peerens konto til Reward Partnerens. Reward Partnerens konto oprettes ved det første salg.
-
-Rækkefølgen følger ADR 0004: Først betales der, og derefter gemmes indløsningen. Dækningstjekket er det sidste tjek, der kan afvise indløsningen, og det ligger i Payments. Betales der først, gemmes der aldrig en indløsning, som Peeren ikke har råd til. Indløsningens id vælges før betalingen og indgår i overførslens idempotensnøgle (\texttt{reward-redemption:<id>}), så et genforsøg med samme id ikke trækker beløbet to gange. Rewards og Payments har hver sin \texttt{DbContext} og deler derfor ikke en transaktion. Fejler gemningen af indløsningen af en anden grund end en optaget kode, fx fordi databasen er utilgængelig, har Peeren betalt uden at få en kode. Overførslen kan dog spores via sit \texttt{RedemptionId}.
-
-\subsubsection*{Øjebliksbillede af rewarden}
-En indløsning (\texttt{Redemption}) gemmer en kopi af rewardens titel, beskrivelse, Reward Partnerens navn og prisen på indløsningstidspunktet. Peerens liste over indløsninger læses alene fra kopierne, så en reward, der senere redigeres eller trækkes tilbage, aldrig ændrer, hvad Peeren ser, eller hvad Peeren har betalt. Fremmednøglen til \texttt{Rewards} har \texttt{DeleteBehavior.Restrict}, så en reward med indløsninger ikke kan slettes ved en fejl.
-
-\subsubsection*{Indløsningskoden}
-Koden er det, Peeren viser hos Reward Partneren, fx \texttt{K7QM-2XDP}. Den dannes af \texttt{RedemptionCode}:
-
-\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{RedemptionCode} (forkortet).}, label={lst:redemption-code}]
-private const string Alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-
-public static string New()
-{
-    var code = RandomNumberGenerator.GetString(Alphabet, 8);
-    return $"{code[..4]}-{code[4..]}";
-}
-\end{lstlisting}
-
-Alfabetet udelader tegn, der let forveksles, når koden læses op eller tastes ind ved en kasse: 0 og O samt 1, I og L. Med 31 tegn og 8 pladser er der omkring $8{,}5 \cdot 10^{11}$ mulige koder. \texttt{RandomNumberGenerator} er kryptografisk sikker, så en kode ikke kan gættes ud fra en anden.
-
-Koden har et unikt indeks. Når indløsningen gemmes, har Peeren allerede betalt, så en kode, der tilfældigvis er optaget, må ikke få hele requestet til at fejle. \texttt{SaveAsync} fanger derfor netop en unik-fejl på indekset \texttt{IX\_Redemptions\_Code} og forsøger igen med en ny kode, op til tre gange, med det samme indløsnings-id.
-
-\subsubsection*{Statistik for Reward Partners}
-En Reward Partner kan se antallet af indløsninger af en reward fordelt på dage. Dagene regnes i dansk tid (\texttt{Europe/Copenhagen}) og ikke i UTC, så en indløsning kl.\ 00:30 dansk tid tælles på den rigtige dato. Npgsql oversætter konverteringen til \texttt{AT TIME ZONE}, så grupperingen udføres i databasen, og kun én række pr.\ dag sendes til backend.
-
 \subsection{Kontoregistrering, login og logud}
 \label{bilag:impl-auth}
 
 Registrering, emailverificering, login og logud ligger i Users-modulet og bygger på ASP.NET Core Identity. Sikkerhedsvalgene, fx krav til adgangskoder, kontolåsning, rate limiting og tokens, er beskrevet i Security view, og brugernes data i Data view. Dette afsnit beskriver, hvordan funktionerne er implementeret.\\
-
-Identity tilbyder færdige endpoints til registrering og login (\texttt{MapIdentityApi}), men de anvendes ikke, da en registrering i Echo også skal tage navn, rolle og for en Organization et CVR-nummer, og da verifikationsmailen sendes via Resend (afsnit~\ref{sec:impl-resend}). Tabel~\ref{tab:auth-endpoints} viser modulets egne endpoints.
-
-\begin{table}[H]
-    \centering
-    \begin{tabularx}{\textwidth}{|l|l|X|}
-        \hline
-        \rowcolor{gray!50}
-        \textbf{Metode} & \textbf{Sti} & \textbf{Svar} \\
-        \hline
-        POST & \texttt{/auth/register/peer} & 201, 400 med feltfejl, 409 ved optaget email \\
-        \hline
-        \rowcolor{gray!20}
-        POST & \texttt{/auth/register/organization} & 201, 400 med feltfejl, 409 ved optaget email eller CVR-nummer \\
-        \hline
-        GET & \texttt{/auth/verify-email} & 204, 400 ved ugyldigt eller udløbet link \\
-        \hline
-        \rowcolor{gray!20}
-        POST & \texttt{/auth/login} & 200 med tokens, 401, 403 ved ubekræftet email, 429 ved låst konto \\
-        \hline
-        POST & \texttt{/auth/logout} & 204, 401 hvis brugeren ikke er logget ind \\
-        \hline
-        \rowcolor{gray!20}
-        GET & \texttt{/auth/me} & 200 med navn, email og rolle \\
-        \hline
-    \end{tabularx}
-    \caption{Endpoints til registrering, login og logud. De fire første kan kaldes uden login og er underlagt rate limiting.}
-    \label{tab:auth-endpoints}
-\end{table}
 
 \subsubsection*{Registrering}
 Identity kræver et brugernavn, men brugere i Echo logger ind med deres email. Brugernavnet sættes derfor til emailen. Oprettelsen af brugeren og tildelingen af rollen er to separate kald til Identity, der hver gemmer i databasen. De er samlet i én transaktion, så der aldrig findes en bruger uden rolle\footnote{Dette forklares også i backend-sekvensdiagrammet for brugerregistrering}:
@@ -625,5 +542,59 @@ sig igen med samme email. Der er hverken genforsøg eller en mulighed for at få
 sendt igen. En løsning kunne være et outbox-mønster, hvor mailen gemmes i databasen i
 samme transaktion som brugeren og sendes af en baggrundsproces, der forsøger igen ved
 fejl, suppleret med et endpoint til at få tilsendt et nyt verifikationslink.
+
+\subsection{Rewards og indløsning}
+\label{bilag:impl-rewards}
+
+Rewards-modulet lader Reward Partners oprette, redigere og tilbagetrække rewards og Peers indløse dem for Karma Koins. Modulet er opbygget efter use case på samme måde som Users-modulet. Endpoints er samlet i grupper pr. rolle, hvor gruppen kræver rollen med \texttt{RequireRole}, så det enkelte endpoint ikke selv skal tjekke den. En Reward Partner kan kun ændre sine egne rewards, da alle opslag filtrerer på \texttt{PartnerId} fra tokenet. En anden Reward Partners reward giver derfor 404 frem for 403, så dens eksistens ikke afsløres.\\
+
+En reward slettes aldrig, men får status \texttt{WITHDRAWN}. Tilbagetrækningen udføres som én \texttt{UPDATE}-sætning med \texttt{ExecuteUpdateAsync}, der kun rammer en aktiv reward. To samtidige tilbagetrækninger kan derfor ikke begge se rewarden som aktiv, og kun den ene får et succesfuldt svar.
+
+\subsubsection*{Indløsning}
+En Peer indløser en reward med \texttt{POST /rewards/\{id\}/redemptions}. Indløsningen oprettes altså på den reward, den indløser, og svaret er 201 med koden, 404, hvis rewarden ikke findes eller er tilbagetrukket, eller 409, hvis Peeren ikke har Karma Koins nok. Forløbet ligger i \texttt{RedemptionService}:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Indløsning i \texttt{RedemptionService} (forkortet).}, label={lst:redeem-reward}]
+var reward = await db.Rewards.AsNoTracking()
+    .SingleOrDefaultAsync(r => r.Id == rewardId && r.Status == RewardStatus.ACTIVE, ct);
+if (reward is null) return new RedeemResult(RedeemOutcome.NotFound);
+
+var redemptionId = Guid.CreateVersion7();
+if (await redeemReward.HandleAsync(new RedeemRewardCommand(
+        redemptionId, peerId, reward.PartnerId, reward.PriceKK), ct)
+    == RedeemRewardOutcome.InsufficientKarmaKoins)
+{
+    return new RedeemResult(RedeemOutcome.InsufficientKarmaKoins);
+}
+
+var redemption = await SaveAsync(reward, redemptionId, peerId, ct);
+return new RedeemResult(RedeemOutcome.Succeeded, ToDto(redemption));
+\end{lstlisting}
+
+Rewards kender ikke Payments, men kalder kontrakten \texttt{IRedeemReward} i \texttt{Payments.Contracts}. Payments vælger selv konti og transaktionstype og flytter Karma Koins fra Peerens konto til Reward Partnerens. Reward Partnerens konto oprettes ved det første salg.
+
+Rækkefølgen følger ADR 0004: Først betales der, og derefter gemmes indløsningen. Dækningstjekket er det sidste tjek, der kan afvise indløsningen, og det ligger i Payments. Betales der først, gemmes der aldrig en indløsning, som Peeren ikke har råd til. Indløsningens id vælges før betalingen og indgår i overførslens idempotensnøgle (\texttt{reward-redemption:<id>}), så et genforsøg med samme id ikke trækker beløbet to gange. Rewards og Payments har hver sin \texttt{DbContext} og deler derfor ikke en transaktion. Fejler gemningen af indløsningen af en anden grund end en optaget kode, fx fordi databasen er utilgængelig, har Peeren betalt uden at få en kode. Overførslen kan dog spores via sit \texttt{RedemptionId}.
+
+\subsubsection*{Øjebliksbillede af rewarden}
+En indløsning (\texttt{Redemption}) gemmer en kopi af rewardens titel, beskrivelse, Reward Partnerens navn og prisen på indløsningstidspunktet. Peerens liste over indløsninger læses alene fra kopierne, så en reward, der senere redigeres eller trækkes tilbage, aldrig ændrer, hvad Peeren ser, eller hvad Peeren har betalt. Fremmednøglen til \texttt{Rewards} har \texttt{DeleteBehavior.Restrict}, så en reward med indløsninger ikke kan slettes ved en fejl.
+
+\subsubsection*{Indløsningskoden}
+Koden er det, Peeren viser hos Reward Partneren, fx \texttt{K7QM-2XDP}. Den dannes af \texttt{RedemptionCode}:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{RedemptionCode} (forkortet).}, label={lst:redemption-code}]
+private const string Alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+public static string New()
+{
+    var code = RandomNumberGenerator.GetString(Alphabet, 8);
+    return $"{code[..4]}-{code[4..]}";
+}
+\end{lstlisting}
+
+Alfabetet udelader tegn, der let forveksles, når koden læses op eller tastes ind ved en kasse: 0 og O samt 1, I og L. Med 31 tegn og 8 pladser er der omkring $8{,}5 \cdot 10^{11}$ mulige koder. \texttt{RandomNumberGenerator} er kryptografisk sikker, så en kode ikke kan gættes ud fra en anden.
+
+Koden har et unikt indeks. Når indløsningen gemmes, har Peeren allerede betalt, så en kode, der tilfældigvis er optaget, må ikke få hele requestet til at fejle. \texttt{SaveAsync} fanger derfor netop en unik-fejl på indekset \texttt{IX\_Redemptions\_Code} og forsøger igen med en ny kode, op til tre gange, med det samme indløsnings-id.
+
+\subsubsection*{Statistik for Reward Partners}
+En Reward Partner kan se antallet af indløsninger af en reward fordelt på dage. Dagene regnes i dansk tid (\texttt{Europe/Copenhagen}) og ikke i UTC, så en indløsning kl.\ 00:30 dansk tid tælles på den rigtige dato. Npgsql oversætter konverteringen til \texttt{AT TIME ZONE}, så grupperingen udføres i databasen, og kun én række pr.\ dag sendes til backend.
 
 \end{document}
