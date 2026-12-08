@@ -19,26 +19,32 @@ Hvert scenarie udføres på følgende måde:
     \item Udgangssituationen fra \textit{Givet}-trinnene og baggrunden etableres.
     \item Handlingerne i \textit{Når}-trinnene udføres i brugergrænsefladen.
     \item Det observerede resultat sammenlignes med hvert \textit{Så}- og \textit{Og}-trin.
-    \item Scenariet registreres som \textbf{Bestået}, hvis alle trin er opfyldt, \textbf{Ikke bestået}, hvis ét eller flere trin afviger, og \textbf{Ikke implementeret}, hvis funktionaliteten ikke findes. Ved afvigelser noteres det observerede resultat som en bemærkning.
+    \item Scenariet registreres som \textbf{Bestået}, hvis alle trin er opfyldt, og ellers som \textbf{Ikke bestået}. For et scenarie, der ikke er bestået, noteres årsagen som en bemærkning: om funktionaliteten ikke er implementeret, kun er delvist implementeret, eller om der er en fejl, samt det observerede resultat.
 \end{enumerate}
 For et abstrakt scenarie tælles hvert eksempel i dets tabel som en selvstændig test. De 108 scenarier i specifikationen giver derfor i alt 137 tests. % TODO: Bekræft at det er sådan testene er talt.
 
 Mange af scenarierne er desuden automatiseret i backendens integrationstests (afsnit~\ref{sec:integrationstest}), hvor testene er navngivet og skrevet ud fra de samme scenarier. Integrationstestene afprøver dog kun backendens del af scenariet, ikke det brugeren ser. Accepttesten er derfor stadig nødvendig for at afprøve integrationen mellem frontend og backend.
 
 \subsection{Resultat pr. User Story}
-Figur~\ref{fig:accept-us} viser resultatet for hver User Story, grupperet efter epics og med MoSCoW-prioritet. Farven angiver succesraten: grøn for 80--100\,\%, gul for 50--79\,\% og rød for under 50\,\%.
+Figur~\ref{fig:accept-us} viser resultatet for hver User Story, grupperet efter epics og med MoSCoW-prioritet. En User Story er grøn, når alle dens tests er bestået, gul ved en succesrate på 50--99\,\% og rød under 50\,\%.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{IMG/BILAG/Test/accepttest-user-stories.png}
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/Accepttest-us.drawio.png}
     \caption{Accepttest: status pr. User Story.}
     \label{fig:accept-us}
 \end{figure}
 
-I alt er der udført 137 tests, hvoraf 129 bestod (94\,\%). Alle User Stories med prioritet MUST og SHOULD ligger i det grønne interval, og 10 af de 16 User Stories bestod fuldt ud. De otte tests, der ikke bestod, fordeler sig således:
+I alt er der udført 137 tests, hvoraf 129 bestod (94\,\%). Ni af de 15 User Stories bestod fuldt ud, seks er gule, og ingen er røde. Fire af de gule er prioriteret MUST (US-02, US-04a, US-05 og US-14), mens US-06 er prioriteret SHOULD og US-03 COULD. De otte tests, der ikke bestod, er:
+% TODO (Rene): Figuren summerer til 135 tests og 127 beståede. Ret enten figuren eller tallene her og i rapporten.
+
 \begin{itemize}
-    \item \textbf{US-03 Vedligehold profil (COULD):} 3 af 9 tests bestod ikke (67\,\%). % TODO: Angiv hvilke scenarier og hvorfor.
-    \item \textbf{US-02, US-04a, US-05, US-06 og US-14:} én test bestod ikke i hver. % TODO: Angiv hvilke scenarier og hvorfor.
+    \item \textbf{US-02 Log ind og log ud (MUST):} Scenarie 13, nulstil adgangskode, er ikke implementeret.
+    \item \textbf{US-03 Vedligehold profil (COULD):} Scenarie 15, upload af profilbillede, er ikke implementeret. Dermed fejler også begge eksempler i scenarie 19, ugyldigt profilbillede, så 3 af 9 tests ikke bestod.
+    \item \textbf{US-04a Opret og publicer organisationsopgave (MUST):} Scenarie 27 fejler, da en aktivitet kan oprettes med en dato i fortiden.
+    \item \textbf{US-05 Gennemse og ansøg til opgaver (MUST):} Scenarie 45 fejler, da en ansøgning ikke kan indeholde en motiveret besked.
+    \item \textbf{US-06 Træk ansøgning tilbage (SHOULD):} Scenarie 51 fejler på grund af en fejl, hvor en startet opgave skifter tilbage til status ikke startet, når den sidste deltager forlader den.
+    \item \textbf{US-14 Indløs rewards (MUST):} Scenarie 105 er delvist implementeret. Den nye pris anvendes ved indløsning, men brugeren advares ikke om, at prisen er ændret.
 \end{itemize}
 
 \subsection{Resultat for ikke-funktionelle krav}
@@ -46,12 +52,18 @@ De ikke-funktionelle krav fra kravspecifikationen er ligeledes afprøvet. Figur~
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{IMG/BILAG/Test/accepttest-ifk.png}
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/Accepttest-ifk2.drawio.png}
     \caption{Accepttest: status for ikke-funktionelle krav.}
     \label{fig:accept-ifk}
 \end{figure}
 
-Alle MUST-krav er opfyldt med undtagelse af IFK3.1 (Fejltolerance), der kun er delvist opfyldt. Derudover er IFK3.2 (Concurrency, COULD) delvist opfyldt, mens IFK2.3 (Mobilunderstøttelse, COULD) og IFK5.1 (Dokumentation, COULD) ikke er opfyldt. % TODO: Begrund kort hvorfor IFK3.1 og IFK3.2 kun er delvist opfyldt, og hvorfor IFK2.3 og IFK5.1 fejlede.
+Af de 19 krav, der ikke er prioriteret WONT, er 16 opfyldt, ét er delvist opfyldt, og to er ikke opfyldt:
+
+\begin{itemize}
+    \item \textbf{IFK3.1 Fejltolerance (MUST), delvist opfyldt:} Fejl isoleres pr. request, så en fejl i én request ikke påvirker andre. Fejl isoleres dog ikke pr. komponent, og en fejl i databasen, ved opstart eller hos e-mailudbyderen påvirker derfor hele systemet.
+    \item \textbf{IFK2.3 Mobilunderstøttelse (COULD), ikke opfyldt:} Frontend er ikke udviklet til browsere på mobile enheder.
+    \item \textbf{IFK5.1 Dokumentation (COULD), ikke opfyldt:} Dokumentationen findes som Markdown-filer i repositories, men er ikke publiceret.
+\end{itemize}
 
 \subsection{Resultat pr. scenarie}
 Tabel~\ref{tab:accept-scenarier} viser resultatet for hvert scenarie i accepttestspecifikationen. Nummereringen bruges til at henvise til scenarierne.
@@ -73,156 +85,156 @@ Tabel~\ref{tab:accept-scenarier} viser resultatet for hvert scenarie i accepttes
     \endfoot
     \multicolumn{4}{l}{\textbf{US-01 -- Kontoregistrering}} \\
     \midrule
-    1 & Kontoregistrering -- e-mail er allerede i brug & & \\
-    2 & Kontoregistrering -- ugyldigt e-mail format & & \\
-    3 & Kontoregistrering -- adgangskode opfylder ikke kravene & & \\
-    4 & Kontoregistrering -- tomme felter & & \\
-    5 & Kontoregistrering -- adgangskoderne matcher ikke & & \\
-    6 & Kontoregistrering -- ugyldigt CVR-nummer & & \\
-    7 & Kontoregistrering -- succesfuld oprettelse som Peer & & \\
-    8 & Kontoregistrering -- succesfuld oprettelse som Organization & & \\
-    9 & Kontoregistrering -- e-mailverifikation efter oprettelse & & \\
+    1 & Kontoregistrering -- e-mail er allerede i brug & Bestået &  \\
+    2 & Kontoregistrering -- ugyldigt e-mail format & Bestået &  \\
+    3 & Kontoregistrering -- adgangskode opfylder ikke kravene & Bestået &  \\
+    4 & Kontoregistrering -- tomme felter & Bestået &  \\
+    5 & Kontoregistrering -- adgangskoderne matcher ikke & Bestået &  \\
+    6 & Kontoregistrering -- ugyldigt CVR-nummer & Bestået &  \\
+    7 & Kontoregistrering -- succesfuld oprettelse som Peer & Bestået &  \\
+    8 & Kontoregistrering -- succesfuld oprettelse som Organization & Bestået &  \\
+    9 & Kontoregistrering -- e-mailverifikation efter oprettelse & Bestået &  \\
     \midrule
     \multicolumn{4}{l}{\textbf{US-02 -- Log ind og log ud}} \\
     \midrule
-    10 & Log ind -- succesfuld log ind & & \\
-    11 & Log ind -- e-mail er ikke verificeret & & \\
-    12 & Log ind -- verificeringslink er udløbet & & \\
-    13 & Log ind -- nulstil adgangskode & & \\
-    14 & Log ud -- succesfuld log ud & & \\
+    10 & Log ind -- succesfuld log ind & Bestået &  \\
+    11 & Log ind -- e-mail er ikke verificeret & Bestået &  \\
+    12 & Log ind -- verificeringslink er udløbet & Bestået &  \\
+    13 & Log ind -- nulstil adgangskode & Ikke bestået & Ikke implementeret. Funktionen findes ikke. \\
+    14 & Log ud -- succesfuld log ud & Bestået &  \\
     \midrule
     \multicolumn{4}{l}{\textbf{US-03 -- Vedligehold profil}} \\
     \midrule
-    15 & Vedligehold profil -- upload profilbillede & & \\
-    16 & Vedligehold profil -- opdater navn & & \\
-    17 & Vedligehold profil -- indsæt bio & & \\
-    18 & Vedligehold profil -- indsæt link & & \\
-    19 & Vedligehold profil -- ugyldigt profilbillede & & \\
-    20 & Vedligehold profil -- bio overskrider tegngrænse & & \\
-    21 & Vedligehold profil -- ugyldigt link & & \\
-    22 & Vedligehold profil -- navn er påkrævet & & \\
+    15 & Vedligehold profil -- upload profilbillede & Ikke bestået & Ikke implementeret. Et profilbillede kan ikke tilføjes. \\
+    16 & Vedligehold profil -- opdater navn & Bestået &  \\
+    17 & Vedligehold profil -- indsæt bio & Bestået &  \\
+    18 & Vedligehold profil -- indsæt link & Bestået &  \\
+    19 & Vedligehold profil -- ugyldigt profilbillede & Ikke bestået & Ikke implementeret. Følger af scenarie 15. Begge eksempler fejler. \\
+    20 & Vedligehold profil -- bio overskrider tegngrænse & Bestået &  \\
+    21 & Vedligehold profil -- ugyldigt link & Bestået &  \\
+    22 & Vedligehold profil -- navn er påkrævet & Bestået &  \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US4a -- Opret og publicer organisationsopgave}} \\
+    \multicolumn{4}{l}{\textbf{US-04a -- Opret og publicer organisationsopgave}} \\
     \midrule
-    23 & Opret aktivitet -- succesfuld oprettelse som kladde & & \\
-    24 & Opret aktivitet -- påkrævet felt mangler & & \\
-    25 & Opret aktivitet -- ugyldig Karma Koin-belønning & & \\
-    26 & Opret aktivitet -- maks. antal deltagere kan ikke komme under 1 & & \\
-    27 & Opret aktivitet -- dato ligger i fortiden & & \\
-    28 & Publicer aktivitet -- succesfuld offentliggørelse & & \\
-    29 & Publicer aktivitet -- en publiceret opgave kan ikke publiceres igen & & \\
-    30 & Publicer aktivitet -- maks. antal deltagere er låst efter publicering & & \\
-    31 & Slet kladde -- en kladde kan slettes før publicering & & \\
+    23 & Opret aktivitet -- succesfuld oprettelse som kladde & Bestået &  \\
+    24 & Opret aktivitet -- påkrævet felt mangler & Bestået &  \\
+    25 & Opret aktivitet -- ugyldig Karma Koin-belønning & Bestået &  \\
+    26 & Opret aktivitet -- maks. antal deltagere kan ikke komme under 1 & Bestået &  \\
+    27 & Opret aktivitet -- dato ligger i fortiden & Ikke bestået & Ikke implementeret. En aktivitet kan oprettes med en dato i fortiden. \\
+    28 & Publicer aktivitet -- succesfuld offentliggørelse & Bestået &  \\
+    29 & Publicer aktivitet -- en publiceret opgave kan ikke publiceres igen & Bestået &  \\
+    30 & Publicer aktivitet -- maks. antal deltagere er låst efter publicering & Bestået &  \\
+    31 & Slet kladde -- en kladde kan slettes før publicering & Bestået &  \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US4b -- Opret og publicer peer-opgave}} \\
+    \multicolumn{4}{l}{\textbf{US-04b -- Opret og publicer peer-opgave}} \\
     \midrule
-    32 & Opret peer-opgave -- succesfuld oprettelse som kladde & & \\
-    33 & Opret peer-opgave -- belønning uden for det tilladte interval & & \\
-    34 & Opret peer-opgave -- påkrævet felt mangler & & \\
-    35 & Publicer peer-opgave -- belønningen reserveres i escrow & & \\
-    36 & Publicer peer-opgave -- betalingen bliver afvist & & \\
-    37 & Annuller peer-opgave -- reserveret beløb bliver refunderet & & \\
+    32 & Opret peer-opgave -- succesfuld oprettelse som kladde & Bestået &  \\
+    33 & Opret peer-opgave -- belønning uden for det tilladte interval & Bestået &  \\
+    34 & Opret peer-opgave -- påkrævet felt mangler & Bestået &  \\
+    35 & Publicer peer-opgave -- belønningen reserveres i escrow & Bestået &  \\
+    36 & Publicer peer-opgave -- betalingen bliver afvist & Bestået &  \\
+    37 & Annuller peer-opgave -- reserveret beløb bliver refunderet & Bestået &  \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US5 -- Gennemse og ansøg til opgaver}} \\
+    \multicolumn{4}{l}{\textbf{US-05 -- Gennemse og ansøg til opgaver}} \\
     \midrule
-    38 & Gennemse opgaver -- kun andres åbne opgaver vises & & \\
-    39 & Gennemse opgaver -- søgning & & \\
-    40 & Gennemse opgaver -- søgning uden resultater & & \\
-    41 & Ansøg til opgave -- succesfuld ansøgning & & \\
-    42 & Ansøg til opgave -- har allerede ansøgt & & \\
-    43 & Ansøg til opgave -- opgaven er allerede startet & & \\
-    44 & Ansøg til opgave -- egen opgave & & \\
-    45 & Ansøg til opgave -- med en motiveret besked & & \\
+    38 & Gennemse opgaver -- kun andres åbne opgaver vises & Bestået &  \\
+    39 & Gennemse opgaver -- søgning & Bestået &  \\
+    40 & Gennemse opgaver -- søgning uden resultater & Bestået &  \\
+    41 & Ansøg til opgave -- succesfuld ansøgning & Bestået &  \\
+    42 & Ansøg til opgave -- har allerede ansøgt & Bestået &  \\
+    43 & Ansøg til opgave -- opgaven er allerede startet & Bestået &  \\
+    44 & Ansøg til opgave -- egen opgave & Bestået &  \\
+    45 & Ansøg til opgave -- med en motiveret besked & Ikke bestået & Ikke implementeret. En ansøgning kan ikke indeholde en besked. \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US6 -- Træk ansøgning tilbage}} \\
+    \multicolumn{4}{l}{\textbf{US-06 -- Træk ansøgning tilbage}} \\
     \midrule
-    46 & Træk ansøgning tilbage -- afventende ansøgning & & \\
-    47 & Træk ansøgning tilbage -- fortryd i dialogen & & \\
-    48 & Forlad opgave -- accepteret deltager trækker sig & & \\
-    49 & Træk ansøgning tilbage -- opgaven er afsluttet & & \\
-    50 & Træk ansøgning tilbage -- ansøg igen efter tilbagetrækning & & \\
-    51 & Forlad opgave -- sidste deltager forlader en startet opgave & & \\
+    46 & Træk ansøgning tilbage -- afventende ansøgning & Bestået &  \\
+    47 & Træk ansøgning tilbage -- fortryd i dialogen & Bestået &  \\
+    48 & Forlad opgave -- accepteret deltager trækker sig & Bestået &  \\
+    49 & Træk ansøgning tilbage -- opgaven er afsluttet & Bestået &  \\
+    50 & Træk ansøgning tilbage -- ansøg igen efter tilbagetrækning & Bestået &  \\
+    51 & Forlad opgave -- sidste deltager forlader en startet opgave & Ikke bestået & Fejl. Opgaven skifter tilbage til status ikke startet. \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US7 -- Accepter ansøgning til opgave (Organization- og Peer-opgave)}} \\
+    \multicolumn{4}{l}{\textbf{US-07 -- Accepter ansøgning til opgave (Organization- og Peer-opgave)}} \\
     \midrule
-    52 & Gennemgå ansøgninger -- oversigt (Organization-opgave) & & \\
-    53 & Gennemgå ansøgninger -- oversigt (Peer-opgave) & & \\
-    54 & Accepter ansøgning -- succesfuld & & \\
-    55 & Accepter ansøgning -- opgaven er fuld (Organization-opgave) & & \\
-    56 & Afvis ansøgning & & \\
-    57 & Accepter ansøgning -- en afgjort ansøgning kan ikke accepteres igen & & \\
-    58 & Accepter ansøgning -- kun Poster kan acceptere & & \\
-    59 & Accepter ansøgning -- plads bliver ledig, når en deltager forlader opgaven & & \\
-    60 & Start opgave -- uden valgte deltagere & & \\
-    61 & Start opgave -- med valgte deltagere & & \\
-    62 & Opgaven bliver fuld -- resterende ansøgninger afvises automatisk (Organization-opgave) & & \\
+    52 & Gennemgå ansøgninger -- oversigt (Organization-opgave) & Bestået &  \\
+    53 & Gennemgå ansøgninger -- oversigt (Peer-opgave) & Bestået &  \\
+    54 & Accepter ansøgning -- succesfuld & Bestået &  \\
+    55 & Accepter ansøgning -- opgaven er fuld (Organization-opgave) & Bestået &  \\
+    56 & Afvis ansøgning & Bestået &  \\
+    57 & Accepter ansøgning -- en afgjort ansøgning kan ikke accepteres igen & Bestået &  \\
+    58 & Accepter ansøgning -- kun Poster kan acceptere & Bestået &  \\
+    59 & Accepter ansøgning -- plads bliver ledig, når en deltager forlader opgaven & Bestået &  \\
+    60 & Start opgave -- uden valgte deltagere & Bestået &  \\
+    61 & Start opgave -- med valgte deltagere & Bestået &  \\
+    62 & Opgaven bliver fuld -- resterende ansøgninger afvises automatisk (Organization-opgave) & Bestået &  \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US8 -- Bedøm deltagere ved afslutning af opgave}} \\
+    \multicolumn{4}{l}{\textbf{US-08 -- Bedøm deltagere ved afslutning af opgave}} \\
     \midrule
-    63 & Afslut opgave -- alle deltagere bedømmes og opgaven afsluttes & & \\
-    64 & Afslut opgave -- afbryd bedømmelsen undervejs & & \\
-    65 & Afslut peer-opgave -- belønning udbetales og ubrugte pladser refunderes & & \\
-    66 & Bedøm deltager -- opgaven er ikke startet & & \\
-    67 & Bedøm deltager -- en deltager kan kun bedømmes én gang & & \\
-    68 & Bedøm deltager -- ugyldig score & & \\
-    69 & Bedøm deltager -- bedømmelsen vises på deltagerens profil & & \\
+    63 & Afslut opgave -- alle deltagere bedømmes og opgaven afsluttes & Bestået &  \\
+    64 & Afslut opgave -- afbryd bedømmelsen undervejs & Bestået &  \\
+    65 & Afslut peer-opgave -- belønning udbetales og ubrugte pladser refunderes & Bestået &  \\
+    66 & Bedøm deltager -- opgaven er ikke startet & Bestået &  \\
+    67 & Bedøm deltager -- en deltager kan kun bedømmes én gang & Bestået &  \\
+    68 & Bedøm deltager -- ugyldig score & Bestået &  \\
+    69 & Bedøm deltager -- bedømmelsen vises på deltagerens profil & Bestået &  \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US-09: Belønning med Karma Koins for godkendte bidrag}} \\
+    \multicolumn{4}{l}{\textbf{US-09 -- Belønning med Karma Koins for godkendte bidrag}} \\
     \midrule
-    70 & Belønning med Karma Koins -- afslut og beløn & & \\
-    71 & Belønning med Karma Koins -- et bidrag belønnes kun én gang & & \\
-    72 & Belønning med Karma Koins -- aktiviteten er ikke startet & & \\
-    73 & Belønning med Karma Koins -- Organizationen betaler ikke selv & & \\
-    74 & Belønning med Karma Koins -- belønningen vises hos Contributoren & & \\
+    70 & Belønning med Karma Koins -- afslut og beløn & Bestået &  \\
+    71 & Belønning med Karma Koins -- et bidrag belønnes kun én gang & Bestået &  \\
+    72 & Belønning med Karma Koins -- aktiviteten er ikke startet & Bestået &  \\
+    73 & Belønning med Karma Koins -- Organizationen betaler ikke selv & Bestået &  \\
+    74 & Belønning med Karma Koins -- belønningen vises hos Contributoren & Bestået &  \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US-10: Betaling med kroner for godkendte bidrag}} \\
+    \multicolumn{4}{l}{\textbf{US-10 -- Betaling med kroner for godkendte bidrag}} \\
     \midrule
-    75 & Betaling for opgave -- beløbet reserveres ved publicering & & \\
-    76 & Betaling for opgave -- afslut og betal & & \\
-    77 & Betaling for opgave -- et bidrag betales kun én gang & & \\
-    78 & Betaling for opgave -- beløbet føres tilbage ved annullering & & \\
-    79 & Betaling for opgave -- opgaven er ikke startet & & \\
-    80 & Betaling for opgave -- tilbageførslerne vises hos Requesteren & & \\
-    81 & Betaling for opgave -- betalingerne vises hos Contributoren & & \\
-    82 & Betaling for opgave -- kun det manglende beløb trækkes på kortet & & \\
+    75 & Betaling for opgave -- beløbet reserveres ved publicering & Bestået &  \\
+    76 & Betaling for opgave -- afslut og betal & Bestået &  \\
+    77 & Betaling for opgave -- et bidrag betales kun én gang & Bestået &  \\
+    78 & Betaling for opgave -- beløbet føres tilbage ved annullering & Bestået &  \\
+    79 & Betaling for opgave -- opgaven er ikke startet & Bestået &  \\
+    80 & Betaling for opgave -- tilbageførslerne vises hos Requesteren & Bestået &  \\
+    81 & Betaling for opgave -- betalingerne vises hos Contributoren & Bestået &  \\
+    82 & Betaling for opgave -- kun det manglende beløb trækkes på kortet & Bestået &  \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US-11: Gennemse saldo \& transaktionshistorik}} \\
+    \multicolumn{4}{l}{\textbf{US-11 -- Gennemse saldo \& transaktionshistorik}} \\
     \midrule
-    83 & Gennemse saldo \& historik -- se saldo og transaktioner & & \\
-    84 & Gennemse saldo \& historik -- filtrér på \textless{}valuta\textgreater{} & & \\
-    85 & Gennemse saldo \& historik -- sortér efter dato & & \\
-    86 & Gennemse saldo \& historik -- kun Karma Koins som Reward Partner & & \\
+    83 & Gennemse saldo \& historik -- se saldo og transaktioner & Bestået &  \\
+    84 & Gennemse saldo \& historik -- filtrér på \textless{}valuta\textgreater{} & Bestået &  \\
+    85 & Gennemse saldo \& historik -- sortér efter dato & Bestået &  \\
+    86 & Gennemse saldo \& historik -- kun Karma Koins som Reward Partner & Bestået &  \\
     \midrule
-    \multicolumn{4}{l}{\textbf{US-12: Udbetaling til bankkonto}} \\
+    \multicolumn{4}{l}{\textbf{US-12 -- Udbetaling til bankkonto}} \\
     \midrule
-    87 & Udbetaling -- succesfuld udbetaling & & \\
-    88 & Udbetaling -- ugyldigt beløb \textless{}beløb\textgreater{} & & \\
-    89 & Udbetaling -- udbetales kun én gang & & \\
-    90 & Udbetaling -- gyldig grænseværdi \textless{}beløb\textgreater{} & & \\
-    91 & Udbetaling -- ingen kroner at udbetale & & \\
-    92 & Udbetaling -- ikke muligt som \textless{}rolle\textgreater{} & & \\
+    87 & Udbetaling -- succesfuld udbetaling & Bestået &  \\
+    88 & Udbetaling -- ugyldigt beløb \textless{}beløb\textgreater{} & Bestået &  \\
+    89 & Udbetaling -- udbetales kun én gang & Bestået &  \\
+    90 & Udbetaling -- gyldig grænseværdi \textless{}beløb\textgreater{} & Bestået &  \\
+    91 & Udbetaling -- ingen kroner at udbetale & Bestået &  \\
+    92 & Udbetaling -- ikke muligt som \textless{}rolle\textgreater{} & Bestået &  \\
     \midrule
     \multicolumn{4}{l}{\textbf{US-13 -- Opret rewards}} \\
     \midrule
-    93 & Opret reward -- succesfuld oprettelse & & \\
-    94 & Opret reward -- påkrævet felt mangler & & \\
-    95 & Opret reward -- ugyldig pris & & \\
-    96 & Opret reward -- rediger en reward & & \\
-    97 & Opret reward -- rediger med ugyldig pris & & \\
-    98 & Opret reward -- slet en reward & & \\
-    99 & Opret reward -- se antal indløsninger & & \\
-    100 & Opret reward -- ingen indløsninger endnu & & \\
+    93 & Opret reward -- succesfuld oprettelse & Bestået &  \\
+    94 & Opret reward -- påkrævet felt mangler & Bestået &  \\
+    95 & Opret reward -- ugyldig pris & Bestået &  \\
+    96 & Opret reward -- rediger en reward & Bestået &  \\
+    97 & Opret reward -- rediger med ugyldig pris & Bestået &  \\
+    98 & Opret reward -- slet en reward & Bestået &  \\
+    99 & Opret reward -- se antal indløsninger & Bestået &  \\
+    100 & Opret reward -- ingen indløsninger endnu & Bestået &  \\
     \midrule
     \multicolumn{4}{l}{\textbf{US-14 -- Indløs rewards}} \\
     \midrule
-    101 & Indløs reward -- succesfuld indløsning & & \\
-    102 & Indløs reward -- for få Karma Koins & & \\
-    103 & Indløs reward -- annullér indløsningen & & \\
-    104 & Indløs reward -- rewarden er slettet imens & & \\
-    105 & Indløs reward -- rewardens pris er ændret imens & & \\
-    106 & Indløs reward -- find koden igen & & \\
-    107 & Indløs reward -- ingen indløsninger endnu & & \\
-    108 & Indløs reward -- indløsningen vises i historikken & & \\
+    101 & Indløs reward -- succesfuld indløsning & Bestået &  \\
+    102 & Indløs reward -- for få Karma Koins & Bestået &  \\
+    103 & Indløs reward -- annullér indløsningen & Bestået &  \\
+    104 & Indløs reward -- rewarden er slettet imens & Bestået &  \\
+    105 & Indløs reward -- rewardens pris er ændret imens & Ikke bestået & Delvist implementeret. Den nye pris anvendes uden advarsel. \\
+    106 & Indløs reward -- find koden igen & Bestået &  \\
+    107 & Indløs reward -- ingen indløsninger endnu & Bestået &  \\
+    108 & Indløs reward -- indløsningen vises i historikken & Bestået &  \\
 \end{xltabular}
 \normalsize
 

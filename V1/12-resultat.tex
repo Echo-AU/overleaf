@@ -6,7 +6,7 @@ Dette afsnit præsenterer resultatet af accepttesten, der er beskrevet i afsnitt
 
 \subsection{Funktionelle krav}
 
-Accepttesten består af 137 tests fordelt på 108 Gherkin-scenarier, hvoraf 129 tests er bestået (94\,\%). Figur~\ref{fig:accept-us} viser resultatet for hver User Story, grupperet efter epics og med MoSCoW-prioritet. En User Story er grøn, når alle dens tests er bestået, gul ved en succesrate på 50--99\,\% og rød under 50\,\%.
+Accepttesten består af 137 tests fordelt på 108 Gherkin-scenarier, hvoraf 129 tests er bestået (94\,\%). Figur~\ref{fig:tst-accept-us} viser resultatet for hver User Story, grupperet efter epics og med MoSCoW-prioritet. En User Story er grøn, når alle dens tests er bestået, gul ved en succesrate på 50--99\,\% og rød under 50\,\%.
 
 \begin{figure}[H]
     \centering
@@ -25,27 +25,27 @@ Da en User Story med de nye farvegrænser bliver gul, så snart blot ét scenari
     \begin{tabularx}{\textwidth}{|l|X|l|X|}
         \hline
         \rowcolor{gray!50}
-        \textbf{Test} & \textbf{Scenarie} & \textbf{Type} & \textbf{Bemærkning} \\
+        \textbf{Test} & \textbf{Scenarie} & \textbf{Årsag} & \textbf{Bemærkning} \\
         \hline
-        US02-4 & Log ind -- nulstil adgangskode & Ikke impl. & Funktionen til nulstilling af adgangskode findes ikke. \\
-        \hline
-        \rowcolor{gray!20}
-        US03-1 & Vedligehold profil -- upload profilbillede & Ikke impl. & Et profilbillede kan ikke tilføjes. \\
-        \hline
-        US03-5a & Ugyldigt profilbillede -- PDF-dokument & Ikke impl. & Følger af US03-1. \\
+        US02-4 & Log ind -- nulstil adgangskode & Ikke implementeret & Funktionen til nulstilling af adgangskode findes ikke. \\
         \hline
         \rowcolor{gray!20}
-        US03-5b & Ugyldigt profilbillede -- billede på 12 MB & Ikke impl. & Følger af US03-1. \\
+        US03-1 & Vedligehold profil -- upload profilbillede & Ikke implementeret & Et profilbillede kan ikke tilføjes. \\
         \hline
-        US4a.1-5 & Opret aktivitet -- dato ligger i fortiden & Ikke impl. & En aktivitet kan oprettes med en dato i fortiden. \\
+        US03-5a & Ugyldigt profilbillede -- PDF-dokument & Ikke implementeret & Følger af US03-1. \\
         \hline
         \rowcolor{gray!20}
-        US5-8 & Ansøg til opgave -- med en motiveret besked & Ikke impl. & En ansøgning kan ikke indeholde en besked. \\
+        US03-5b & Ugyldigt profilbillede -- billede på 12 MB & Ikke implementeret & Følger af US03-1. \\
+        \hline
+        US4a.1-5 & Opret aktivitet -- dato ligger i fortiden & Ikke implementeret & En aktivitet kan oprettes med en dato i fortiden. \\
+        \hline
+        \rowcolor{gray!20}
+        US5-8 & Ansøg til opgave -- med en motiveret besked & Ikke implementeret & En ansøgning kan ikke indeholde en besked. \\
         \hline
         US6-6 & Forlad opgave -- sidste deltager forlader en startet opgave & Fejl & Opgaven skifter tilbage til status ikke startet. \\
         \hline
         \rowcolor{gray!20}
-        US14-5 & Indløs reward -- rewardens pris er ændret imens & Delvist impl. & Den nye pris anvendes, men brugeren advares ikke om prisændringen. \\
+        US14-5 & Indløs reward -- rewardens pris er ændret imens & Delvist implementeret & Den nye pris anvendes, men brugeren advares ikke om prisændringen. \\
         \hline
     \end{tabularx}
     \caption{Accepttests, der ikke bestod.}
@@ -58,7 +58,7 @@ Syv af de otte tests fejler, fordi funktionaliteten ikke er implementeret eller 
 
 \subsection{Ikke-funktionelle krav}
 
-Figur~\ref{fig:accept-ifk} viser resultatet for de ikke-funktionelle krav, grupperet efter FURPS+. Et krav er grønt, når det er opfyldt, gult når det er delvist opfyldt, og rødt når det ikke er opfyldt. Krav prioriteret WONT er grå, da de bevidst ikke er implementeret.
+Figur~\ref{fig:tst-accept-ifk} viser resultatet for de ikke-funktionelle krav, grupperet efter FURPS+. Et krav er grønt, når det er opfyldt, gult når det er delvist opfyldt, og rødt når det ikke er opfyldt. Krav prioriteret WONT er grå, da de bevidst ikke er implementeret.
 
 \begin{figure}[H]
     \centering
