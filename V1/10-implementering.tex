@@ -73,8 +73,6 @@ Opgaver (\texttt{Task}), ansøgninger (\texttt{TaskApplication}) og bidrag (\tex
     \label{fig:state-machine}
 \end{figure}
 
-Opgaver (\texttt{Task}), ansøgninger (\texttt{TaskApplication}) og bidrag (\texttt{Contribution}) har hver deres status, der afgør, hvad brugerne må.
-
 \begin{lstlisting}[language={[Sharp]C}, basicstyle=\ttfamily\footnotesize, frame=single, caption={Forkortet uddrag af \texttt{Task.cs} i Tasks-modulet. Præfikset \texttt{Enums.TaskStatus} er udeladt.}, label={lst:task-transitions}]
 public bool Open()   => TransitionTo(OPEN);
 public bool Cancel() => TransitionTo(CANCELLED);
