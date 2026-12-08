@@ -145,28 +145,9 @@ Før scenariet udføres, oprettes testdata fra baggrunden. Reward Partneren ``Ca
 Herefter udføres trinnene i browseren, og hvert \textit{Så}-trin kontrolleres på skærmen.
 
 % TODO: Beskriv det observerede resultat af eksemplet, fx om alle trin blev opfyldt, og eventuelt et skærmbillede af kvitteringen med koden.
-Scenariet afprøver mere end det, brugeren ser. Bekræftelsesdialogen viser saldoen efter indløsning, før noget er trukket, og først ved ``Bekræft'' sendes indløsningen til backenden. Den tilsvarende backendlogik er også automatiseret i integrationstesten \texttt{RedeemRewardTests}, der kontrollerer, at saldoen reduceres med prisen, og at indløsningen står i transaktionshistorikken. Accepttesten afprøver derudover, at frontenden viser beløb, dialog og kode korrekt, hvilket integrationstesten ikke kan.
+Scenariet afprøver mere end det, brugeren ser. Bekræftelsesdialogen viser saldoen efter indløsning, før noget er trukket, og først ved ``Bekræft'' sendes indløsningen til backenden. Den tilsvarende backendlogik er også automatiseret i integrationstesten \texttt{RedeemRewardTests}, der kontrollerer, at saldoen reduceres med prisen, og at indløsningen står i transaktionshistorikken. Accepttesten afprøver derudover, at frontenden viser beløb, dialog og kode korrekt, hvilket integrationstesten ikke kan.\\
 
-\subsubsection{Resultat}
-Figur~\ref{fig:tst-accept-us} opsummerer resultatet for hver User Story, grupperet efter epics og med MoSCoW-prioritet. Farven angiver succesraten: grøn for 80--100\,\%, gul for 50--79\,\% og rød for under 50\,\%.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{IMG/BILAG/Test/accepttest-user-stories.png}
-    \caption{Accepttest: status pr. User Story.}
-    \label{fig:tst-accept-us}
-\end{figure}
-
-I alt bestod 129 af 137 tests (94\,\%). Alle User Stories prioriteret MUST og SHOULD har en succesrate på mindst 80\,\%, og 10 af de 16 User Stories bestod fuldt ud. Den eneste User Story under 80\,\% er US-03 (Vedligehold profil), der er prioriteret COULD. % TODO: Kort begrundelse for de fejlede tests, fx i US-03.
-
-De ikke-funktionelle krav er afprøvet på samme måde, jf. figur~\ref{fig:tst-accept-ifk}. Alle MUST-krav er opfyldt, undtagen IFK3.1 (Fejltolerance), der kun er delvist opfyldt. IFK3.2 (Concurrency) er ligeledes delvist opfyldt, mens IFK2.3 (Mobilunderstøttelse) og IFK5.1 (Dokumentation) ikke er opfyldt. Alle tre er prioriteret COULD. WONT-kravene er bevidst ikke implementeret. % TODO: Kort begrundelse for IFK3.1.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{IMG/BILAG/Test/accepttest-ifk.png}
-    \caption{Accepttest: status for ikke-funktionelle krav.}
-    \label{fig:tst-accept-ifk}
-\end{figure}
+Resultatet af hvert scenarie findes i Bilag I – Test, og det samlede resultat af accepttesten præsenteres i afsnit~\ref{sec:resultater}.
 
 \subsection{Begrænsninger}
 Der er ingen automatiserede end-to-end-tests, der kører frontend og backend sammen. Frontendens tests erstatter backenden med en stub, så en ændring i backendens svarformat fanges ikke automatisk. Denne integration afprøves kun manuelt ved accepttesten. Derudover måles der ikke coverage på frontenden, og US-03 (profil) er ikke dækket af automatiserede tests.
