@@ -432,49 +432,6 @@ nøglen til backend som miljøvariablen \texttt{Resend\_\_ApiKey} fra en
 Kubernetes-secret. \texttt{ResendClient} registreres som typed \texttt{HttpClient}, så
 .NET's \texttt{IHttpClientFactory} styrer forbindelserne til Resend.
 
-\subsubsection*{Udskiftelighed og test}
-Abstraktionen har i praksis tre implementeringer, som vist i
-tabel~\ref{tab:email-senders}. Handlerne er de samme i alle tilfælde.
-
-\begin{table}[H]
-    \centering
-    \begin{tabularx}{\textwidth}{|l|X|r|}
-        \hline
-        \rowcolor{gray!50}
-        \textbf{Parent Genre} & \textbf{Subgenres} & \textbf{Songs} \\
-        \hline
-        Blues \& Soul & blues, soul, funk, gospel, trip-hop, groove & 1000 \\
-        \hline
-        \rowcolor{gray!20}
-        Classical \& Opera & classical, opera, piano, new-age, ambient & 1000 \\
-        \hline
-    \end{tabularx}
-    \caption{A standard table}
-    \label{tab:table}
-\end{table}
-
-\begin{table}[H]
-    \centering
-    \begin{tabular}{lll}
-        \hline
-        \textbf{Implementering} & \textbf{Projekt} & \textbf{Bruges} \\
-        \hline
-        \texttt{ResendEmailSender}  & Users-modulet      & I produktion, når en API-nøgle er sat \\
-        \texttt{LoggingEmailSender} & Users-modulet      & Lokalt, når der ikke er en API-nøgle \\
-        \texttt{FakeEmailSender}    & Integrationstests  & Opsamler sendte links, så testen kan verificere brugeren \\
-        \hline
-    \end{tabular}
-    \caption{Implementeringer af \texttt{IEmailSender}.}
-    \label{tab:email-senders}
-\end{table}
-
-I unittestene af registreringshandlerne erstattes \texttt{IEmailSender} af en mock,
-så det kan verificeres, at der sendes præcis én mail ved en gyldig registrering og
-ingen mail, når registreringen afvises. Integrationstestene udskifter
-\texttt{IEmailSender} med \texttt{FakeEmailSender}, som gemmer de sendte links. En test
-kan dermed gennemføre hele forløbet fra registrering over verifikation til login uden
-at kalde Resend.
-
 \subsubsection*{Begrænsninger}
 Mailen sendes synkront i samme request som registreringen og først, efter at brugeren
 er gemt i databasen. Fejler kaldet til Resend, fx fordi tjenesten er nede, eller
@@ -484,6 +441,194 @@ sig igen med samme email. Der er hverken genforsøg eller en mulighed for at få
 sendt igen. En løsning kunne være et outbox-mønster, hvor mailen gemmes i databasen i
 samme transaktion som brugeren og sendes af en baggrundsproces, der forsøger igen ved
 fejl, suppleret med et endpoint til at få tilsendt et nyt verifikationslink.
+
+% Implementation view: Users-modulet
+% Kræver i preamblen: listings (\usepackage{listings}), float (til [H]) og tabularx.
+% Henvisningerne til sec:impl-resend og app:security-view forudsætter de to andre afsnit.
+
+\subsection{Users-modulet}
+\label{sec:impl-users}
+
+Users-modulet ejer alt, der handler om, hvem en bruger er: konti, roller, registrering,
+emailverificering, login, logud og profiler. Som de øvrige moduler i den modulære
+monolit er det ét projekt (\texttt{EchoBackend.Modules.Users}) med sit eget
+\texttt{DbContext} og sit eget skema, \texttt{users}, i PostgreSQL. Modulet bygger på
+ASP.NET Core Identity, som står for hashing af adgangskoder, kontolåsning, tokens til
+emailverificering og udstedelse af bearer tokens.
+
+\subsubsection*{Struktur}
+Modulet er inddelt i mapperne \texttt{Api}, \texttt{Application} og
+\texttt{Infrastructure}, og inden for \texttt{Api} og \texttt{Application} er koden
+organiseret efter use case (vertical slices). Hver use case har sin egen mappe med et
+endpoint, en request, en command eller query og en handler, fx
+\texttt{Api/Logout/Endpoint.cs} og \texttt{Application/Logout/Handler.cs}. Endpointet
+oversætter HTTP til en command, handleren udfører use casen, og infrastrukturlaget
+taler med Identity og databasen.
+
+Handlerne kender ikke Identity direkte, men afhænger af interfacet
+\texttt{IIdentityService} i applikationslaget. Implementeringen,
+\texttt{IdentityService}, ligger i \texttt{Infrastructure/Identity} og er den eneste
+klasse, der bruger Identitys \texttt{UserManager} og \texttt{SignInManager}. På samme
+måde afhænger profil-handlerne af \texttt{IProfileService} og registreringen af
+\texttt{IEmailSender} (afsnit~\ref{sec:impl-resend}). Brugeren er repræsenteret ved
+\texttt{ApplicationUser}, der udvider Identitys \texttt{IdentityUser} med navn,
+CVR-nummer, bio og links.
+
+Tabel~\ref{tab:users-endpoints} viser modulets endpoints. Registrering, verificering
+og login kan kaldes uden at være logget ind og er derfor underlagt rate limiting pr.
+IP-adresse.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+        \hline
+        \textbf{Metode} & \textbf{Sti} & \textbf{Formål} \\
+        \hline
+        POST & \texttt{/auth/register/peer}         & Opretter en Peer og sender en verifikationsmail \\
+        POST & \texttt{/auth/register/organization} & Opretter en Organization med CVR-nummer og sender en verifikationsmail \\
+        GET  & \texttt{/auth/verify-email}          & Bekræfter emailen ud fra linket i mailen \\
+        POST & \texttt{/auth/login}                 & Logger ind og returnerer access og refresh token \\
+        POST & \texttt{/auth/logout}                & Logger brugeren ud på alle enheder \\
+        GET  & \texttt{/auth/me}                    & Returnerer den indloggede brugers navn, email og rolle \\
+        GET  & \texttt{/profiles/me}                & Returnerer den indloggede brugers egen profil \\
+        GET  & \texttt{/profiles/\{userId\}}        & Returnerer en anden brugers profil \\
+        PUT  & \texttt{/profiles/me}                & Opdaterer den indloggede brugers egen profil \\
+        \hline
+    \end{tabularx}
+    \caption{Endpoints i Users-modulet.}
+    \label{tab:users-endpoints}
+\end{table}
+
+\subsubsection*{Registrering}
+En registrering opretter brugeren og tildeler rollen i to kald til Identity. De to kald
+er samlet i én databasetransaktion, så der aldrig findes en bruger uden en rolle. Kun
+rollerne Peer og Organization kan oprettes på denne måde. Admins og Reward Partners
+oprettes ved opstart ud fra konfigurationen (\texttt{AccountSeed}). Efter oprettelsen
+dannes et verifikationslink med et token fra Identity, og linket sendes til brugeren
+via \texttt{IEmailSender}. Linket peger på en side i frontend, som kalder
+\texttt{/auth/verify-email}.
+
+\subsubsection*{Login}
+Login-handleren kalder \texttt{IdentityService.PasswordSignInAsync}, som returnerer
+et \texttt{LoginOutcome}. Endpointet oversætter udfaldet til en HTTP-statuskode:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Login-endpointet oversætter udfaldet til en statuskode.}, label={lst:login-endpoint}]
+return outcome switch
+{
+    LoginOutcome.Succeeded        => TypedResults.Empty,
+    LoginOutcome.EmailNotVerified => TypedResults.Problem(..., statusCode: 403),
+    LoginOutcome.LockedOut        => TypedResults.Problem(..., statusCode: 429),
+    _                             => TypedResults.Problem(..., statusCode: 401),
+};
+\end{lstlisting}
+
+En ukendt email og en forkert adgangskode giver samme svar, så svaret ikke afslører,
+om en email er registreret. Det gælder dog ikke konti, der endnu ikke er verificeret:
+her tjekkes verificeringen før adgangskoden, så brugeren får besked om at verificere
+sin email, men svaret afslører samtidig, at emailen er registreret. Ved et vellykket login sætter \texttt{IdentityService}
+\texttt{SignInManager} til at bruge bearer-skemaet, hvorefter Identity selv skriver
+access og refresh token i svaret. Derfor returnerer endpointet blot et tomt resultat.
+
+Når tokenet udstedes, tilføjer \texttt{ApplicationUserClaimsPrincipalFactory}
+brugerens navn som claim. De andre moduler må ikke afhænge af Users-modulet og kan
+derfor ikke slå brugeren op, men læser i stedet id og navn direkte fra tokenet.
+
+\subsubsection*{Logud}
+Bearer tokens er stateless: backend gemmer dem ikke, men genkender dem alene på
+signaturen, og et token er gyldigt, indtil det udløber. Der findes altså ingen session
+på serveren, som logud kan slette. Logud er i stedet implementeret med Identitys
+\emph{security stamp}, en tilfældig værdi, der gemmes på brugeren i databasen og
+indlejres i hvert token ved udstedelsen.
+
+Logud-handleren kalder \texttt{RevokeAllSessionsAsync}, som giver brugeren et nyt
+security stamp:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Logud udskifter brugerens security stamp.}, label={lst:revoke-sessions}]
+public async Task RevokeAllSessionsAsync(Guid userId, CancellationToken ct)
+{
+    var user = await userManager.FindByIdAsync(userId.ToString());
+    if (user is not null)
+    {
+        await userManager.UpdateSecurityStampAsync(user);
+    }
+}
+\end{lstlisting}
+
+Identitys bearer-skema tjekker ikke selv security stamp ved almindelige kald. Modulet
+registrerer derfor en middleware, \texttt{UseUsersModule}, der sammenligner tokenets
+stamp med brugerens aktuelle stamp. Passer de ikke sammen, erstattes brugeren af en
+anonym bruger:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Middleware, der afviser tokens med et forældet security stamp (forkortet).}, label={lst:use-users-module}]
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity is ClaimsIdentity { IsAuthenticated: true } identity)
+    {
+        var user = await signInManager.ValidateSecurityStampAsync(context.User);
+        if (user is null)
+        {
+            context.User = new ClaimsPrincipal(new ClaimsIdentity());
+        }
+        ...
+    }
+    await next(context);
+});
+\end{lstlisting}
+
+Middlewaren er placeret mellem autentificering og autorisation i
+\texttt{Program.cs}:
+
+\begin{lstlisting}[language={[Sharp]C}, caption={Rækkefølgen i request-pipelinen.}, label={lst:pipeline}]
+app.UseAuthentication();
+app.UseUsersModule();
+app.UseAuthorization();
+\end{lstlisting}
+
+Rækkefølgen er afgørende. \texttt{UseAuthentication} læser tokenet og danner brugeren
+ud fra dets claims, \texttt{UseUsersModule} gør brugeren anonym, hvis tokenet er
+trukket tilbage, og \texttt{UseAuthorization} afviser derefter kaldet med 401 på alle
+endpoints, der kræver login. Et tilbagetrukket token behandles dermed præcis som et
+manglende token, og ingen endpoints skal selv tage højde for logud.
+
+Da alle brugerens tokens bærer det samme stamp, gælder logud på alle enheder på én
+gang. Logges brugeren ind igen, udstedes et nyt token med det nye stamp, og det
+accepteres. Prisen er et databaseopslag ved hvert autentificeret kald, fordi
+middlewaren skal hente brugerens aktuelle stamp. Opslaget bruges også til at opdatere
+navne-claimet, hvis brugeren har ændret navn, efter tokenet blev udstedt. Ellers ville
+andre moduler kopiere det gamle navn over på nye opgaver og ansøgninger.
+
+I frontend kalder logud-knappen \texttt{/auth/logout} med det nuværende access token.
+Først når backend har svaret, slettes tokenet fra \texttt{localStorage}, og brugeren
+sendes til login-siden. Det sker også, hvis kaldet fejler, fx fordi tokenet allerede
+er trukket tilbage, da det ville være værre, at brugeren forblev logget ind efter at
+have trykket ``Log ud''.
+
+Adfærden er dækket af integrationstests i \texttt{LogoutTests}, der bl.a. verificerer,
+at et token afvises efter logud, at logud på én enhed også afviser tokenet på en anden,
+og at et nyt login efter logud giver et gyldigt token.
+
+\subsubsection*{Profiler}
+En profil består af brugerens navn, bio og links og gemmes på
+\texttt{ApplicationUser}. En bruger kan kun ændre sin egen profil, så
+\texttt{PUT /profiles/me} tager brugerens id fra tokenet og ikke fra URL'en. Peers'
+ratings ligger i Tasks-modulet. Når en profil hentes, spørger handleren derfor
+Tasks-modulet gennem dets kontrakt, \texttt{IGetPeerRating}, i projektet
+\texttt{EchoBackend.Modules.Tasks.Contracts}. Users-modulet refererer altså kun til
+Tasks-modulets kontrakt og ikke til selve modulet.
+
+\subsubsection*{Begrænsninger}
+\begin{itemize}
+    \item \textbf{Logud gælder alle enheder.} Da logud udskifter brugerens fælles
+    security stamp, er det ikke muligt kun at logge én enhed ud.
+    \item \textbf{Refresh tokenet bruges ikke.} Login returnerer et refresh token, men
+    backend har intet endpoint til at forny access tokenet, så brugeren skal logge ind
+    igen, når det udløber. Bliver et sådant endpoint tilføjet, skal det også afvise
+    refresh tokens med et forældet security stamp, så logud fortsat virker.
+    \item \textbf{Nøglerne ligger i hukommelsen.} Tokens og verifikationslinks er
+    beskyttet med nøgler, der kun ligger i hukommelsen. En genstart af backend logger
+    derfor alle ud og gør udsendte verifikationslinks ugyldige
+    (se afsnit~\ref{app:security-view}).
+\end{itemize}
 
 
 \end{document}
