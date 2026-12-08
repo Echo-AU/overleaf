@@ -1,0 +1,16 @@
+% Echo-logo tegnet i TikZ. Farverne er brandfarverne fra echo-frontend (green-800 og yellow-500).
+% Idé: hjælpen spreder sig som et ekko (bølger) ud fra en Karma Koin (guldmønten).
+% Brug: \echologo eller \echologo[0.6] for en skaleret udgave. Kræver tikz og xcolor.
+\definecolor{echogreen}{HTML}{166534}
+\definecolor{echogold}{HTML}{EAB308}
+\newcommand{\echologo}[1][1]{%
+  \begin{tikzpicture}[scale=#1, line cap=round]
+    \fill[echogold] (0,0) circle[radius=0.45];
+    \foreach \r/\o in {0.9/1, 1.4/0.65, 1.9/0.35}{
+      \draw[echogreen, draw opacity=\o, line width=#1*0.25cm]
+        ({\r*cos(-55)},{\r*sin(-55)}) arc[start angle=-55, end angle=55, radius=\r];
+    }
+    \node[anchor=base west, inner sep=0, text=echogreen, scale=#1]
+      at (2.55,-0.42) {\fontsize{48}{48}\selectfont\sffamily\bfseries echo};
+  \end{tikzpicture}%
+}
