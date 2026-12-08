@@ -6,16 +6,16 @@ Dette afsnit præsenterer resultatet af accepttesten, der er beskrevet i afsnitt
 
 \subsection{Funktionelle krav}
 
-Accepttesten består af 137 tests fordelt på 108 Gherkin-scenarier, hvoraf 129 tests er bestået (94\,\%). Figur~\ref{fig:tst-accept-us} viser resultatet for hver User Story, grupperet efter epics og med MoSCoW-prioritet.
+Accepttesten består af 137 tests fordelt på 108 Gherkin-scenarier, hvoraf 129 tests er bestået (94\,\%). Figur~\ref{fig:accept-us} viser resultatet for hver User Story, grupperet efter epics og med MoSCoW-prioritet. En User Story er grøn, når alle dens tests er bestået, gul ved en succesrate på 50--99\,\% og rød under 50\,\%.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{IMG/BILAG/Test/Accepttest.drawio.png}
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/Accepttest-us.drawio.png}
     \caption{Accepttest: status pr. User Story.}
     \label{fig:tst-accept-us}
 \end{figure}
 
-% TODO (Rene): Tilføj en sætning om, hvor mange User Stories der er grønne, gule og røde med de nye farvegrænser.
+Ni af de 15 User Stories er grønne, seks er gule, og ingen er røde. Fire af de gule er prioriteret MUST, nemlig US-02, US-04a, US-05 og US-14, mens US-06 er prioriteret SHOULD og US-03 COULD. Alle gule User Stories har en succesrate på mindst 67\,\%, og ingen User Story har mere end tre fejlede tests.
 
 Da en User Story med de nye farvegrænser bliver gul, så snart blot ét scenarie fejler, viser tabel~\ref{tab:accept-fejlede} de tests, der ikke bestod, og årsagen til hver af dem.
 

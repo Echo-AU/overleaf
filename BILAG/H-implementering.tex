@@ -381,7 +381,7 @@ return QueryHelpers.AddQueryString(
 
 Linket peger på siden \texttt{/verify-email} i frontend og ikke direkte på backend. Siden læser \texttt{userId} og \texttt{code} fra URL'en, kalder \texttt{GET /auth/verify-email} og sender ved succes brugeren videre til login-siden, der viser en besked om, at emailen er bekræftet. Navigationen erstatter den aktuelle side i browserens historik, så koden ikke ligger i historikken.\\
 
-Adressen på siden, \texttt{ConfirmationUrl}, er konfiguration og ikke kode, da den er forskellig under udvikling og i produktion. Den bindes til klassen \texttt{EmailVerificationOptions} og valideres ved opstart med \texttt{ValidateOnStart}. Mangler adressen, starter backend ikke, frem for at fejle ved den første registrering. Netop det skete ved den første udrulning med emailverificering, hvor adressen kun var sat i \texttt{appsettings.Development.json}, og fejlen blev dermed opdaget med det samme.
+Adressen på siden, \texttt{ConfirmationUrl}, er konfiguration og ikke kode, da den er forskellig under udvikling og i produktion. Under udvikling står den i \texttt{appsettings.Development.json} og peger på Angulars udviklingsserver (\texttt{http://localhost:4200/verify-email}). I produktion gives den til backend som miljøvariablen \texttt{EmailVerification\_\_ConfirmationUrl} i \texttt{deployment.yaml} i \texttt{echo-gitops}. Adressen bindes til klassen \texttt{EmailVerificationOptions} og valideres ved opstart med \texttt{ValidateOnStart}. Mangler adressen, starter backend ikke, frem for at fejle ved den første registrering. Netop det skete ved den første udrulning med emailverificering, hvor miljøvariablen endnu ikke var sat, og fejlen blev dermed opdaget med det samme.\\
 
 Ved verificering afkodes koden og gives til Identitys \texttt{ConfirmEmailAsync}. En ukendt bruger, en kode, der ikke kan afkodes, og et ugyldigt eller udløbet token giver alle \texttt{false} og dermed det samme 400-svar.
 
@@ -402,16 +402,16 @@ if (result.IsLockedOut) return LoginOutcome.LockedOut;
 return result.Succeeded ? LoginOutcome.Succeeded : LoginOutcome.InvalidCredentials;
 \end{lstlisting}
 
-\texttt{SignInManager} logger som standard ind med en cookie. Når skemaet sættes til bearer-skemaet, skriver Identity i stedet selv access og refresh token i svaret ved et vellykket login. Endpointet returnerer derfor blot \texttt{TypedResults.Empty} ved succes. \texttt{lockoutOnFailure: true} får Identity til at tælle forkerte adgangskoder med i kontolåsningen.
+\texttt{SignInManager} logger som standard ind med en cookie. Når skemaet sættes til bearer-skemaet, skriver Identity i stedet selv access og refresh token i svaret ved et vellykket login. Endpointet returnerer derfor blot \texttt{TypedResults.Empty} ved succes. \texttt{lockoutOnFailure: true} får Identity til at tælle forkerte adgangskoder med i kontolåsningen.\\
 
-Når tokenet udstedes, danner Identity brugerens claims. Standardudgaven indeholder bl.a. id, email, rolle og security stamp. \texttt{ApplicationUserClaimsPrincipalFactory} udvider den med brugerens navn. Andre moduler må ikke afhænge af Users-modulet, jf. ADR 0003, og læser derfor id og navn direkte fra tokenet, fx når en opgave oprettes med opretterens navn.
+Når tokenet udstedes, danner Identity brugerens claims. Standardudgaven indeholder bl.a. id, email, rolle og security stamp. \texttt{ApplicationUserClaimsPrincipalFactory} udvider den med brugerens navn. Andre moduler må ikke afhænge af Users-modulet, jf. ADR 0003, og læser derfor id og navn direkte fra tokenet, fx når en opgave oprettes med opretterens navn.\\
 
-Tokenet kan ikke læses af frontend, så login sker i to kald: Først \texttt{/auth/login}, der giver tokens, og derefter \texttt{/auth/me}, der giver navn og rolle. \texttt{SessionService} gemmer tokens sammen med udløbstidspunktet, beregnet ud fra \texttt{expiresIn} i svaret, og \texttt{CurrentUserService} gemmer navn og rolle. Rollen afgør, hvilken side brugeren sendes til. Fejler det andet kald, afsluttes sessionen igen, så brugeren aldrig er halvt logget ind med et token, men uden rolle.
+Tokenet kan ikke læses af frontend, så login sker i to kald: Først \texttt{/auth/login}, der giver tokens, og derefter \texttt{/auth/me}, der giver navn og rolle. \texttt{SessionService} gemmer tokens sammen med udløbstidspunktet, beregnet ud fra \texttt{expiresIn} i svaret, og \texttt{CurrentUserService} gemmer navn og rolle. Rollen afgør, hvilken side brugeren sendes til. Fejler det andet kald, afsluttes sessionen igen, så brugeren aldrig er halvt logget ind med et token, men uden rolle.\\
 
 En interceptor tilføjer access tokenet til \texttt{Authorization}-headeren, men kun når kaldet går til Echos eget API (\texttt{API\_BASE\_URL}). Route guards tjekker ved hver navigation, om tokenet er udløbet, og logger i så fald brugeren ud lokalt og sender vedkommende til login-siden.
 
 \subsubsection*{Logud}
-Logud udskifter brugerens security stamp, så alle tidligere udstedte tokens afvises. Endpointet læser brugerens id fra tokenet, og handleren kalder \texttt{RevokeAllSessionsAsync}, der kalder Identitys \texttt{UpdateSecurityStampAsync}.
+Logud udskifter brugerens security stamp, så alle tidligere udstedte tokens afvises. Endpointet læser brugerens id fra tokenet, og handleren kalder \texttt{RevokeAllSessionsAsync}, der kalder Identitys \texttt{UpdateSecurityStampAsync}.\\
 
 Identity tjekker security stamp periodisk for cookies, men bearer-skemaet tjekker det ikke. Modulet har derfor sin egen middleware, \texttt{UseUsersModule}, der ved hvert autentificeret kald sammenligner tokenets stamp med brugerens aktuelle stamp i databasen:
 
@@ -436,21 +436,11 @@ app.Use(async (context, next) =>
 });
 \end{lstlisting}
 
-Middlewaren er placeret mellem \texttt{UseAuthentication} og \texttt{UseAuthorization} i \texttt{Program.cs}. \texttt{UseAuthentication} danner brugeren ud fra tokenet, middlewaren gør brugeren anonym, hvis stamp er forældet, og \texttt{UseAuthorization} afviser derefter kaldet med 401 på alle endpoints, der kræver login. Et tilbagetrukket token behandles dermed som et manglende token, og ingen endpoints skal selv tage højde for logud.
+Middlewaren er placeret mellem \texttt{UseAuthentication} og \texttt{UseAuthorization} i \texttt{Program.cs}. \texttt{UseAuthentication} danner brugeren ud fra tokenet, middlewaren gør brugeren anonym, hvis stamp er forældet, og \texttt{UseAuthorization} afviser derefter kaldet med 401 på alle endpoints, der kræver login. Et tilbagetrukket token behandles dermed som et manglende token, og ingen endpoints skal selv tage højde for logud.\\
 
-Da middlewaren alligevel henter brugeren, opdaterer den også navne-claimet. Skifter brugeren navn på sin profil, indeholder tokenet stadig det gamle navn, og uden opdateringen ville andre moduler kopiere det gamle navn over på nye opgaver og ansøgninger.
+Da middlewaren alligevel henter brugeren, opdaterer den også navne-claimet. Skifter brugeren navn på sin profil, indeholder tokenet stadig det gamle navn, og uden opdateringen ville andre moduler kopiere det gamle navn over på nye opgaver og ansøgninger.\\
 
 I frontend kalder logud-knappen \texttt{/auth/logout} med det nuværende token, og først når backend har svaret, slettes tokenet, og brugeren sendes til login-siden. Det sker uanset svaret, også hvis kaldet fejler, fx fordi tokenet allerede er trukket tilbage, da det ville være værre, at brugeren forblev logget ind efter at have trykket ``Log ud''.
-
-\subsubsection*{Test}
-Funktionerne er dækket af integrationstests mod en rigtig PostgreSQL-database i \texttt{EchoBackend.IntegrationTests/UserTests}, med én testklasse pr. use case. \texttt{LogoutTests} verificerer fx, at et token afvises efter logud, at logud på én enhed også afviser tokenet på en anden, og at et nyt login efter logud giver et gyldigt token.
-
-\subsubsection*{Begrænsninger}
-Ud over begrænsningerne i Security view har implementeringen følgende:
-\begin{itemize}
-    \item \textbf{Samtidige registreringer med samme CVR-nummer.} Passerer to registreringer begge tjekket af CVR-nummeret, afviser det unikke indeks den ene. Fejlen fanges ikke, så brugeren får en uventet fejl (500) i stedet for 409. Det samme gælder emailen: Identity tjekker, om emailen er optaget, før brugeren gemmes, og ved to samtidige registreringer med samme email er det Identitys unikke indeks på brugernavnet, som her er emailen, der afviser den ene.
-    \item \textbf{Låst konto vises som en ukendt fejl.} Login-siden har kun beskeder for 401 og 403. En låst konto (429) giver derfor den generelle besked ``Noget gik galt'', selvom backend svarer, at kontoen er låst midlertidigt.
-\end{itemize}
 
 % Implementation view: integrationen med Resend
 % Kræver i preamblen: listings (\usepackage{listings}) og evt. en lstset med sprog C#.

@@ -8,7 +8,7 @@ Figur~\ref{fig:tst-struktur} viser testniveauerne i Echo, og hvad der testes på
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{IMG/BILAG/Test/teststruktur.png}
-    \caption{Teststruktur i Echo: testniveauer og hvad der testes hvor.}
+    \caption{Teststruktur i Echo: testniveauer, hvad der testes og hvor.}
     \label{fig:tst-struktur}
 \end{figure}
 
@@ -103,6 +103,13 @@ Echo er integreret \textbf{bottom-up}~\cite{myers-art-of-testing}. Opgaver og Be
 \end{table}
 
 \subsubsection{Kodedækning}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/BILAG/Test/code-coverage.png}
+    \caption{Udsnit af Code Coverage report - fulde report findes i Bilag --> Bilag I - Test}
+    \label{fig:code-coverage}
+\end{figure}
+
 Black-box-testene suppleres af en white-box-måling af kodedækningen, som CI genererer ved hver kørsel. Modul- og integrationstestene dækker samlet 96,0\,\% af backendens linjer og 84,7\,\% af grenene (rapport fra 26-11-2026). Coverage bruges til at finde kode, som ingen test rammer, og ikke som et mål i sig selv, da den kun viser, at koden er afviklet, ikke at resultatet er kontrolleret.
 % TODO: Opdater tallene, hvis coverage-rapporten køres igen før aflevering.
 
