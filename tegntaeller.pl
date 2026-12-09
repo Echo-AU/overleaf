@@ -1,6 +1,10 @@
 #!/usr/bin/perl
-# Tæller tegn MED mellemrum i et LaTeX-dokument, uden tabeller.
-# Brug: perl tegntaeller.pl main.tex
+# Tæller "normale" tegn MED mellemrum i et LaTeX-dokument.
+# Tæller IKKE: tabeller (inkl. captions), listings/kodeblokke, TikZ-tegninger,
+# LaTeX-kommandoer, -options og -argumenter der ikke er synlig tekst (labels, refs,
+# citater, \begin{figure}[H] osv.).
+# Tæller: brødtekst, overskrifter, lister, figurtekster og inline-kode (\texttt).
+# Brug: perl tegntaeller.pl main.tex      (VIS=1 skriver den talte tekst til stderr)
 use strict; use warnings; use utf8;
 use open qw(:std :encoding(UTF-8));
 
@@ -29,42 +33,67 @@ unless (-f $hoved) { print "(kan ikke finde $hoved)"; exit 0 }
 my $t = eval { les($hoved) };
 unless (defined $t) { (my $e = $@) =~ s/[^A-Za-z0-9 .:]//g; print "(fejl i tegntaeller: $e)"; exit 0 }
 
-# Fjern tabeller (inkl. deres captions)
-for my $env (qw(table\*? tabular\*? tabularx tabulary longtable supertabular tblr longtblr)) {
-  1 while $t =~ s/\\begin\{($env)\}.*?\\end\{\1\}//gs;
+# Optionelle [..] og obligatoriske {..} argumenter, med op til et par niveauers indlejring
+my $opt = qr/\[(?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*\]/;
+my $arg = qr/\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/;
+
+# 1) Fjern hele miljøer der ikke er brødtekst: tabeller (inkl. captions), kode og tegninger
+my @vaek = qw(table tabular tabularx tabulary longtable xltabular supertabular tblr longtblr
+              lstlisting listing minted verbatim Verbatim tikzpicture);
+for my $env (@vaek) {
+  1 while $t =~ s/\\begin\{\Q$env\E\*?\}.*?\\end\{\Q$env\E\*?\}//gs;
 }
+# Kode hentet fra filer, og inline-verbatim (indholdet beholdes)
+$t =~ s/\\(?:lstinputlisting|inputminted)\s*(?:$opt)?\s*$arg(?:\s*$arg)?//g;
+$t =~ s/\\verb\*?(.)(.*?)\1/$2/g;
+$t =~ s/\\(?:lstinline|mintinline)\s*(?:$opt)?(?:\s*$arg)?\s*(?:\{([^}]*)\}|(.)(.*?)\2)/defined $1 ? $1 : $3/ge;
 
-# Kommandoer hvor kun SIDSTE argument er synlig tekst (farve/link fjernes)
-$t =~ s/\\(?:textcolor|colorbox|href)\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}/ /g;
-$t =~ s/\\(?:color|rowcolor|cellcolor|columncolor)\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}//g;
+# 2) Miljøstart: fjern options og argumenter, f.eks. \begin{figure}[H], \begin{tcolorbox}[...],
+#    \begin{minipage}{0.5\textwidth}
+$t =~ s/\\begin\{(?:minipage|wrapfigure|subfigure|multicols)\*?\}(?:\s*(?:$opt|$arg))*//g;
+$t =~ s/\\begin\{[^}]*\}(?:[ \t]*\n?[ \t]*$opt)*//g;
+$t =~ s/\\end\{[^}]*\}//g;
 
-# Fjern kommandoer hvis argumenter ikke er synlig tekst
-my $skjul = 'label|ref|eqref|autoref|cref|Cref|pageref|cite[tp]?|citeauthor|citeyear|nocite|'
-  . 'includegraphics|bibliography|bibliographystyle|addbibresource|printbibliography|'
-  . 'vspace|hspace|setlength|addtolength|newcommand|renewcommand|tegn|'
-  . 'begin|end|usepackage|pagestyle|thispagestyle|setcounter|url|maketitle|tableofcontents|'
-  . 'listoffigures|listoftables|newpage|clearpage|centering|noindent|item';
-$t =~ s/\\(?:$skjul)(?![a-zA-Z])\*?(?:\s*\[[^\]]*\])*(?:\s*\{(?:[^{}]|\{[^{}]*\})*\})*//g;
+# 3) Kommandoer hvor kun SIDSTE argument er synlig tekst (farve/link fjernes)
+$t =~ s/\\(?:textcolor|colorbox|href)\s*(?:$opt)?\s*$arg/ /g;
+$t =~ s/\\(?:color|rowcolor|cellcolor|columncolor|definecolor)\s*(?:$opt)?\s*$arg(?:\s*$arg)*//g;
 
-# Specialtegn
-$t =~ s/\\([%&\$#_{}])/$1/g;
+# 4) Kommandoer hvis argumenter ikke er synlig tekst
+my $skjul = 'label|ref|eqref|autoref|cref|Cref|pageref|cite[tp]?|citeauthor|citeyear|nocite|footcite|'
+  . 'includegraphics|includesvg|bibliography|bibliographystyle|addbibresource|printbibliography|'
+  . 'vspace|hspace|vskip|hskip|setlength|addtolength|newcommand|renewcommand|providecommand|tegn|'
+  . 'usepackage|pagestyle|thispagestyle|setcounter|addcontentsline|url|maketitle|tableofcontents|'
+  . 'listoffigures|listoftables|newpage|clearpage|pagebreak|centering|raggedright|raggedleft|noindent|'
+  . 'fontsize|selectfont|small|footnotesize|scriptsize|tiny|large|Large|LARGE|huge|Huge|normalsize|'
+  . 'arraystretch|linewidth|textwidth|hline|cline|toprule|midrule|bottomrule|phantomsection|'
+  . 'echologo|captionsetup|graphicspath|FloatBarrier';
+$t =~ s/\\(?:$skjul)(?![a-zA-Z])\*?(?:\s*$opt)*(?:\s*$arg)*//g;
+
+# \item[label]: behold label-teksten, fjern selve kommandoen
+$t =~ s/\\item\s*\[([^\]]*)\]/ $1 /g;
+$t =~ s/\\item(?![a-zA-Z])/ /g;
+
+# 5) Specialtegn
+$t =~ s/\\\\\*?(?:\s*$opt)?/ /g;          # linjeskift, inkl. \\[1mm]
+$t =~ s/\\([%&\$#_{}])/$1/g;              # \% \& \$ \# \_ \{ \} er synlige tegn
 $t =~ s/---/—/g; $t =~ s/--/–/g;
 $t =~ s/``|''/"/g;
-$t =~ s/~/ /g;
-$t =~ s/\\\\(\[[^\]]*\])?/ /g;           # linjeskift
+$t =~ s/(?<!\\)~/ /g;
 
-# Matematik: behold indholdet, fjern $-tegn
-$t =~ s/\$//g;
+# Matematik: behold indholdet, fjern $-tegn og ^/_
+$t =~ s/(?<!\\)\$//g;
 $t =~ s/(?<!\\)[\^_]//g;
 
-# Fjern resterende kommandonavne, men behold deres argumenter
-$t =~ s/\\[a-zA-Z]+\*?(\s*\[[^\]]*\])?/ /g;
+# 6) Fjern resterende kommandonavne og deres options, men behold deres argumenter
+$t =~ s/\\[a-zA-Z@]+\*?(?:\s*$opt)?/ /g;
+$t =~ s/\\[,;:!\- ]/ /g;                   # \, \; \- osv.
 $t =~ s/\\.//g;
 $t =~ s/[{}]//g;
 
 # Saml al whitespace til ét mellemrum
 $t =~ s/\s+/ /g;
-$t =~ s/ ([.,;:!?)])/$1/g;
+$t =~ s/ ([.,;:!?)\]])/$1/g;
+$t =~ s/([(\[]) /$1/g;
 $t =~ s/^ | $//g;
 
 print length($t);
