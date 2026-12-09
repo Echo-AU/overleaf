@@ -59,5 +59,334 @@ Dette dokument indeholder-...
 \subfile{Applikationsmodeller/2-systemsekvensdiagrammer}
 \subfile{Applikationsmodeller/3-applikationsmodeller}
 
+\section{Proces View}
+Herunder beskrives de processer og tråde Echo består af i drift, hvordan de samarbejder, og hvordan systemet håndterer flere samtidige brugere. Der lægges særlig vægt på, hvordan kritiske data, herunder brugerens saldi, beskyttes ved samtidig adgang. 
+% TODO (Rene): figur, der viser kæden klient -> Traefik -> nginx -> backend -> PostgreSQL, evt. genbrugt fra Deployment View.
+
+\subsection*{Processer i drift}
+Echo kører på én server med k3s, hvor hver proces afvikles som en container i sin egen pod. Tabel~\ref{tab:processer} viser systemets processer.
+
+\begin{table}[H]
+\caption{Echos processer i drift.}
+\label{tab:processer}
+\centering
+\begin{tabularx}{\textwidth}{lXc}
+\toprule
+\rowcolor{gray!50}
+Proces & Ansvar & Instanser \\
+\midrule
+Traefik & Ingress og reverse proxy. Modtager al HTTPS-trafik på echo-au.dk, afslutter TLS og videresender trafikken til frontend. & 1 \\
+\rowcolor{gray!20}
+Frontend (nginx) & Leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. & 1 \\
+Backend (.NET, Kestrel) & Modulær monolit med modulerne Users, Tasks, Payments og Rewards i én proces. & 1 \\
+\rowcolor{gray!20}
+PostgreSQL & Én database med ét schema pr. modul. & 1 \\
+ArgoCD, cert-manager & Udrulning fra Git og udstedelse af TLS-certifikater. & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Da backend er en modular monolit, kalder modulerne hinanden som almindelige metodekald gennem kontraktprojekter i samme proces, jf. ADR 0004. Der er derfor ingen kommunikation mellem processer i form af beskedkøer eller lignende mellem modulerne. Den eneste kommunikation mellem processer er HTTP-kald fra klienten gennem Traefik og nginx til backend samt databaseforbindelserne fra backend til PostgreSQL. 
+
+\subsubsection*{Load balancing og skalering}
+Traefik og Kubernetes' Services kan fordele trafikken mellem flere instanser af samme pod, men da hver proces kører med én replika, sker der i praksis ingen load balancing. Det er et bevidst valg ud fra projektets omfang, hvor systemet afvikles på én server med et begrænset antal brugere.\newline
+
+Én replika gør backend til et single point of failure. Ved udrulning af en ny version fjerner Kubernetes dog ikke den gamle pod, før den nye er klar, så systemet forbliver tilgængeligt under en opdatering. Et nedbrud af selve serveren vil derimod gøre hele systemet utilgængeligt.\newline
+
+Backend er udformet, så den i princippet kan skaleres vandret ved at øge antallet af replikaer, da al tilstand, bortset fra data protection-nøglerne, ligger i databasen. To forhold skal dog løses, før det er muligt:
+
+\begin{itemize}
+    \item \textbf{Databasemigrationer:} Migrationerne køres ved backendens opstart. Med flere replikaer ville de køre samtidigt i hver pod, og de skal derfor flyttes til et separat Kubernetes-job.
+    \item \textbf{Data Protection-nøgler:} ASP.NET signerer login-tokens og bekræftelseslinks med nøgler, der i den nuværende version kun ligger i hukommelsen.Allerede med én replika betyder det, at alle brugere logges ud ved hver genstart og udrulning af backend. Med flere replikaer ville hver pod have sine egne nøgler, og et token udstedt af én pod ville blive afvist af en anden. Nøglerne skal derfor gemmes i databasen.
+\end{itemize}
+
+\subsubsection*{Håndtering af samtidige requests}
+
+Backend afvikles af ASP.NET Core's webserver Kestrel, der anvender .NET's delte trådpulje~\cite{ASPNETDocumentation}. Hver indkommende request afvikles af en tråd fra puljen. Da koden er asynkron hele vejen fra endpoint gennem EF Core til databasedriveren Npgsql, beholder en request dog ikke sin tråd, mens den venter på databasen. Ved \texttt{await} frigives tråden og returneres til puljen, hvor den kan betjene andre requests. Når databasekaldet er afsluttet, genoptages metoden af en ledig tråd. Et lille antal tråde kan dermed betjene mange samtidige brugere, da trådene ikke blokeres af I/O.
+
+Samtidige requests isoleres fra hinanden på følgende måder:
+
+\begin{itemize}
+    \item \textbf{Et DI-scope pr. request:} Hver request får sit eget dependency injection-scope og dermed sin egen instans af modulernes \texttt{DbContext}, der er registreret som \textit{scoped}. Da en \texttt{DbContext} ikke er trådsikker, deles den aldrig mellem requests. Når frontend eksempelvis henter saldo og transaktionshistorik samtidigt, håndteres de to kald i hver sit scope.
+    \item \textbf{Forbindelsespulje:} Npgsql genbruger databaseforbindelser fra en pulje, så samtidige requests deler et begrænset antal forbindelser i stedet for at åbne en ny for hvert kald.
+    \item \textbf{Ingen baggrundsjobs:} Backend udfører kun arbejde, når en bruger sender en request. Der kører ingen jobs i baggrunden, som eksempelvis kunne udbetale beløb på et fast tidspunkt. Samtidig adgang til data opstår derfor kun, når flere requests ankommer på samme tid, og det er udelukkende disse situationer, mekanismerne i næste afsnit skal håndtere.
+\end{itemize}
+
+\subsubsection*{Beskyttelse af kritiske data}
+
+Når flere brugere tilgår de samme data på samme tid, kan der opstå fejl. Et eksempel er to samtidige overførsler fra samme konto: Begge læser saldoen, begge ser, at der er penge nok, og begge trækker beløbet. Saldoen er dermed brugt to gange.\newline
+
+PostgreSQL forhindrer ikke dette af sig selv. Databasen anvender Multiversion Concurrency Control (MVCC), hvor læsninger og skrivninger ikke venter på hinanden~\cite{PostgreSQLDocs}. PostgreSQL's standardisolationsniveau er \textit{Read Committed}, hvor en forespørgsel kun ser data, som andre transaktioner allerede har gemt. Begge overførsler kan derfor læse saldoen, før den anden har trukket beløbet. Echo håndterer i stedet samtidig adgang med mekanismerne i tabel~\ref{tab:samtidighed}. De virker alle i databasen og ikke i backendens hukommelse, da en lås i hukommelsen kun gælder inden for én proces.
+
+\begin{table}[H]
+\caption{Mekanismer til beskyttelse af data ved samtidig adgang.}
+\label{tab:samtidighed}
+\centering
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\rowcolor{gray!50}
+Mekanisme & Anvendelse & Forhindrer \\
+\midrule
+Pessimistisk lås (\texttt{SELECT \dots\ FOR UPDATE}) & Payments: afsenderens konto låses, før dækningen tjekkes, når afsenderen er en bruger eller escrow. & At samme saldo bruges to gange ved samtidige overførsler (double spend). \\
+\rowcolor{gray!20}
+Idempotensnøgle med unikt indeks & Payments: hver overførsel har en nøgle afledt af hændelsen. & At et genforsøg eller to samtidige requests for samme hændelse giver mere end én overførsel. \\
+Unikt indeks på kontoejer & Payments: oprettelse af konti ved første overførsel. & At der oprettes to konti til samme bruger. \\
+\rowcolor{gray!20}
+\textit{Serializable}-transaktion & Tasks: bedømmelser og accept af ansøgninger. & At en beslutning træffes på en forældet tilstand. \\
+Unikke indeks & Tasks, Rewards og kategorier. & Dubletter ved samtidige oprettelser. \\
+\rowcolor{gray!20}
+Optimistisk låsning (\texttt{ConcurrencyStamp}) & Users: Identitys egne opdateringer (e-mailbekræftelse, logout). & At to samtidige Identity-opdateringer af samme bruger overskriver hinanden. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection*{Eftervisning af kontolåsen}
+
+\paragraph{Formål.}
+Kontolåsen skal sikre, at ledgeren forbliver konsistent, og den er dermed afgørende for Reliability, der er prioriteret som en høj kvalitetsfaktor, da fejl i betalinger og Karma Koins direkte påvirker brugernes tillid til platformen. Det er derfor ikke tilstrækkeligt at beskrive låsen. Dens effekt er eftervist med et eksperiment, der undersøger to spørgsmål:
+
+\begin{itemize}
+    \item Forhindrer låsen, at den samme saldo bruges flere gange (double spend)?
+    \item Hvad koster låsen i gennemløb og svartid?
+\end{itemize}
+
+\paragraph{Valg af mekanisme.}
+Problemet opstår, fordi en udbetaling består af to trin: Saldoen læses, og posteringen skrives. Mellem de to trin kan andre requests nå at læse den samme saldo og dermed se dækning, der reelt allerede er brugt. Der er overvejet fire løsninger, som er sammenlignet i tabel~\ref{tab:ds-loesninger}.
+
+\begin{table}[H]
+\caption{Overvejede løsninger mod double spend.}
+\label{tab:ds-loesninger}
+\centering
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\rowcolor{gray!50}
+Løsning & Vurdering \\
+\midrule
+Pessimistisk lås (\texttt{SELECT \dots\ FOR UPDATE}) & Sætter samtidige overførsler fra samme konto i kø. Korrekt uden genforsøg, men al aktivitet på kontoen afvikles én ad gangen. \textbf{Valgt.} \\
+\rowcolor{gray!20}
+\textit{Serializable} med genforsøg & PostgreSQL opdager konflikten og afbryder den ene transaktion. Backend skal fange fejlen og gentage forsøget, hvilket kan give gentagne genforsøg under belastning. \\
+Optimistisk låsning (versionskolonne) & En opdatering baseret på forældede data afvises. Samme ulempe som \textit{Serializable}, da konflikten skal håndteres i backend. \\
+\rowcolor{gray!20}
+Gemt saldo med \texttt{CHECK}-constraint & Databasen afviser en negativ saldo direkte. Fravalgt, da saldoen er afledt af posteringerne, jf. ADR 0001, og en gemt saldo ville give to kilder til samme oplysning. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Opsætning.}
+Eksperimentet er udformet som en integrationstest, der anvender samme testopsætning som systemets øvrige integrationstests, hvor backend afvikles mod en PostgreSQL-database i en container. Testen køres ikke som en del af CI, men kun når den aktiveres manuelt.\newline
+
+Som kontrolgruppe er der tilføjet en indstilling i Payments, der udelukkende springer låsen over, mens transaktionen, tjekket af idempotensnøglen og dækningstjekket er uændrede. Forskellen mellem de to versioner kan derfor tilskrives låsen alene. Backend kan ikke startes uden låsen i produktion.\newline
+
+Alle kald går via HTTP til endpointet for indløsning af rewards, så forsøget gennemløber samme kode som en reel indløsning. Hver indløsning får sin egen idempotensnøgle, og det er derfor låsen og dækningstjekket, der afviser de overskydende indløsninger, og ikke det unikke indeks. Eksperimentet består af to dele, der er opsummeret i tabel~\ref{tab:ds-opsaetning}.
+
+\begin{table}[H]
+\caption{Opsætning af eksperimentets to dele.}
+\label{tab:ds-opsaetning}
+\centering
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+ \rowcolor{gray!50}
+ & Korrekthed & Pris \\
+\midrule
+Saldo & 100 Karma Koins & 1.000.000 Karma Koins pr. konto \\
+\rowcolor{gray!20}
+Pris for reward & 100 Karma Koins & 1 Karma Koin \\
+Samtidighed & 1, 2, 5, 10, 20, 50 og 100 requests & 1, 5, 10, 25 og 50 klienter \\
+\rowcolor{gray!20}
+Gentagelser & 30 pr. niveau og version & 3 pr. niveau, version og scenarie \\
+Varighed & Ét samlet udfald af requests & 10 sekunder efter 3 sekunders opvarmning \\
+\rowcolor{gray!20}
+Måles & Godkendte og afviste indløsninger samt slutsaldo & Requests pr. sekund og svartid \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+I korrekthedsdelen forberedes alle requests først og frigives derefter samlet, så de reelt ankommer på samme tid. I prisdelen indløser klienterne rewards i løkke, enten fra den samme konto eller fra hver sin konto.
+
+\paragraph{Resultat: korrekthed.}
+Uden låsen endte saldoen i minus i samtlige forsøg med to eller flere samtidige requests, jf. figur~\ref{fig:ds-negativ}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{IMG/BILAG/doublespendtest/fig1_negativ_saldo.png}
+    \caption{Andel af forsøg, hvor saldoen endte i minus, med og uden kontolås. X-aksen viser antallet af samtidige requests, og y-aksen viser, hvor stor en andel af de 30 gentagelser der endte med en negativ saldo. Den lodrette linje er et 95 \%-konfidensinterval (Wilson), der angiver, hvor den reelle andel med stor sandsynlighed ligger, givet 30 forsøg. Uden låsen ligger alle punkter fra to samtidige requests på 100 \%, og med låsen ligger alle punkter på 0 \%.}
+    \label{fig:ds-negativ}
+\end{figure}
+
+Antallet af indløsninger, der blev godkendt ud over den ene, saldoen dækkede, steg med antallet af samtidige requests, jf. figur~\ref{fig:ds-overforbrug-bilag}. Ved 100 samtidige requests blev der i gennemsnit godkendt 31 indløsninger for mange og i det værste forsøg 86, hvilket efterlod en saldo på $-8.600$ Karma Koins. Spredningen er stor, da requests, der først når frem, efter at de første indløsninger er gemt, ser den negative saldo og afvises.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{IMG/BILAG/doublespendtest/fig2_for_mange_godkendt.png}
+    \caption{Antal indløsninger godkendt ud over den ene, saldoen dækkede, med og uden kontolås. X-aksen viser antallet af samtidige requests, og y-aksen viser, hvor mange indløsninger der blev godkendt for meget, dvs. antallet af double spends. Hvert punkt er gennemsnittet over 30 gentagelser, og den lodrette linje viser spændet fra den laveste til den højeste værdi i de 30 gentagelser. Linjen er altså ikke et konfidensinterval. Med kontolåsen ligger alle forsøg på 0.}
+    \label{fig:ds-overforbrug-bilag}
+\end{figure}
+
+Med låsen blev præcis én indløsning godkendt i alle 210 forsøg. Saldoen gik aldrig under 0, og der opstod ingen andre fejl end afvisning på grund af manglende dækning.
+
+\paragraph{Resultat: pris.}
+Prisen er målt i to scenarier: I det første indløser alle requests fra den samme konto, og i det andet har hver request sin egen konto. Tabel~\ref{tab:ds-pris} opsummerer resultatet.
+
+\begin{table}[H]
+\caption{Nøgletal for låsens pris (median over tre målinger).}
+\label{tab:ds-pris}
+\centering
+\begin{tabularx}{\textwidth}{Xcc}
+\toprule
+ \rowcolor{gray!50}
+ & Uden lås & Med lås \\
+\midrule
+Samme konto, requests pr. sekund (5--50 klienter) & 145--185 & 50--85 \\
+\rowcolor{gray!20}
+Samme konto, p95-svartid ved 50 klienter & ca. 0,5 s & ca. 1,4 s \\
+Hver sin konto & \multicolumn{2}{c}{Ingen systematisk forskel} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figur~\ref{fig:ds-gennemloeb} viser gennemløbet, og figur~\ref{fig:ds-p95} viser svartiden.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{IMG/BILAG/doublespendtest/fig3_gennemloeb.png}
+    \caption{Gennemløb med og uden kontolås. X-aksen viser antallet af samtidige klienter, og y-aksen viser antallet af requests pr. sekund. Farven angiver versionen, og linjetypen angiver scenariet: fuld linje, når alle requests rammer den samme konto, og stiplet linje, når hver request har sin egen konto. Hvert punkt er medianen af tre målinger à 10 sekunder, og den lodrette linje viser spændet fra den laveste til den højeste måling. Den fulde blå linje ligger lavest, da låsen kun har en pris, når alle requests rammer den samme konto.}
+    \label{fig:ds-gennemloeb}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{IMG/BILAG/doublespendtest/fig4_p95_latens.png}
+    \caption{Svartid med og uden kontolås. Y-aksen viser p95-svartiden i millisekunder, dvs. den svartid, som 95 \% af alle requests holdt sig under. Farve og linjetype følger figur~\ref{fig:ds-gennemloeb}, og hvert punkt er medianen af tre målinger med spændet fra den laveste til den højeste måling som lodret linje. Svartiden stiger mest med låsen, når alle requests rammer den samme konto, da de venter på hinanden i kø.}
+    \label{fig:ds-p95}
+\end{figure}
+
+Låsen har altså kun en pris, når mange requests rammer den samme konto på samme tid. I Echo kræver det, at den samme bruger indløser mange gange samtidigt, og prisen vurderes derfor at være acceptabel.
+
+\paragraph{Forbehold.}
+Resultaterne skal læses med følgende forbehold:
+
+\begin{itemize}
+    \item \textbf{Lokal måling:} Testen, backend og databasen deler den samme processor på en bærbar computer, og andre programmer kørte samtidig. De absolutte tal kan derfor ikke overføres til driftsserveren.
+    \item \textbf{Intet netværk:} Requests sendes direkte til backend uden om netværket, så netværkets svartid indgår ikke.
+    \item \textbf{Spredning:} Spredningen mellem gentagelserne er stor, når mange requests sendes samtidig. Forholdet mellem de to versioner var derimod stabilt, og det er dette forhold, konklusionerne bygger på.
+    \item \textbf{Voksende konto:} Saldoen er en sum over kontoens posteringer. Når alle requests indløser fra samme konto, vokser antallet af posteringer under målingen, hvilket gør saldoforespørgslen langsommere for begge versioner. Det er en del af forklaringen på, at dette scenarie er langsommere end scenariet med separate konti, også uden låsen.
+\end{itemize}
+
+\paragraph{Idempotens.}
+Hver overførsel får en nøgle, der er afledt af den hændelse, der udløste den, fx belønningen af et bestemt bidrag. Nøglen er unik i databasen, så den samme hændelse højst kan give én overførsel. Sendes den samme request to gange, fx fordi et kald gentages efter en fejl, afvises den anden. Det gør det sikkert at gentage et kald. Det udnyttes, når et modul beder Payments om at betale: Betalingen gennemføres først, og modulet gemmer derefter sin egen ændring. Fejler gemningen, kan hele kaldet gentages, uden at der betales to gange. Beslutningen er dokumenteret i ADR 0004, jf. afsnit~\ref{sec:arkitektur}.
+% TODO: Ret label til arkitekturafsnittets faktiske label.
+
+\paragraph{Serializable-transaktioner.}
+Ved accept af ansøgninger kan der opstå samme problem som ved saldoen. Har en opgave én ledig plads tilbage, og accepterer opgavens opretter to ansøgere på samme tid, kan begge transaktioner se, at der er en ledig plads. Begge ansøgere bliver da accepteret, og opgaven får flere deltagere end tilladt. Det samme gælder bedømmelser, hvor to samtidige bedømmelser af samme bidrag begge kan se, at bidraget endnu ikke er bedømt.
+
+Disse handlinger afvikles derfor med isolationsniveauet \textit{Serializable}, der sikrer samme resultat, som hvis transaktionerne var udført én ad gangen. Her ville den anden accept være afvist, da pladsen var optaget. Databasen afbryder derfor den ene transaktion, og backend svarer 409 Conflict.\newline
+
+\paragraph{Profilændringer.}
+ASP.NET Identity beskytter brugerdata med et \texttt{ConcurrencyStamp}, en værdi der ændres ved hver opdatering, så en opdatering baseret på forældede data afvises~\cite{EFCoreDocumentation}. Det gælder dog kun Identitys egne opdateringer, fx bekræftelse af e-mail. Profilændringer som navn, bio og links skrives direkte og er ikke beskyttet. Gemmer en bruger sin profil fra to faner samtidigt, er det derfor den sidste ændring, der gælder. Det vurderes acceptabelt, da en profil kun redigeres af ejeren selv.
+
+\subsubsection*{Opstartsrækkefølge}
+
+Kubernetes starter ikke processerne i en fast rækkefølge. Rækkefølgen nedenfor opstår, fordi backend afhænger af databasen: Starter backend, før PostgreSQL er klar, fejler migrationen, processen stopper, og Kubernetes genstarter den, indtil databasen svarer.
+
+\begin{enumerate}
+    \item PostgreSQL starter som et StatefulSet med et persistent volume.
+    \item Backend starter og kører migrationerne for alle moduler, før den begynder at modtage requests.
+    \item Backendens readiness probe tjekker forbindelsen til databasen for alle modulernes \texttt{DbContext}. Først når den svarer OK, sendes der trafik til poden. Liveness proben tjekker udelukkende, at processen svarer.
+    \item Frontend er uafhængig af de øvrige processer og kan starte når som helst.
+\end{enumerate}
+
+Når backend er startet, betyder opdelingen i readiness og liveness, at en midlertidigt utilgængelig database ikke får Kubernetes til at genstarte backend, men blot til at stoppe trafikken til den, indtil forbindelsen er genetableret.
+
+%=============================================================
+% Deployment view
+% Kommunikationsprotokoller
+% REST - minimal API
+\subsection{Deployment View}
+\label{sec:deployment}
+Dette view beskriver hvilke fysiske noder Echo udrulles på, og hvilke protokoller noderne og de eksterne tjenester kommunikerer med. Processerne på serveren og deres samarbejde er beskrevet i Process View, og sikringen af forbindelserne er beskrevet i Security View. \\
+
+\begin{figure}[H]
+    \centering
+     \includegraphics[width=\textwidth]{IMG/BILAG/deployment.drawio.png}
+    \caption{Deployment diagram for Echo's forbindelser.}
+    \label{fig:deployment-diagram}
+\end{figure}
+% TODO (Rene): Indsæt et UML-deploymentdiagram med noderne Klient (browser) og Server (k3s med pods for Traefik, nginx, backend og PostgreSQL) samt de eksterne tjenester GitHub/GHCR, Let's Encrypt og Resend. Forbindelserne mærkes med protokollen fra tabel~\ref{tab:forbindelser}.
+Figur~\ref{fig:deployment-diagram} giver et samlet overblik over noderne og deres forbindelser, som uddybes i det følgende.
+
+\subsubsection*{Noder}
+Alle Echos processer på serversiden kører som pods i en k3s-klynge, der består af én node, dvs. én virtuel server. At hele systemet kører på én server, er valgt ud fra projektets omfang, og konsekvenserne for tilgængelighed og skalering er beskrevet Process View. Opsætningen af serveren er beskrevet i bilag $\rightarrow$ Driftsmiljø.\\
+
+Frontend-poden indeholder dog kun nginx, der leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. Selve applikationen afvikles derfor i brugerens browser, og brugerens enhed er dermed også en node i deploymentdiagrammet, selvom den ikke er en del af klyngen. \\
+
+Derudover afhænger systemet af fire eksterne tjenester. Tabel~\ref{tab:eksterne-tjenester} viser, hvad hver tjeneste anvendes til og hvad der sker, hvis den er utilgængelig.  
+
+\begin{table}[H]
+    \caption{Eksterne tjenester og konsekvensen af, at de er utilgængelige.}
+    \label{tab:eksterne-tjenester}
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Tjeneste} & \textbf{Anvendelse} & \textbf{Hvis tjenesten er utilgængelig} \\
+        \hline
+        one.com & Navneservere, der oversætter echo-au.dk til serverens IP-adresse. & Brugerne kan ikke slå echo-au.dk op, når et tidligere gemt opslag udløber efter højst 10 minutter. \\
+        \hline
+        \rowcolor{gray!20}
+        GitHub & Indeholder manifesterne i \texttt{echo-gitops} og container-images i GHCR. & Nye versioner kan ikke udrulles. Da klyngen henter et image ved hver opstart af en pod, kan en pod, der genstartes, heller ikke starte. \\
+        \hline
+        Let's Encrypt & Udsteder og fornyer TLS-certifikatet. & Ingen umiddelbar effekt, da certifikatet fornyes 30 dage før udløb. \\
+        \hline
+        \rowcolor{gray!20}
+        Resend & Sender bekræftelsesmails ved registrering. & Registreringen fejler, efter brugeren er oprettet. Da mailen ikke kan sendes igen, kan brugeren ikke bekræfte sin e-mail og dermed ikke logge ind. \\
+        \hline
+    \end{tabularx}
+\end{table}
+% TODO: Overvej at nævne manglende genafsendelse af bekræftelsesmail under Fremtidigt arbejde.
+For yderligere indblik i resend tjenesten henvises til Implementation/Development View.
+
+\subsubsection*{Kommunikation}
+Tabel~\ref{tab:forbindelser} viser systemets forbindelser. Alle forbindelser sendes med IP, og bortset fra DNS-opslag, der normalt anvender UDP, sendes de med TCP. Ovenpå anvendes udelukkende standardprotokoller som HTTP, HTTPS, SSH og PostgreSQL's egen protokol.
+
+\begin{table}[H]
+    \caption{Forbindelser mellem noder og eksterne tjenester.}
+    \label{tab:forbindelser}
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Fra} & \textbf{Til} & \textbf{Protokol} & \textbf{Formål} \\
+        \hline
+        Browser & one.com & DNS (port 53) & Opslag af serverens IP-adresse ud fra echo-au.dk. \\
+        \hline
+        \rowcolor{gray!20}
+        Browser & Traefik & HTTPS (port 443) & Hentning af Angular-applikationen og alle kald til API'et. HTTP på port 80 omdirigeres til HTTPS. \\
+        \hline
+        Traefik & nginx & HTTP (port 8080) & Videresendelse af al trafik til frontend. \\
+        \hline
+        \rowcolor{gray!20}
+        nginx & Backend & HTTP (port 8080) & Videresendelse af kald til \texttt{/api}. \\
+        \hline
+        Backend & PostgreSQL & PostgreSQL-protokol (port 5432) & Alle databaseforespørgsler. \\
+        \hline
+        \rowcolor{gray!20}
+        Backend & Resend & HTTPS & Afsendelse af bekræftelsesmails. \\
+        \hline
+        cert-manager & Let's Encrypt & ACME over HTTPS & Udstedelse og fornyelse af TLS-certifikatet. Ejerskab af domænet eftervises over HTTP på port 80. \\
+        \hline
+        \rowcolor{gray!20}
+        ArgoCD & GitHub & SSH & Læsning af manifesterne i \texttt{echo-gitops}. \\
+        \hline
+        k3s & GHCR & HTTPS & Hentning af container-images. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Systemet anvender ingen egenudviklede protokoller. Det, der er specifikt for Echo, er API'et mellem frontend og backend, hvor data udveksles som JSON over HTTP, og brugeren identificeres med et bearer token i \texttt{Authorization}-headeren. \\
+
+Trafikken krypteres kun mellem browseren og Traefik, hvor TLS afsluttes. Inde i klyngen sendes trafikken som ukrypteret HTTP. Det vurderes acceptabelt, da al trafik efter Traefik forbliver på den samme server og aldrig forlader den. Fordeles klyngen på flere servere, skal trafikken mellem dem også krypteres, fx med gensidig TLS.\\
+
+Da nginx videresender kald til \texttt{/api} til backend, henter browseren både applikationen og data fra samme domæne. Browseren behandler dermed ikke API-kaldene som kald til et andet domæne, og backend skal ikke tillade dem med CORS-headere. Samtidig er frontend den eneste tjeneste, Traefik sender trafik videre til, så backend kun kan nås gennem nginx, og databasen slet ikke kan nås udefra. Backend og database har kun interne adresser i klyngen (ClusterIP), og serverens firewall åbner kun for SSH, HTTP og HTTPS.
+
 % State machine for Task-domaenet (Epic 2) er flyttet til Bilag H - Implementation View, afsnittet "Tilstandsmaskine for opgaver".
 \end{document}

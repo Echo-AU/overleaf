@@ -1,8 +1,17 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
-\section{Arkitektur} % Logical View 
+\section{Systemarkitektur}
+Echo er fordelt på to CPU'er, som vist i figur~\ref{fig:echo-bdd}. En \textit{allocate}-pil viser, at softwaren afvikles på den pågældende CPU: Angular på frontenden og ASP.NET på backenden. En \textit{uses}-pil viser, at ASP.NET gør brug af den eksterne tjeneste Resend til at sende e-mails.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{IMG/Echo-BDD.png}
+    \caption{BDD for Echo systemet - udbygget på baggrund af teknologiske analyse}
+    \label{fig:echo-bdd}
+\end{figure}
+
+\section{SW Arkitektur} % Logical View 
 Dette afsnit beskriver Echos softwarearkitektur, altså de overordnede strukturer, systemet er bygget op af, og hvordan de hænger sammen. Arkitekturen skal sikre, at kravene fra de tidligere beskrevne epics og user stories kan realiseres i et system, der er til at vedligeholde og udvide.
-\subsection{Logical view}
-Logical view beskriver systemets funktionalitet set fra brugerens perspektiv, og hvordan den er fordelt på centrale begreber, ansvarsområder og deres indbyrdes relationer.\\
+\subsection{Logical View}
+Logical View beskriver systemets funktionalitet set fra brugerens perspektiv, og hvordan den er fordelt på centrale begreber, ansvarsområder og deres indbyrdes relationer.\\
 
 I rapporten gennemgås større dele af arbejdet med Epic 1, som omhandler brugerdomænet. Det dækker de funktioner, der gør det muligt at oprette og anvende brugere i Echo, herunder samtlige roller, som systemet skal kunne håndtere. Hvor det er vurderet relevant, er funktionaliteten for en user story delt op i flere systemsekvensdiagrammer og code-level sekvensdiagrammer, mens det udfyldte klassediagram indeholder samtlige klasser og metoder. En tilsvarende detaljeret gennemgang for de øvrige user stories findes i bilag → projekt → arkitektur.
 
@@ -146,5 +155,217 @@ Den samme fremgangsmåde er fulgt for de øvrige user stories i Epic 1. Deres ud
 \end{figure}
 
 Arkitekturafsnittet har vist, hvordan kravene i Echo omsættes trin for trin fra domæne til kode. Domænemodellen deler Echo op i fire domæneområder, der svarer til projektets epics, og den danner den stabile kerne, som de øvrige modeller bygger på. Med Epic 1 som eksempel er det vist, hvordan systemsekvensdiagrammerne fastlægger samspillet mellem aktøren og systemets komponenter, og hvordan applikationsmodellerne derefter viser den interne struktur.\\
+
+% Process view
+\subsection{Process View}
+Herunder beskrives de processer og tråde Echo består af i drift, hvordan de samarbejder, og hvordan systemet håndterer flere samtidige brugere. Der lægges særlig vægt på, hvordan kritiske data, herunder brugerens saldi, beskyttes ved samtidig adgang. 
+% TODO (Rene): figur, der viser kæden klient -> Traefik -> nginx -> backend -> PostgreSQL, evt. genbrugt fra Deployment View.
+
+\subsection*{Processer i drift}
+Echo kører på én server med k3s, hvor hver proces afvikles som en container i sin egen pod. Tabel~\ref{tab:processer} viser systemets processer.
+
+\begin{table}[H]
+\caption{Echos processer i drift.}
+\label{tab:processer}
+\centering
+\begin{tabularx}{\textwidth}{lXc}
+\toprule
+\rowcolor{gray!50}
+Proces & Ansvar & Instanser \\
+\midrule
+Traefik & Ingress og reverse proxy. Modtager al HTTPS-trafik på echo-au.dk, afslutter TLS og videresender trafikken til frontend. & 1 \\
+\rowcolor{gray!20}
+Frontend (nginx) & Leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. & 1 \\
+Backend (.NET, Kestrel) & Modulær monolit med modulerne Users, Tasks, Payments og Rewards i én proces. & 1 \\
+\rowcolor{gray!20}
+PostgreSQL & Én database med ét schema pr. modul. & 1 \\
+ArgoCD, cert-manager & Udrulning fra Git og udstedelse af TLS-certifikater. & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Da backend er en modular monolit, kalder modulerne hinanden som almindelige metodekald gennem kontraktprojekter i samme proces, jf. ADR 0004. Der er derfor ingen kommunikation mellem processer i form af beskedkøer eller lignende mellem modulerne. Den eneste kommunikation mellem processer er HTTP-kald fra klienten gennem Traefik og nginx til backend samt databaseforbindelserne fra backend til PostgreSQL. 
+
+\subsubsection*{Load balancing og skalering}
+Traefik og Kubernetes' Services kan fordele trafikken mellem flere instanser af samme pod, men da hver proces kører med én replika, sker der i praksis ingen load balancing. Det er et bevidst valg ud fra projektets omfang, hvor systemet afvikles på én server med et begrænset antal brugere.\newline
+
+Én replika gør backend til et single point of failure. Ved udrulning af en ny version fjerner Kubernetes dog ikke den gamle pod, før den nye er klar, så systemet forbliver tilgængeligt under en opdatering. Et nedbrud af selve serveren vil derimod gøre hele systemet utilgængeligt.\newline
+
+Backend er udformet, så den i princippet kan skaleres vandret ved at øge antallet af replikaer, da al tilstand, bortset fra data protection-nøglerne og rate limiting-tællerne, ligger i databasen. To forhold skal dog løses, før det er muligt:
+
+\begin{itemize}
+\item \textbf{Databasemigrationer:} Migrationerne køres ved opstart og ville med flere replikaer køre samtidigt, så de skal flyttes til et separat Kubernetes-job.
+\item \textbf{Data Protection-nøgler:} Nøglerne, der signerer login-tokens, ligger kun i hukommelsen. Allerede med én replika logges alle brugere derfor ud ved hver udrulning, og med flere replikaer ville et token fra én pod blive afvist af en anden. Nøglerne skal derfor gemmes i databasen.
+\item \textbf{Rate limiting:} Tællerne ligger i hver pods hukommelse, så grænsen ville ganges med antallet af replikaer. De skal derfor flyttes til en fælles lagring.
+\end{itemize}
+
+\subsubsection*{Håndtering af samtidige requests}
+
+Backend afvikles af ASP.NET Core's webserver Kestrel, der betjener hver request med en tråd fra .NET's delte trådpulje~\cite{ASPNETDocumentation}. Da koden er asynkron hele vejen til databasedriveren, frigives tråden ved hvert \texttt{await} og kan betjene andre requests, mens databasen svarer. Et lille antal tråde kan dermed betjene mange samtidige brugere.
+
+Samtidige requests isoleres fra hinanden på følgende måder:
+
+\begin{itemize}
+    \item \textbf{Et DI-scope pr. request:} Hver request får sin egen \texttt{DbContext}, der er registreret som \textit{scoped}. Da en \texttt{DbContext} ikke er trådsikker, deles den derved aldrig mellem requests, heller ikke når frontend eksempelvis henter saldo og historik samtidigt.
+    \item \textbf{Forbindelsespulje:} Npgsql genbruger databaseforbindelser fra en pulje i stedet for at åbne en ny for hvert kald.
+    \item \textbf{Ingen baggrundsjobs:} Backend udfører kun arbejde ved en request, så samtidig adgang til data opstår udelukkende, når flere requests ankommer på samme tid. Det er disse situationer, mekanismerne i næste afsnit håndterer.
+\end{itemize}
+
+\subsubsection*{Beskyttelse af kritiske data}
+
+Når flere brugere tilgår de samme data samtidigt, kan der opstå fejl. Ved to samtidige overførsler fra samme konto kan begge læse saldoen, se at der er dækning og trække beløbet, så saldoen bruges to gange. PostgreSQL forhindrer ikke dette af sig selv, da standardisolationsniveauet \textit{Read Committed} kun viser data, som andre transaktioner allerede har gemt, og læsninger under Multiversion Concurrency Control (MVCC) ikke venter på skrivninger~\cite{PostgreSQLDocs}. Echo håndterer derfor samtidig adgang med mekanismerne i tabel~\ref{tab:samtidighed}, som alle virker i databasen, da en lås i backendens hukommelse kun gælder inden for én proces.
+
+\begin{table}[H]
+\label{tab:samtidighed}
+\centering
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\rowcolor{gray!50}
+Mekanisme & Anvendelse & Forhindrer \\
+\midrule
+Pessimistisk lås (\texttt{SELECT \dots\ FOR UPDATE}) & Payments: afsenderens konto låses, før dækningen tjekkes, når afsenderen er en bruger eller escrow. & At samme saldo bruges to gange ved samtidige overførsler (double spend). \\
+\rowcolor{gray!20}
+Idempotensnøgle med unikt indeks & Payments: hver overførsel har en nøgle afledt af hændelsen. & At et genforsøg eller to samtidige requests for samme hændelse giver mere end én overførsel. \\
+Unikt indeks på kontoejer & Payments: oprettelse af konti ved første overførsel. & At der oprettes to konti til samme bruger. \\
+\rowcolor{gray!20}
+\textit{Serializable}-transaktion & Tasks: bedømmelser og accept af ansøgninger. & At en beslutning træffes på en forældet tilstand. \\
+Unikke indeks & Tasks, Rewards og kategorier. & Dubletter ved samtidige oprettelser. \\
+\rowcolor{gray!20}
+Optimistisk låsning (\texttt{ConcurrencyStamp}) & Users: Identitys egne opdateringer (e-mailbekræftelse, logout). & At to samtidige Identity-opdateringer af samme bruger overskriver hinanden. \\
+\bottomrule
+\caption{Mekanismer til beskyttelse af data ved samtidig adgang.}
+\end{tabularx}
+\end{table}
+
+\paragraph{Låsning af konti.}
+Ledgeren er systemets mest kritiske data, da en fejl betyder, at kroner eller Karma Koins kan bruges to gange. Når en bruger- eller escrowkonto sender en overførsel, låses kontoen derfor, før det tjekkes, om der er dækning (pessimistisk låsning). Kommer der samtidig en anden overførsel fra samme konto, må den vente, til den første er færdig, og ser derefter den nye saldo. Systemets egne konti, fx kontoen der udsteder Karma Koins, låses ikke, da de altid står i minus og derfor ikke kan mangle dækning.
+
+\paragraph{Eftervisning af kontolåsen.}
+Da kontolåsen sikrer ledgerens konsistens og dermed er afgørende for Reliability, jf. tabel~\ref{tab:furps}, er dens effekt eftervist med et eksperiment. En Peer med 100 Karma Koins forsøger at indløse en reward til 100 Karma Koins med op til 100 samtidige requests, både med kontolåsen og med en version, hvor udelukkende låsen er slået fra. Resultaterne viser følgende:
+
+\begin{itemize}
+    \item \textbf{Uden lås:} Saldoen endte i minus i samtlige forsøg med to eller flere samtidige requests, og ved 100 requests blev op til 86 indløsninger godkendt for meget, jf. figur~\ref{fig:ds-overforbrug}.
+    \item \textbf{Med lås:} Præcis én indløsning blev godkendt i alle forsøg.
+    \item \textbf{Omkostning:} Låsen sænker gennemløbet, men kun når mange requests rammer samme konto samtidigt, hvilket i Echo kræver, at samme bruger indløser mange gange på én gang.
+\end{itemize}
+
+Målingerne er foretaget lokalt, så det er forholdet mellem versionerne og ikke de absolutte tal, der kan anvendes. Den fulde beskrivelse findes i Bilag $\rightarrow$ Process View.
+% TODO (Rene): Ret bilagshenvisningen til bilagets faktiske navn.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{IMG/BILAG/doublespendtest/fig2_for_mange_godkendt.png}
+    \caption{Indløsninger godkendt ud over den ene, saldoen dækkede, med og uden kontolås. Punkterne er gennemsnit over 30 gentagelser. X-aksen viser antallet af samtidige requests, og y-aksen viser, hvor mange indløsninger der blev godkendt for meget / double spends.}
+    \label{fig:ds-overforbrug}
+\end{figure}
+
+\paragraph{Idempotens.}
+Hver overførsel får en nøgle, der er afledt af den hændelse, der udløste den, fx belønningen af et bestemt bidrag. Nøglen er unik i databasen, så den samme hændelse højst kan give én overførsel. Sendes den samme request to gange, fx fordi et kald gentages efter en fejl, afvises den anden. Det gør det sikkert at gentage et kald. Det udnyttes, når et modul beder Payments om at betale: Betalingen gennemføres først, og modulet gemmer derefter sin egen ændring. Fejler gemningen, kan hele kaldet gentages, uden at der betales to gange. Beslutningen er dokumenteret i ADR 0004, jf. afsnit~\ref{sec:arkitektur}.
+% TODO: Ret label til arkitekturafsnittets faktiske label.
+
+\paragraph{Serializable-transaktioner.}
+Samme problem som ved saldoen opstår, hvis to ansøgere accepteres samtidigt til en opgave med én ledig plads, eller hvis samme bidrag bedømmes to gange. Disse handlinger afvikles derfor med isolationsniveauet \textit{Serializable}, hvor databasen afbryder den ene transaktion, og backend svarer 409 Conflict. Den fulde beskrivelse findes i Bilag $\rightarrow$ Process View.
+
+\subsubsection*{Opstartsrækkefølge}
+
+Backend afhænger af databasen, og starter den før PostgreSQL, fejler migrationen, og Kubernetes genstarter poden, indtil databasen svarer. Backendens readiness probe tjekker databaseforbindelsen, mens liveness proben kun tjekker, at processen svarer. En midlertidigt utilgængelig database stopper derfor blot trafikken til backend i stedet for at udløse en genstart.
+
+\begin{enumerate}
+    \item PostgreSQL starter som et StatefulSet med et persistent volume.
+    \item Backend starter og kører migrationerne for alle moduler, før den begynder at modtage requests.
+    \item Backendens readiness probe tjekker forbindelsen til databasen for alle modulernes \texttt{DbContext}. Først når den svarer OK, sendes der trafik til poden. Liveness proben tjekker udelukkende, at processen svarer.
+    \item Frontend er uafhængig af de øvrige processer og kan starte når som helst.
+\end{enumerate}
+
+%=============================================================
+% Deployment view
+% Kommunikationsprotokoller
+% REST - minimal API
+\subsection{Deployment View}
+\label{sec:deployment}
+Dette view beskriver hvilke fysiske noder Echo udrulles på, og hvilke protokoller noderne og de eksterne tjenester kommunikerer med. Processerne på serveren og deres samarbejde er beskrevet i Process View, og sikringen af forbindelserne er beskrevet i Security View. \\
+
+\begin{figure}[H]
+    \centering
+     \includegraphics[width=\textwidth]{IMG/BILAG/deployment.drawio.png}
+    \caption{Deployment diagram for Echo's forbindelser.}
+    \label{fig:deployment-diagram}
+\end{figure}
+% TODO (Rene): Indsæt et UML-deploymentdiagram med noderne Klient (browser) og Server (k3s med pods for Traefik, nginx, backend og PostgreSQL) samt de eksterne tjenester GitHub/GHCR, Let's Encrypt og Resend. Forbindelserne mærkes med protokollen fra tabel~\ref{tab:forbindelser}.
+Figur~\ref{fig:deployment-diagram} giver et samlet overblik over noderne og deres forbindelser, som uddybes i det følgende.
+
+\subsubsection*{Noder}
+Alle Echos processer på serversiden kører som pods i en k3s-klynge, der består af én node, dvs. én virtuel server. At hele systemet kører på én server, er valgt ud fra projektets omfang, og konsekvenserne for tilgængelighed og skalering er beskrevet Process View. Opsætningen af serveren er beskrevet i bilag $\rightarrow$ Driftsmiljø.\\
+
+Frontend-poden indeholder dog kun nginx, der leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. Selve applikationen afvikles derfor i brugerens browser, og brugerens enhed er dermed også en node i deploymentdiagrammet, selvom den ikke er en del af klyngen. \\
+
+Derudover afhænger systemet af fire eksterne tjenester. Tabel~\ref{tab:eksterne-tjenester} viser, hvad hver tjeneste anvendes til og hvad der sker, hvis den er utilgængelig.  
+
+\begin{table}[H]
+    \caption{Eksterne tjenester og konsekvensen af, at de er utilgængelige.}
+    \label{tab:eksterne-tjenester}
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Tjeneste} & \textbf{Anvendelse} & \textbf{Hvis tjenesten er utilgængelig} \\
+        \hline
+        one.com & Navneservere, der oversætter echo-au.dk til serverens IP-adresse. & Brugerne kan ikke slå echo-au.dk op, når et tidligere gemt opslag udløber efter højst 10 minutter. \\
+        \hline
+        \rowcolor{gray!20}
+        GitHub & Indeholder manifesterne i \texttt{echo-gitops} og container-images i GHCR. & Nye versioner kan ikke udrulles. Da klyngen henter et image ved hver opstart af en pod, kan en pod, der genstartes, heller ikke starte. \\
+        \hline
+        Let's Encrypt & Udsteder og fornyer TLS-certifikatet. & Ingen umiddelbar effekt, da certifikatet fornyes 30 dage før udløb. \\
+        \hline
+        \rowcolor{gray!20}
+        Resend & Sender bekræftelsesmails ved registrering. & Registreringen fejler, efter brugeren er oprettet. Da mailen ikke kan sendes igen, kan brugeren ikke bekræfte sin e-mail og dermed ikke logge ind. \\
+        \hline
+    \end{tabularx}
+\end{table}
+% TODO: Overvej at nævne manglende genafsendelse af bekræftelsesmail under Fremtidigt arbejde.
+For yderligere indblik i resend tjenesten henvises til Implementation/Development View.
+
+\subsubsection*{Kommunikation}
+Tabel~\ref{tab:forbindelser} viser systemets forbindelser. Alle forbindelser sendes med IP, og bortset fra DNS-opslag, der normalt anvender UDP, sendes de med TCP. Ovenpå anvendes udelukkende standardprotokoller som HTTP, HTTPS, SSH og PostgreSQL's egen protokol.
+
+\begin{table}[H]
+    \caption{Forbindelser mellem noder og eksterne tjenester.}
+    \label{tab:forbindelser}
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|l|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Fra} & \textbf{Til} & \textbf{Protokol} & \textbf{Formål} \\
+        \hline
+        Browser & one.com & DNS (port 53) & Opslag af serverens IP-adresse ud fra echo-au.dk. \\
+        \hline
+        \rowcolor{gray!20}
+        Browser & Traefik & HTTPS (port 443) & Hentning af Angular-applikationen og alle kald til API'et. HTTP på port 80 omdirigeres til HTTPS. \\
+        \hline
+        Traefik & nginx & HTTP (port 8080) & Videresendelse af al trafik til frontend. \\
+        \hline
+        \rowcolor{gray!20}
+        nginx & Backend & HTTP (port 8080) & Videresendelse af kald til \texttt{/api}. \\
+        \hline
+        Backend & PostgreSQL & PostgreSQL-protokol (port 5432) & Alle databaseforespørgsler. \\
+        \hline
+        \rowcolor{gray!20}
+        Backend & Resend & HTTPS & Afsendelse af bekræftelsesmails. \\
+        \hline
+        cert-manager & Let's Encrypt & ACME over HTTPS & Udstedelse og fornyelse af TLS-certifikatet. Ejerskab af domænet eftervises over HTTP på port 80. \\
+        \hline
+        \rowcolor{gray!20}
+        ArgoCD & GitHub & SSH & Læsning af manifesterne i \texttt{echo-gitops}. \\
+        \hline
+        k3s & GHCR & HTTPS & Hentning af container-images. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Systemet anvender ingen egenudviklede protokoller. Det, der er specifikt for Echo, er API'et mellem frontend og backend, hvor data udveksles som JSON over HTTP, og brugeren identificeres med et bearer token i \texttt{Authorization}-headeren. \\
+
+Trafikken krypteres kun mellem browseren og Traefik, hvor TLS afsluttes. Inde i klyngen sendes trafikken som ukrypteret HTTP. Det vurderes acceptabelt, da al trafik efter Traefik forbliver på den samme server og aldrig forlader den. Fordeles klyngen på flere servere, skal trafikken mellem dem også krypteres, fx med gensidig TLS.\\
+
+Da nginx videresender kald til \texttt{/api} til backend, henter browseren både applikationen og data fra samme domæne. Browseren behandler dermed ikke API-kaldene som kald til et andet domæne, og backend skal ikke tillade dem med CORS-headere. Samtidig er frontend den eneste tjeneste, Traefik sender trafik videre til, så backend kun kan nås gennem nginx, og databasen slet ikke kan nås udefra. Backend og database har kun interne adresser i klyngen (ClusterIP), og serverens firewall åbner kun for SSH, HTTP og HTTPS.
 
 \end{document}

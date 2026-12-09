@@ -1,48 +1,33 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Metode og proces}
 
-\subsection{Proces}
-
-Projektet er planlagt efter trappemodellen, hvor vejen fra udgangspunkt til mål opdeles i delmål, jf. figur~\ref{fig:trappemodel}. Delmålene fastlægges og evalueres på de ugentlige møder, mens Kanban-boardet styrer det løbende arbejde. Når et delmål viser sig urealistisk, revideres det og de efterfølgende trin, så målet fortsat er opnåeligt.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.6\textwidth]{IMG/trappmodel.drawio.png}
-    \caption{Trappemodellen anvendt i projektet.}
-    \label{fig:trappemodel}
-\end{figure}
-
-Den fulde beskrivelse af projektets proces, herunder udviklingsmodel, planlægning, mødestruktur, arbejdsfordeling og samarbejdsaftale, findes i Bilag $\rightarrow$ Procesbeskrivelse.
-% Husk at oprette individuelle pdf'er for alle proces bilag
-
 \subsection{Metoder}
 
-Nedenfor uddybes de metoder, der har haft betydning for projektets tekniske udformning, samt begrundelsen for valget af dem. Yderligere beskrivelse findes i Bilag $\rightarrow$ Procesbeskrivelse.
+Nedenfor uddybes de metoder, der har haft betydning for projektets tekniske udformning.
 
 \subsubsection{Accepttestspecifikation}
 
-Accepttestene er specificeret i Gherkin-syntaks. Gherkin beskriver testscenarier i naturligt sprog efter strukturen \textit{Given--When--Then}, hvor udgangssituationen, handlingen og det forventede resultat adskilles. Det gør scenarierne læsbare for både tekniske og ikke-tekniske personer, og de kan derfor anvendes til at afstemme forventningerne til en User Story før den implementeres. Udover dette er gruppen motiveret til at bruge Gherkin, da de har haft god erfaring med dette i tidligere projekter.\newline
-
-Scenarierne er udledt af User Stories i kravspecifikationen og fungerer som acceptkriterier for den enkelte User Story. Arbejdet med scenarierne har derved præciseret kravene yderligere, da hvert scenarie tvinger gruppen til at tage stilling til konkrete udgangssituationer og forventede resultater, herunder edge cases som utilstrækkelig saldo.
+Accepttestene er specificeret i Gherkin-syntaks, der beskriver testscenarier i naturligt sprog efter strukturen \textit{Given--When--Then}. Scenarierne er derved læsbare for både tekniske og ikke-tekniske personer og kan anvendes til at afstemme forventningerne til en User Story, før den implementeres. Hvert scenarie er udledt af en User Story og fungerer som dens acceptkriterium, hvilket har præciseret kravene, da der skal tages stilling til konkrete udgangssituationer og edge cases som utilstrækkelig saldo. Udover dette er gruppen motiveret til at bruge Gherkin, da de har haft god erfaring med dette i tidligere projekter.
 
 \subsubsection{Arkitektur og design}
 
-Arkitekturen dokumenteres med N+1-modellen, der er en udvidelse af Kruchtens 4+1-model. Modellen beskriver softwarearkitekturen fra flere perspektiver, der hver især adresserer en bestemt interessent eller problemstilling og danner en sammenhængende overgang fra arkitektur til kode. Dette er valgt grundet kendskab fra tidligere semestre og projekter.
+Arkitekturen dokumenteres med N+1-modellen \cite{gregersen2026}, der er en udvidelse af Kruchtens 4+1-model \cite{kruchten1995}. Modellen beskriver softwarearkitekturen fra flere perspektiver, der hver adresserer en bestemt interessent eller problemstilling. Modellen er valgt, da den anbefales i projektvejledningen, og fordi den er kendt fra tidligere semestre. Følgende views indgår:
 
 \paragraph{N+1.}
-Følgende views indgår i dokumentationen:
-
 \begin{description}
     \item[Logical View:] Applikationsmodeller, der beskriver, hvordan systemet er gået fra arkitekturens koncept til den reelle implementering.
-    \item[Process View:] Processer og tråde, deres ansvar og samarbejde samt allokeringen af de logiske elementer.
-    \item[Deployment View:] Den fysiske udrulning til noder, kommunikationsprotokoller og orkestrering i Kubernetes. % Eller hvad?
+    \item[Process View:] Processer og tråde, deres samarbejde og allokeringen af de logiske elementer.
+    \item[Deployment View:] Den fysiske udrulning til noder og kommunikationsprotokoller.
     \item[Data View:] Databaser, skemaer og dataflows i systemet.
-    \item[Security View:] Systemets sikkerhedsmekanismer, herunder autentifikation og autorisation.
-    \item[Implementation View:] Den reelle kildekode, dens organisering og de leverancer, der bygges fra den.
+    \item[Security View:] Sikkerhedsmekanismer, herunder autentifikation og autorisation.
+    \item[Implementation View:] Kildekodens organisering og de leverancer, der bygges fra den.
 \end{description}
 
+\paragraph{Modelleringsværktøjer.}
+Systemets modeller er udarbejdet i UML \cite{omg2017uml} med draw.io, da notationen er standardiseret og derfor kan læses entydigt af eksterne læsere. Til uformelle skitser og illustrationer, hvor en standardiseret notation ikke er nødvendig, er Excalidraw anvendt. 
+
 \paragraph{Systemmodellering.}
-Overgangen fra arkitektur til design er foretaget gennem applikationsmodellering. Fremgangsmåden har været iterativ og har fulgt følgende trin for hver User Story:
+Overgangen fra arkitektur til design er foretaget iterativt for hver User Story efter følgende trin:
 
 \begin{enumerate}
     \item De nødvendige klasser identificeres og placeres i et klassediagram uden metoder.
@@ -51,16 +36,14 @@ Overgangen fra arkitektur til design er foretaget gennem applikationsmodellering
     \item Klassediagrammet udfyldes, så det afspejler den reelle implementering.
 \end{enumerate}
 
-Trin 2 til 4 udarbejdes samtidigt med kodeudviklingen, indtil funktionaliteten består accepttesten, og applikationsmodellen stemmer overens med den leverede kode.
+Trin 2 til 4 gentages sideløbende med udviklingen, indtil funktionaliteten består accepttesten, og modellerne stemmer overens med koden.
 
 \paragraph{Architecture Decision Records.}
 Væsentlige arkitekturbeslutninger dokumenteres løbende som Architecture Decision Records (ADR). En ADR er et kort dokument, der beskriver én beslutning, begrundelsen for den og dens konsekvenser. Metoden er valgt, fordi flere gruppemedlemmer udvikler features parallelt, og beslutninger som eksempelvis opdelingen af backend i moduler påvirker hele kodebasen. ADR'erne gør det muligt at spore, hvorfor en løsning er valgt, og hvilke konsekvenser den har. Beslutningerne gennemgås i afsnittet Arkitektur.
 
 \subsubsection{Versionsstyring}
 
-Kodebasen versionsstyres i GitHub og er fordelt på tre repositories: et til backend, et til frontend og et GitOps-repository med systemets Kubernetes-konfiguration. Dette skyldes at alle gruppens medlemmer har rig erfaring med GitHub og ønsker at integrere projektet med GitHub actions. Derudover er GitHub støttet af en stor brugerbase, som gør fejlsøgning og research af andre kodebaser nemmere. \newline
-
-Al ny funktionalitet udvikles på separate feature-branches, og main-branchen er beskyttet af et GitHub Ruleset, der sikrer følgende:
+Kodebasen versionsstyres i GitHub og er fordelt på tre repositories: backend, frontend og et GitOps-repository med systemets Kubernetes-konfiguration. Al ny funktionalitet udvikles på feature-branches, og main er beskyttet af et versionsstyret GitHub Ruleset, der sikrer følgende: \newline
 
 \begin{itemize}
     \item Direkte commits til main er blokeret, og al kode integreres via en Pull Request.
@@ -72,9 +55,24 @@ Rulesettet er versionsstyret som en fil i repositoriet, så beskyttelsen af main
 
 \subsubsection{CI/CD}
 
-Continuous Integration er implementeret med GitHub Actions. Ved hver Pull Request og push til main bygges backend, og systemets unit- og integrationstests køres, mens frontend formatkontrolleres, bygges og unit-testes. Kombineret med rulesettet sikrer det, at kode, der ikke bygger eller ikke består testene, ikke kan integreres i main. Motivationen bag dette kommer af industristandard og et ønske om at vedligeholde en god proces.\newline
+Continuous Integration er implementeret med GitHub Actions, der ved hver Pull Request og push til main bygger og tester backend og frontend. Kombineret med rulesettet kan kode, der ikke bygger eller ikke består testene, derfor ikke integreres i main.\newline
 
+Udrulningen følger GitOps-princippet, hvor Git er den eneste kilde til, hvad der kører i produktion. Ved en release bygges et container-image, og pipelinen opdaterer image-referencen i GitOps-repositoriet, som ArgoCD automatisk synkroniserer til Kubernetes-klyngen. Manuelle ændringer i klyngen rulles tilbage, så hver ændring i produktionsmiljøet kan spores til et commit. Den konkrete udrulning beskrives i Deployment View.
 
-Udrulningen følger GitOps-princippet, hvor Git er den eneste kilde til, hvad der kører i produktion. Når der oprettes en release, bygges et container-image, og pipelinen opdaterer image-referencen i GitOps-repositoriet. ArgoCD overvåger dette repository og synkroniserer automatisk ændringerne til Kubernetes-klyngen. Manuelle ændringer i klyngen rulles tilbage, så den kørende konfiguration altid svarer til den, der ligger i Git. Hele udrulningen kan dermed genskabes fra Git, og hver ændring i produktionsmiljøet kan spores til et commit. Den konkrete udrulning beskrives i N+1-modellens Implementation View.
+\subsection{Proces}
+
+Projektet er gennemført af tre gruppemedlemmer fra uge 34 til uge 50 efter en hybrid udviklingsmodel. Da afleveringsfristen og semesterets milepæle ligger fast, er den overordnede tidsplan fastlagt i et Gantt-diagram, mens udviklingen er styret iterativt på et Kanban-board, fordi omfanget af de enkelte User Stories ikke kunne fastlægges fra start. Gruppens størrelse gjorde formelle roller overflødige, men gjorde samtidig hvert medlem ansvarligt for en større del af systemet, hvilket er imødegået med en samarbejdsaftale og krav om review af al kode.
+
+Inden for tidsplanen er arbejdet planlagt efter trappemodellen, hvor vejen til målet opdeles i delmål, jf. figur~\ref{fig:trappemodel}. Delmålene evalueres på de ugentlige møder, og viser et delmål sig urealistisk, revideres det sammen med de efterfølgende trin.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{IMG/trappmodel.drawio.png}
+    \caption{Trappemodellen anvendt i projektet.}
+    \label{fig:trappemodel}
+\end{figure}
+
+Den fulde beskrivelse af processen, herunder mødestruktur, arbejdsfordeling og samarbejdsaftale, findes i Bilag $\rightarrow$ Procesbeskrivelse.
+% Husk at oprette individuelle pdf'er for alle proces bilag
 
 \end{document}
