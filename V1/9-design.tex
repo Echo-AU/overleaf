@@ -10,20 +10,23 @@ Herunder beskrives de processer og tråde Echo består af i drift, hvordan de sa
 Echo kører på én server med k3s, hvor hver proces afvikles som en container i sin egen pod. Tabel~\ref{tab:processer} viser systemets processer.
 
 \begin{table}[H]
+\caption{Echos processer i drift.}
+\label{tab:processer}
 \centering
 \begin{tabularx}{\textwidth}{lXc}
 \toprule
+\rowcolor{gray!50}
 Proces & Ansvar & Instanser \\
 \midrule
 Traefik & Ingress og reverse proxy. Modtager al HTTPS-trafik på echo-au.dk, afslutter TLS og videresender trafikken til frontend. & 1 \\
+\rowcolor{gray!20}
 Frontend (nginx) & Leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. & 1 \\
 Backend (.NET, Kestrel) & Modulær monolit med modulerne Users, Tasks, Payments og Rewards i én proces. & 1 \\
+\rowcolor{gray!20}
 PostgreSQL & Én database med ét schema pr. modul. & 1 \\
 ArgoCD, cert-manager & Udrulning fra Git og udstedelse af TLS-certifikater. & -- \\
 \bottomrule
 \end{tabularx}
-\caption{Echos processer i drift.}
-\label{tab:processer}
 \end{table}
 
 Da backend er en modular monolit, kalder modulerne hinanden som almindelige metodekald gennem kontraktprojekter i samme proces, jf. ADR 0004. Der er derfor ingen kommunikation mellem processer i form af beskedkøer eller lignende mellem modulerne. Den eneste kommunikation mellem processer er HTTP-kald fra klienten gennem Traefik og nginx til backend samt databaseforbindelserne fra backend til PostgreSQL. 
@@ -60,21 +63,25 @@ Når flere brugere tilgår de samme data på samme tid, kan der opstå fejl. Et 
 PostgreSQL forhindrer ikke dette af sig selv. Databasen anvender Multiversion Concurrency Control (MVCC), hvor læsninger og skrivninger ikke venter på hinanden~\cite{PostgreSQLDocs}. PostgreSQL's standardisolationsniveau er \textit{Read Committed}, hvor en forespørgsel kun ser data, som andre transaktioner allerede har gemt. Begge overførsler kan derfor læse saldoen, før den anden har trukket beløbet. Echo håndterer i stedet samtidig adgang med mekanismerne i tabel~\ref{tab:samtidighed}. De virker alle i databasen og ikke i backendens hukommelse, da en lås i hukommelsen kun gælder inden for én proces.
 
 \begin{table}[H]
+\caption{Mekanismer til beskyttelse af data ved samtidig adgang.}
+\label{tab:samtidighed}
 \centering
 \begin{tabularx}{\textwidth}{lXX}
 \toprule
+\rowcolor{gray!50}
 Mekanisme & Anvendelse & Forhindrer \\
 \midrule
 Pessimistisk lås (\texttt{SELECT \dots\ FOR UPDATE}) & Payments: afsenderens konto låses, før dækningen tjekkes, når afsenderen er en bruger eller escrow. & At samme saldo bruges to gange ved samtidige overførsler (double spend). \\
+\rowcolor{gray!20}
 Idempotensnøgle med unikt indeks & Payments: hver overførsel har en nøgle afledt af hændelsen. & At et genforsøg eller to samtidige requests for samme hændelse giver mere end én overførsel. \\
 Unikt indeks på kontoejer & Payments: oprettelse af konti ved første overførsel. & At der oprettes to konti til samme bruger. \\
+\rowcolor{gray!20}
 \textit{Serializable}-transaktion & Tasks: bedømmelser og accept af ansøgninger. & At en beslutning træffes på en forældet tilstand. \\
 Unikke indeks & Tasks, Rewards og kategorier. & Dubletter ved samtidige oprettelser. \\
+\rowcolor{gray!20}
 Optimistisk låsning (\texttt{ConcurrencyStamp}) & Users: Identitys egne opdateringer (e-mailbekræftelse, logout). & At to samtidige Identity-opdateringer af samme bruger overskriver hinanden. \\
 \bottomrule
 \end{tabularx}
-\caption{Mekanismer til beskyttelse af data ved samtidig adgang.}
-\label{tab:samtidighed}
 \end{table}
 
 \paragraph{Låsning af konti.}
@@ -143,6 +150,8 @@ Frontend-poden indeholder dog kun nginx, der leverer Angular-applikationen som s
 Derudover afhænger systemet af fire eksterne tjenester. Tabel~\ref{tab:eksterne-tjenester} viser, hvad hver tjeneste anvendes til og hvad der sker, hvis den er utilgængelig.  
 
 \begin{table}[H]
+    \caption{Eksterne tjenester og konsekvensen af, at de er utilgængelige.}
+    \label{tab:eksterne-tjenester}
     \centering
     \begin{tabularx}{\textwidth}{|l|X|X|}
         \hline
@@ -160,8 +169,6 @@ Derudover afhænger systemet af fire eksterne tjenester. Tabel~\ref{tab:eksterne
         Resend & Sender bekræftelsesmails ved registrering. & Registreringen fejler, efter brugeren er oprettet. Da mailen ikke kan sendes igen, kan brugeren ikke bekræfte sin e-mail og dermed ikke logge ind. \\
         \hline
     \end{tabularx}
-    \caption{Eksterne tjenester og konsekvensen af, at de er utilgængelige.}
-    \label{tab:eksterne-tjenester}
 \end{table}
 % TODO: Overvej at nævne manglende genafsendelse af bekræftelsesmail under Fremtidigt arbejde.
 For yderligere indblik i resend tjenesten henvises til implementation view.
@@ -170,6 +177,8 @@ For yderligere indblik i resend tjenesten henvises til implementation view.
 Tabel~\ref{tab:forbindelser} viser systemets forbindelser. Alle forbindelser sendes med IP, og bortset fra DNS-opslag, der normalt anvender UDP, sendes de med TCP. Ovenpå anvendes udelukkende standardprotokoller som HTTP, HTTPS, SSH og PostgreSQL's egen protokol.
 
 \begin{table}[H]
+    \caption{Forbindelser mellem noder og eksterne tjenester.}
+    \label{tab:forbindelser}
     \centering
     \begin{tabularx}{\textwidth}{|l|l|l|X|}
         \hline
@@ -199,8 +208,6 @@ Tabel~\ref{tab:forbindelser} viser systemets forbindelser. Alle forbindelser sen
         k3s & GHCR & HTTPS & Hentning af container-images. \\
         \hline
     \end{tabularx}
-    \caption{Forbindelser mellem noder og eksterne tjenester.}
-    \label{tab:forbindelser}
 \end{table}
 
 Systemet anvender ingen egenudviklede protokoller. Det, der er specifikt for Echo, er API'et mellem frontend og backend, hvor data udveksles som JSON over HTTP, og brugeren identificeres med et bearer token i \texttt{Authorization}-headeren. \\
@@ -263,7 +270,10 @@ Brugere og adgangskoder håndteres af ASP.NET Core Identity~\cite{ms-identity}, 
 
 Løsningen er holdt op imod OWASP's Authentication Cheat Sheet~\cite{owasp_authentication}, og Tabel~\ref{tab:owasp-authentication} viser, hvilke relevante anbefalinger der er overholdt. De væsentligste afvigelser er manglende multifaktor-autentificering, krav til adgangskodens sammensætning frem for længde samt fejlbeskeder, der kan afsløre, om en email er registreret.
 
-\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{4.5cm}|X|r|}    \hline
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{4.5cm}|X|r|}
+    \caption{Echos autentificering sammenholdt med OWASP's Authentication Cheat Sheet}
+    \label{tab:owasp-authentication} \\
+    \hline
     \rowcolor{gray!50}
     \textbf{OWASP-anbefaling} & \textbf{Løsning i Echo} & \textbf{Status} \\
     \hline
@@ -275,8 +285,6 @@ Løsningen er holdt op imod OWASP's Authentication Cheat Sheet~\cite{owasp_authe
     \endhead
     \multicolumn{3}{r}{\textit{Fortsættes på næste side}} \\
     \endfoot
-    \caption{Echos autentificering sammenholdt med OWASP's Authentication Cheat Sheet}
-    \label{tab:owasp-authentication} \\
     \endlastfoot
     Sikker lagring af adgangskoder & PBKDF2-HMAC-SHA512 med salt via ASP.NET Core Identity; sammenligning i konstant tid & Overholdt \\
     \hline

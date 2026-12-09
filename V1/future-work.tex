@@ -19,28 +19,35 @@ Echo er udviklet som en MVP, og accepttesten viser, at kravene med prioritet MUS
     \textbf{Område} & \textbf{Nuværende status} & \textbf{Fremtidigt arbejde} \\
     \hline
     \endhead
-    \multicolumn{3}{|l|}{\cellcolor{gray!20}\textbf{Færdiggørelse af MVP}} \\
+    \rowcolor{gray!30}
+    \multicolumn{3}{|l|}{\textbf{Færdiggørelse af MVP}} \\
     \hline
     Profil (US-03) & Profilen kan ikke redigeres, og andre brugeres profiler kan ikke ses. US-03 er den eneste User Story under 80\,\% i accepttesten. & Redigerbar profil og offentlige profiler, så Peers og Organizations kan træffe et informeret valg om at interagere med hinanden. \\
     \hline
+    \rowcolor{gray!20}
     Omdømme ud fra bedømmelser & En Poster kan bedømme en Contributor (US-08), men bedømmelsen gemmes kun i Opgaver-modulet og opdaterer ikke Peerens samlede omdømme. & Opgaver leverer bedømmelserne til Users gennem en kontrakt eller en hændelse, så en Poster kan vælge mellem ansøgere ud fra deres omdømme. \\
     \hline
     Indløsning af rewards & Ændres prisen, mens en Peer bekræfter en indløsning, trækkes den nye pris. Et dobbeltklik giver to indløsninger. & Requestet indeholder den pris, Peeren har set, så en ændret pris afvises, og en idempotensnøgle fra klienten forhindrer dobbelte indløsninger, som ved udbetalinger. \\
     \hline
-    \multicolumn{3}{|l|}{\cellcolor{gray!20}\textbf{Administration}} \\
+    \rowcolor{gray!30}
+    \multicolumn{3}{|l|}{\textbf{Administration}} \\
     \hline
     Admin-oversigt & Admin kan kun oprette og slette kategorier gennem API'et og har ingen brugergrænseflade. Reward Partnere kan kun oprettes ved seeding. & En admin-oversigt, hvor Reward Partnere kan oprettes og deaktiveres uden en ny udrulning, og hvor opgaver og rewards, der overtræder retningslinjerne, kan fjernes. \\
     \hline
+    \rowcolor{gray!20}
     Udstedelse af Karma Koins & Der er intet loft over, hvor mange Karma Koins en Organization kan udstede (jf. afgrænsningen). & Admin-oversigten viser udstedelserne pr. Organization ud fra ledgeren, så misbrug bliver synligt. Et loft kan tilføjes uden at ændre eksisterende posteringer. \\
     \hline
-    \multicolumn{3}{|l|}{\cellcolor{gray!20}\textbf{Brugeroplevelse}} \\
+    \rowcolor{gray!30}
+    \multicolumn{3}{|l|}{\textbf{Brugeroplevelse}} \\
     \hline
     Mobilvisning (IFK2.3) & Kravet blev ikke opfyldt i accepttesten, da frontenden ikke er tilpasset smalle skærme. & Responsive komponenter, så navigation, lister og formularer tilpasser sig mobil. Det er vigtigt for Echo, da platformen ofte bruges på farten, fx når en indløsningskode vises ved kassen. \\
     \hline
-    \multicolumn{3}{|l|}{\cellcolor{gray!20}\textbf{Mod produktion}} \\
+    \rowcolor{gray!30}
+    \multicolumn{3}{|l|}{\textbf{Mod produktion}} \\
     \hline
     Rigtig betalingsudbyder (IFK1.8) & Betalinger er mocked. \texttt{FakePaymentProvider} implementerer \texttt{IPaymentProvider} og godkender alle kald, så en rigtig udbyder kan sættes ind uden at ændre ledgeren. & Understøtte asynkron bekræftelse fra udbyderen, fx via webhooks, så transaktioner først bogføres, når de er bekræftet. Kortregistrering (PCI DSS) og identitetsverifikation ved udbetalinger skal integreres i brugerflowet. \\
     \hline
+    \rowcolor{gray!20}
     Backup af database & % TODO (Rene): Beskriv nuværende status.
     & % TODO (Rene): Beskriv fremtidigt arbejde.
     \\

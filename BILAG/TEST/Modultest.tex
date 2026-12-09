@@ -7,23 +7,27 @@ En modultest (unit test) afprøver én enhed af koden, fx en domæneklasse eller
 Tabel~\ref{tab:testmiljoe} viser de værktøjer, testene er skrevet og afviklet med. Backend og frontend testes i hvert sit repository, men efter samme princip: testene ligger ved siden af koden og køres automatisk af en GitHub Actions-workflow ved hvert push og hver pull request mod \texttt{main}.
 
 \begin{table}[H]
+    \caption{Testmiljø i Echo.}
+    \label{tab:testmiljoe}
     \centering
     \small
     \begin{tabularx}{\textwidth}{l X}
         \toprule
+        \rowcolor{gray!50}
         \textbf{Værktøj} & \textbf{Anvendelse} \\
         \midrule
         xUnit v3 & Testframework for backenden (.NET 10). \texttt{[Fact]} for enkelttilfælde, \texttt{[Theory]} med \texttt{[InlineData]} for parametriserede tests. \\
+        \rowcolor{gray!20}
         Shouldly & Læsbare assertions, fx \texttt{result.ShouldBe(...)}. \\
         NSubstitute & Test doubles (mocks/stubs) af interfaces, så en handler kan testes uden service og database. \\
+        \rowcolor{gray!20}
         Microsoft.Testing CodeCoverage & Måler line- og branch-coverage ved \texttt{dotnet test --coverage}. \\
         ReportGenerator & Samler coverage-filerne (Cobertura) til en HTML-rapport. \\
+        \rowcolor{gray!20}
         Vitest + Angular TestBed & Testframework for frontenden (\texttt{ng test}). \texttt{HttpTestingController} erstatter backenden. \\
         GitHub Actions & Kører alle tests ved hvert push og hver pull request (regressionstest). \\
         \bottomrule
     \end{tabularx}
-    \caption{Testmiljø i Echo.}
-    \label{tab:testmiljoe}
 \end{table}
 
 \subsection{Testforudsætninger}
@@ -44,36 +48,49 @@ Tabel~\ref{tab:us-test} viser, hvilke testklasser der dækker hver User Story. K
     \caption{Testklasser pr. User Story. Endelserne \texttt{Tests} og \texttt{.component.spec.ts} er udeladt.}
     \label{tab:us-test} \\
     \toprule
+    \rowcolor{gray!50}
     \textbf{US} & \textbf{Modultest} & \textbf{Integrationstest} & \textbf{Frontend} \\
     \midrule
     \endfirsthead
     \toprule
+    \rowcolor{gray!50}
     \textbf{US} & \textbf{Modultest} & \textbf{Integrationstest} & \textbf{Frontend} \\
     \midrule
     \endhead
     \bottomrule
     \endfoot
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\color{blue}\textbf{Epic 1 -- Registrering og vedligeholdelse af konto}} \\
     US-01 & RegisterPeerHandler, RegisterOrganizationHandler, VerifyEmailHandler & RegisterPeer, RegisterOrganization, VerifyEmail, Role & register, verify-email \\
+    \rowcolor{gray!20}
     US-02 & LoginHandler, LogoutHandler, MeHandler & Login, Logout, Me, Seed & login, dev-login, shell \\
     US-03 & -- & -- & -- \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\color{red}\textbf{Epic 2 -- Opgaver}} \\
     US-04a & Task, TaskHandler, CreateTaskCategoryHandler & TaskEndpoint, TaskPersistence, TaskCategory & task.mapper, task-errors \\
+    \rowcolor{gray!20}
     US-04b & Task, TaskHandler & TaskEndpoint, PaymentsContract (escrow) & task.mapper, task-errors \\
     US-05 & GetTaskCategoriesHandler & TaskEndpoint (liste, ansøg) & find-tasks, task-search \\
+    \rowcolor{gray!20}
     US-06 & TaskApplication & TaskEndpoint (træk tilbage, forlad) & find-tasks \\
     US-07 & TaskApplication, Contribution & TaskEndpoint (accepter, afvis, start) & -- \\
+    \rowcolor{gray!20}
     US-08 & Contribution & TaskEndpoint (bedøm, afslut) & -- \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\color{green!60!black}\textbf{Epic 3 -- Transaktioner}} \\
     US-09 & Transaction, Money, Account & TaskEndpoint, PaymentsContract, LedgerService, LedgerPersistence & -- \\
+    \rowcolor{gray!20}
     US-10 & Transaction, Money & TaskEndpoint (escrow), PaymentsContract & -- \\
     US-11 & -- & PaymentEndpoint & balance \\
+    \rowcolor{gray!20}
     US-12 & Money & PaymentEndpoint, LedgerService & -- \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\color{yellow!60!black}\textbf{Epic 4 -- Belønninger}} \\
     US-13 & -- & CreateReward, EditReward, WithdrawReward, RewardCategory, RedemptionStats & my-rewards \\
+    \rowcolor{gray!20}
     US-14 & -- & RedeemReward, MyRedemptions, LedgerService & rewards, redeemed-rewards \\
 \end{xltabular}
 \normalsize
@@ -141,26 +158,33 @@ Tabel~\ref{tab:coverage} viser coverage-rapporten for backenden, genereret af CI
 
 % TODO: Kør testene igen før aflevering og opdater tallene og datoen.
 \begin{table}[H]
+    \caption{Coverage for backenden (modul- og integrationstest samlet).}
+    \label{tab:coverage}
     \centering
     \begin{tabular}{l r}
         \toprule
+        \rowcolor{gray!50}
         \textbf{Assembly} & \textbf{Line coverage} \\
         \midrule
         EchoBackend (host) & 94,8\,\% \\
+        \rowcolor{gray!20}
         Modules.Users & 91,1\,\% \\
         Modules.Tasks & 96,2\,\% \\
+        \rowcolor{gray!20}
         Modules.Payments & 97,8\,\% \\
         Modules.Payments.Contracts & 100\,\% \\
+        \rowcolor{gray!20}
         Modules.Rewards & 97,9\,\% \\
         Shared & 100\,\% \\
         \midrule
+        \rowcolor{gray!30}
         \textbf{Samlet line coverage} & \textbf{96,0\,\%} (2694/2805) \\
+        \rowcolor{gray!30}
         \textbf{Samlet branch coverage} & \textbf{84,7\,\%} (535/631) \\
+        \rowcolor{gray!30}
         \textbf{Samlet method coverage} & \textbf{98,3\,\%} (526/535) \\
         \bottomrule
     \end{tabular}
-    \caption{Coverage for backenden (modul- og integrationstest samlet).}
-    \label{tab:coverage}
 \end{table}
 
 Coverage-tallene viser, at stort set al backendkode afvikles af mindst én test. Branch coverage ligger lavere end line coverage, da ikke alle grene i fx validering, konfiguration og fejlhåndtering afvikles. Rapporten viser præcist hvilke grene, og bruges til at vurdere, om de udækkede grene er kritiske. Høj coverage er dog ikke i sig selv et bevis for korrekthed: den viser kun, at koden er afviklet, ikke at resultatet er kontrolleret. Derfor er det kombinationen med black-box-testene, hvor hvert testtilfælde er udledt af et acceptkriterium, der giver sikkerhed for, at User Stories er opfyldt.

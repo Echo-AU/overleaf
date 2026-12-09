@@ -15,31 +15,38 @@ De ikke-funktionelle krav betyder desuden, at databasen skal kunne understøtte 
 For at analysere databasekandidaterne er der opstillet kriterier, som vægter datakonsistens og relationel modellering højt, fordi disse områder er centrale for Echo.
 
 \begin{table}[H]
+    \caption{Vurderingskriterier for valg af database}
+    \label{tab:database-kriterier}
     \centering
     \renewcommand{\arraystretch}{1.25}
     \begin{tabularx}{\textwidth}{|X|c|X|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Kriterie} & \textbf{Vægt} & \textbf{Relevans for Echo} \\
         \hline
         Egnethed til projektet & 20\% & Databasen skal passe til brugere, opgaver, betaling, rewards, transaktioner og ratings. \\
         \hline
+        \rowcolor{gray!20}
         Maintainability & 10\% & Datamodellen skal være overskuelig, dokumenterbar og nem at videreudvikle. \\
         \hline
         Performance & 5\% & Forespørgsler skal kunne understøtte hurtige API-svar under normale forhold. \\
         \hline
+        \rowcolor{gray!20}
         Kompetencer i gruppen & 10\% & Valget skal tage højde for gruppens erfaring med databaserne. \\
         \hline
         Ecosystem/tooling & 5\% & Databasen bør have gode værktøjer til migrations, hosting, administration og ORM-integration. \\
         \hline
+        \rowcolor{gray!20}
         Fremtidig skalerbarhed & 5\% & Databasen skal kunne håndtere vækst i brugere, opgaver og transaktioner. \\
         \hline
         Relationel integritet og transaktioner & 15\% & Saldo, opgavestatus, betalinger og reward-indløsning kræver stærk konsistens. \\
         \hline
+        \rowcolor{gray!20}
         Datamodel-fit til Echo & 10\% & Echos data består af mange relationer mellem brugere, roller, opgaver og transaktioner. \\
         \hline
         Søgning, filtrering og query-fleksibilitet & 5\% & Brugere skal kunne finde opgaver, rewards, transaktioner og ratings effektivt. \\
         \hline
+        \rowcolor{gray!20}
         Auditability og historik & 10\% & Transaktioner og saldoændringer skal kunne spores og forklares. \\
         \hline
         Drift og cloud-understøttelse & 5\% & Databasen skal være let at køre lokalt og deploye i en realistisk cloud-løsning. \\
@@ -48,8 +55,6 @@ For at analysere databasekandidaterne er der opstillet kriterier, som vægter da
         \textbf{Total} & \textbf{100\%} & \\
         \hline
     \end{tabularx}
-    \caption{Vurderingskriterier for valg af database}
-    \label{tab:database-kriterier}
 \end{table}
 
 \subsection{Vurdering}
@@ -112,31 +117,38 @@ Alle tre databaser kan køres lokalt via officielle Docker-images og tilbydes so
 Scoringen er baseret på en skala fra 1 til 10, hvor 10 er bedst. Den vægtede score er beregnet ud fra kriteriets vægt.
 
 \begin{table}[H]
+    \caption{Scoring af databasekandidater}
+    \label{tab:database-scoring}
     \centering
     \renewcommand{\arraystretch}{1.2}
     \begin{tabularx}{\textwidth}{|X|c|c|c|c|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Kriterie} & \textbf{Vægt} & \textbf{PostgreSQL} & \textbf{MySQL} & \textbf{MongoDB} \\
         \hline
         Egnethed til projektet & 20\% & 10 & 8 & 5 \\
         \hline
+        \rowcolor{gray!20}
         Maintainability & 10\% & 9 & 8 & 6 \\
         \hline
         Performance & 5\% & 8 & 8 & 8 \\
         \hline
+        \rowcolor{gray!20}
         Kompetencer i gruppen & 10\% & 6 & 4 & 3 \\
         \hline
         Ecosystem/tooling & 5\% & 9 & 9 & 8 \\
         \hline
+        \rowcolor{gray!20}
         Fremtidig skalerbarhed & 5\% & 8 & 8 & 9 \\
         \hline
         Relationel integritet og transaktioner & 15\% & 10 & 9 & 5 \\
         \hline
+        \rowcolor{gray!20}
         Datamodel-fit til Echo & 10\% & 10 & 8 & 6 \\
         \hline
         Søgning, filtrering og query-fleksibilitet & 5\% & 9 & 7 & 6 \\
         \hline
+        \rowcolor{gray!20}
         Auditability og historik & 10\% & 10 & 8 & 5 \\
         \hline
         Drift og cloud-understøttelse & 5\% & 8 & 8 & 8 \\
@@ -145,8 +157,6 @@ Scoringen er baseret på en skala fra 1 til 10, hvor 10 er bedst. Den vægtede s
         \textbf{Vægtet score} & \textbf{100\%} & \textbf{9,10} & \textbf{7,75} & \textbf{5,70} \\
         \hline
     \end{tabularx}
-    \caption{Scoring af databasekandidater}
-    \label{tab:database-scoring}
 \end{table}
 
 \subsection{Beslutning}

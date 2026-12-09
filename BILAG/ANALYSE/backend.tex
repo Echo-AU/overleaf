@@ -15,39 +15,44 @@ Derudover skal backenden kunne leve op til de ikke-funktionelle krav om API-resp
 For at analysere backend-teknologierne er der opstillet kriterier, som tager udgangspunkt i Echos funktionelle og ikke-funktionelle krav.
 
 \begin{table}[H]
+    \caption{Vurderingskriterier for valg af backend-teknologi}
+    \label{tab:backend-kriterier}
     \centering
     \renewcommand{\arraystretch}{1.25}
     \begin{tabularx}{\textwidth}{|X|c|X|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Kriterie} & \textbf{Vægt} & \textbf{Relevans for Echo} \\
         \hline
         Egnethed til projektet & 20\% & Teknologien skal passe til en API-backend med roller, opgaver, betaling, rewards og ratings. \\
         \hline
+        \rowcolor{gray!20}
         Maintainability & 10\% & Backenden skal kunne opdeles i services/moduler med klar forretningslogik og testbar struktur. \\
         \hline
         Performance & 5\% & API-kald bør kunne besvares inden for 500 ms under normale forhold. \\
         \hline
+        \rowcolor{gray!20}
         Kompetencer i gruppen & 10\% & Valget skal afspejle gruppens erfaring med C\#, Go og Node.js. \\
         \hline
         Ecosystem/tooling & 5\% & Teknologien bør have gode værktøjer til API'er, ORM, test, logging, dokumentation og deployment. \\
         \hline
+        \rowcolor{gray!20}
         Fremtidig skalerbarhed & 5\% & Backenden skal kunne vokse med flere brugere, services og integrationer. \\
         \hline
         Authentication, authorization og sikkerhed & 15\% & Rollebaseret adgangskontrol, JWT og sikker håndtering af brugerdata er centrale krav. \\
         \hline
+        \rowcolor{gray!20}
         Database- og transaktionsunderstøttelse & 15\% & Opgaver, saldo, betaling og Karma Koins kræver stabile databaseoperationer og transaktioner. \\
         \hline
         API-dokumentation og testbarhed & 10\% & Projektet kræver dokumenterede API'er og høj backend-testdækning. \\
         \hline
+        \rowcolor{gray!20}
         Asynkrone processer og baggrundsjobs & 5\% & Email, notifikationer og eventuelle betalinger kan kræve asynkron behandling. \\
         \hline
         \rowcolor{gray!30}
         \textbf{Total} & \textbf{100\%} & \\
         \hline
     \end{tabularx}
-    \caption{Vurderingskriterier for valg af backend-teknologi}
-    \label{tab:backend-kriterier}
 \end{table}
 
 \subsection{Vurdering}
@@ -105,39 +110,44 @@ Echo har behov for baggrundsopgaver som afsendelse af emails, notifikationer og 
 Scoringen er baseret på en skala fra 1 til 10, hvor 10 er bedst. Den vægtede score er beregnet ud fra kriteriets vægt.
 
 \begin{table}[H]
+    \caption{Scoring af backend-kandidater}
+    \label{tab:backend-scoring}
     \centering
     \renewcommand{\arraystretch}{1.2}
     \begin{tabularx}{\textwidth}{|X|c|c|c|c|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Kriterie} & \textbf{Vægt} & \textbf{ASP.NET Core} & \textbf{Go} & \textbf{Node.js} \\
         \hline
         Egnethed til projektet & 20\% & 9 & 7 & 8 \\
         \hline
+        \rowcolor{gray!20}
         Maintainability & 10\% & 9 & 7 & 6 \\
         \hline
         Performance & 5\% & 9 & 10 & 7 \\
         \hline
+        \rowcolor{gray!20}
         Kompetencer i gruppen & 10\% & 8 & 4 & 5 \\
         \hline
         Ecosystem/tooling & 5\% & 9 & 8 & 9 \\
         \hline
+        \rowcolor{gray!20}
         Fremtidig skalerbarhed & 5\% & 8 & 9 & 8 \\
         \hline
         Authentication, authorization og sikkerhed & 15\% & 9 & 6 & 7 \\
         \hline
+        \rowcolor{gray!20}
         Database- og transaktionsunderstøttelse & 15\% & 9 & 7 & 7 \\
         \hline
         API-dokumentation og testbarhed & 10\% & 9 & 7 & 7 \\
         \hline
+        \rowcolor{gray!20}
         Asynkrone processer og baggrundsjobs & 5\% & 9 & 9 & 8 \\
         \hline
         \rowcolor{gray!30}
         \textbf{Vægtet score} & \textbf{100\%} & \textbf{8,85} & \textbf{6,95} & \textbf{7,10} \\
         \hline
     \end{tabularx}
-    \caption{Scoring af backend-kandidater}
-    \label{tab:backend-scoring}
 \end{table}
 
 \subsection{Beslutning}

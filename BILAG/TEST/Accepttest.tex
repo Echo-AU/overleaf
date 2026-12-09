@@ -74,166 +74,234 @@ Tabel~\ref{tab:accept-scenarier} viser resultatet for hvert scenarie i accepttes
     \caption{Resultat af accepttesten pr. scenarie.}
     \label{tab:accept-scenarier} \\
     \toprule
+    \rowcolor{gray!50}
     \textbf{Nr.} & \textbf{Scenarie} & \textbf{Resultat} & \textbf{Bemærkning} \\
     \midrule
     \endfirsthead
     \toprule
+    \rowcolor{gray!50}
     \textbf{Nr.} & \textbf{Scenarie} & \textbf{Resultat} & \textbf{Bemærkning} \\
     \midrule
     \endhead
     \bottomrule
     \endfoot
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-01 -- Kontoregistrering}} \\
     \midrule
     1 & Kontoregistrering -- e-mail er allerede i brug & Bestået &  \\
+    \rowcolor{gray!20}
     2 & Kontoregistrering -- ugyldigt e-mail format & Bestået &  \\
     3 & Kontoregistrering -- adgangskode opfylder ikke kravene & Bestået &  \\
+    \rowcolor{gray!20}
     4 & Kontoregistrering -- tomme felter & Bestået &  \\
     5 & Kontoregistrering -- adgangskoderne matcher ikke & Bestået &  \\
+    \rowcolor{gray!20}
     6 & Kontoregistrering -- ugyldigt CVR-nummer & Bestået &  \\
     7 & Kontoregistrering -- succesfuld oprettelse som Peer & Bestået &  \\
+    \rowcolor{gray!20}
     8 & Kontoregistrering -- succesfuld oprettelse som Organization & Bestået &  \\
     9 & Kontoregistrering -- e-mailverifikation efter oprettelse & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-02 -- Log ind og log ud}} \\
     \midrule
     10 & Log ind -- succesfuld log ind & Bestået &  \\
+    \rowcolor{gray!20}
     11 & Log ind -- e-mail er ikke verificeret & Bestået &  \\
     12 & Log ind -- verificeringslink er udløbet & Bestået &  \\
+    \rowcolor{gray!20}
     13 & Log ind -- nulstil adgangskode & Ikke bestået & Ikke implementeret. Funktionen findes ikke. \\
     14 & Log ud -- succesfuld log ud & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-03 -- Vedligehold profil}} \\
     \midrule
     15 & Vedligehold profil -- upload profilbillede & Ikke bestået & Ikke implementeret. Et profilbillede kan ikke tilføjes. \\
+    \rowcolor{gray!20}
     16 & Vedligehold profil -- opdater navn & Bestået &  \\
     17 & Vedligehold profil -- indsæt bio & Bestået &  \\
+    \rowcolor{gray!20}
     18 & Vedligehold profil -- indsæt link & Bestået &  \\
     19 & Vedligehold profil -- ugyldigt profilbillede & Ikke bestået & Ikke implementeret. Følger af scenarie 15. Begge eksempler fejler. \\
+    \rowcolor{gray!20}
     20 & Vedligehold profil -- bio overskrider tegngrænse & Bestået &  \\
     21 & Vedligehold profil -- ugyldigt link & Bestået &  \\
+    \rowcolor{gray!20}
     22 & Vedligehold profil -- navn er påkrævet & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-04a -- Opret og publicer organisationsopgave}} \\
     \midrule
     23 & Opret aktivitet -- succesfuld oprettelse som kladde & Bestået &  \\
+    \rowcolor{gray!20}
     24 & Opret aktivitet -- påkrævet felt mangler & Bestået &  \\
     25 & Opret aktivitet -- ugyldig Karma Koin-belønning & Bestået &  \\
+    \rowcolor{gray!20}
     26 & Opret aktivitet -- maks. antal deltagere kan ikke komme under 1 & Bestået &  \\
     27 & Opret aktivitet -- dato ligger i fortiden & Ikke bestået & Ikke implementeret. En aktivitet kan oprettes med en dato i fortiden. \\
+    \rowcolor{gray!20}
     28 & Publicer aktivitet -- succesfuld offentliggørelse & Bestået &  \\
     29 & Publicer aktivitet -- en publiceret opgave kan ikke publiceres igen & Bestået &  \\
+    \rowcolor{gray!20}
     30 & Publicer aktivitet -- maks. antal deltagere er låst efter publicering & Bestået &  \\
     31 & Slet kladde -- en kladde kan slettes før publicering & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-04b -- Opret og publicer peer-opgave}} \\
     \midrule
     32 & Opret peer-opgave -- succesfuld oprettelse som kladde & Bestået &  \\
+    \rowcolor{gray!20}
     33 & Opret peer-opgave -- belønning uden for det tilladte interval & Bestået &  \\
     34 & Opret peer-opgave -- påkrævet felt mangler & Bestået &  \\
+    \rowcolor{gray!20}
     35 & Publicer peer-opgave -- belønningen reserveres i escrow & Bestået &  \\
     36 & Publicer peer-opgave -- betalingen bliver afvist & Bestået &  \\
+    \rowcolor{gray!20}
     37 & Annuller peer-opgave -- reserveret beløb bliver refunderet & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-05 -- Gennemse og ansøg til opgaver}} \\
     \midrule
     38 & Gennemse opgaver -- kun andres åbne opgaver vises & Bestået &  \\
+    \rowcolor{gray!20}
     39 & Gennemse opgaver -- søgning & Bestået &  \\
     40 & Gennemse opgaver -- søgning uden resultater & Bestået &  \\
+    \rowcolor{gray!20}
     41 & Ansøg til opgave -- succesfuld ansøgning & Bestået &  \\
     42 & Ansøg til opgave -- har allerede ansøgt & Bestået &  \\
+    \rowcolor{gray!20}
     43 & Ansøg til opgave -- opgaven er allerede startet & Bestået &  \\
     44 & Ansøg til opgave -- egen opgave & Bestået &  \\
+    \rowcolor{gray!20}
     45 & Ansøg til opgave -- med en motiveret besked & Ikke bestået & Ikke implementeret. En ansøgning kan ikke indeholde en besked. \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-06 -- Træk ansøgning tilbage}} \\
     \midrule
     46 & Træk ansøgning tilbage -- afventende ansøgning & Bestået &  \\
+    \rowcolor{gray!20}
     47 & Træk ansøgning tilbage -- fortryd i dialogen & Bestået &  \\
     48 & Forlad opgave -- accepteret deltager trækker sig & Bestået &  \\
+    \rowcolor{gray!20}
     49 & Træk ansøgning tilbage -- opgaven er afsluttet & Bestået &  \\
     50 & Træk ansøgning tilbage -- ansøg igen efter tilbagetrækning & Bestået &  \\
+    \rowcolor{gray!20}
     51 & Forlad opgave -- sidste deltager forlader en startet opgave & Ikke bestået & Fejl. Opgaven skifter tilbage til status ikke startet. \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-07 -- Accepter ansøgning til opgave (Organization- og Peer-opgave)}} \\
     \midrule
     52 & Gennemgå ansøgninger -- oversigt (Organization-opgave) & Bestået &  \\
+    \rowcolor{gray!20}
     53 & Gennemgå ansøgninger -- oversigt (Peer-opgave) & Bestået &  \\
     54 & Accepter ansøgning -- succesfuld & Bestået &  \\
+    \rowcolor{gray!20}
     55 & Accepter ansøgning -- opgaven er fuld (Organization-opgave) & Bestået &  \\
     56 & Afvis ansøgning & Bestået &  \\
+    \rowcolor{gray!20}
     57 & Accepter ansøgning -- en afgjort ansøgning kan ikke accepteres igen & Bestået &  \\
     58 & Accepter ansøgning -- kun Poster kan acceptere & Bestået &  \\
+    \rowcolor{gray!20}
     59 & Accepter ansøgning -- plads bliver ledig, når en deltager forlader opgaven & Bestået &  \\
     60 & Start opgave -- uden valgte deltagere & Bestået &  \\
+    \rowcolor{gray!20}
     61 & Start opgave -- med valgte deltagere & Bestået &  \\
     62 & Opgaven bliver fuld -- resterende ansøgninger afvises automatisk (Organization-opgave) & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-08 -- Bedøm deltagere ved afslutning af opgave}} \\
     \midrule
     63 & Afslut opgave -- alle deltagere bedømmes og opgaven afsluttes & Bestået &  \\
+    \rowcolor{gray!20}
     64 & Afslut opgave -- afbryd bedømmelsen undervejs & Bestået &  \\
     65 & Afslut peer-opgave -- belønning udbetales og ubrugte pladser refunderes & Bestået &  \\
+    \rowcolor{gray!20}
     66 & Bedøm deltager -- opgaven er ikke startet & Bestået &  \\
     67 & Bedøm deltager -- en deltager kan kun bedømmes én gang & Bestået &  \\
+    \rowcolor{gray!20}
     68 & Bedøm deltager -- ugyldig score & Bestået &  \\
     69 & Bedøm deltager -- bedømmelsen vises på deltagerens profil & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-09 -- Belønning med Karma Koins for godkendte bidrag}} \\
     \midrule
     70 & Belønning med Karma Koins -- afslut og beløn & Bestået &  \\
+    \rowcolor{gray!20}
     71 & Belønning med Karma Koins -- et bidrag belønnes kun én gang & Bestået &  \\
     72 & Belønning med Karma Koins -- aktiviteten er ikke startet & Bestået &  \\
+    \rowcolor{gray!20}
     73 & Belønning med Karma Koins -- Organizationen betaler ikke selv & Bestået &  \\
     74 & Belønning med Karma Koins -- belønningen vises hos Contributoren & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-10 -- Betaling med kroner for godkendte bidrag}} \\
     \midrule
     75 & Betaling for opgave -- beløbet reserveres ved publicering & Bestået &  \\
+    \rowcolor{gray!20}
     76 & Betaling for opgave -- afslut og betal & Bestået &  \\
     77 & Betaling for opgave -- et bidrag betales kun én gang & Bestået &  \\
+    \rowcolor{gray!20}
     78 & Betaling for opgave -- beløbet føres tilbage ved annullering & Bestået &  \\
     79 & Betaling for opgave -- opgaven er ikke startet & Bestået &  \\
+    \rowcolor{gray!20}
     80 & Betaling for opgave -- tilbageførslerne vises hos Requesteren & Bestået &  \\
     81 & Betaling for opgave -- betalingerne vises hos Contributoren & Bestået &  \\
+    \rowcolor{gray!20}
     82 & Betaling for opgave -- kun det manglende beløb trækkes på kortet & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-11 -- Gennemse saldo \& transaktionshistorik}} \\
     \midrule
     83 & Gennemse saldo \& historik -- se saldo og transaktioner & Bestået &  \\
+    \rowcolor{gray!20}
     84 & Gennemse saldo \& historik -- filtrér på \textless{}valuta\textgreater{} & Bestået &  \\
     85 & Gennemse saldo \& historik -- sortér efter dato & Bestået &  \\
+    \rowcolor{gray!20}
     86 & Gennemse saldo \& historik -- kun Karma Koins som Reward Partner & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-12 -- Udbetaling til bankkonto}} \\
     \midrule
     87 & Udbetaling -- succesfuld udbetaling & Bestået &  \\
+    \rowcolor{gray!20}
     88 & Udbetaling -- ugyldigt beløb \textless{}beløb\textgreater{} & Bestået &  \\
     89 & Udbetaling -- udbetales kun én gang & Bestået &  \\
+    \rowcolor{gray!20}
     90 & Udbetaling -- gyldig grænseværdi \textless{}beløb\textgreater{} & Bestået &  \\
     91 & Udbetaling -- ingen kroner at udbetale & Bestået &  \\
+    \rowcolor{gray!20}
     92 & Udbetaling -- ikke muligt som \textless{}rolle\textgreater{} & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-13 -- Opret rewards}} \\
     \midrule
     93 & Opret reward -- succesfuld oprettelse & Bestået &  \\
+    \rowcolor{gray!20}
     94 & Opret reward -- påkrævet felt mangler & Bestået &  \\
     95 & Opret reward -- ugyldig pris & Bestået &  \\
+    \rowcolor{gray!20}
     96 & Opret reward -- rediger en reward & Bestået &  \\
     97 & Opret reward -- rediger med ugyldig pris & Bestået &  \\
+    \rowcolor{gray!20}
     98 & Opret reward -- slet en reward & Bestået &  \\
     99 & Opret reward -- se antal indløsninger & Bestået &  \\
+    \rowcolor{gray!20}
     100 & Opret reward -- ingen indløsninger endnu & Bestået &  \\
     \midrule
+    \rowcolor{gray!30}
     \multicolumn{4}{l}{\textbf{US-14 -- Indløs rewards}} \\
     \midrule
     101 & Indløs reward -- succesfuld indløsning & Bestået &  \\
+    \rowcolor{gray!20}
     102 & Indløs reward -- for få Karma Koins & Bestået &  \\
     103 & Indløs reward -- annullér indløsningen & Bestået &  \\
+    \rowcolor{gray!20}
     104 & Indløs reward -- rewarden er slettet imens & Bestået &  \\
     105 & Indløs reward -- rewardens pris er ændret imens & Ikke bestået & Delvist implementeret. Den nye pris anvendes uden advarsel. \\
+    \rowcolor{gray!20}
     106 & Indløs reward -- find koden igen & Bestået &  \\
     107 & Indløs reward -- ingen indløsninger endnu & Bestået &  \\
+    \rowcolor{gray!20}
     108 & Indløs reward -- indløsningen vises i historikken & Bestået &  \\
 \end{xltabular}
 \normalsize

@@ -10,6 +10,8 @@ Dette bilag dokumenterer, hvordan Echo er sat i drift på echo-au.dk. Det uddybe
 \textbf{Hvorfor ikke universitetets klynge.} Under udviklingen kørte Echo i en virtuel klynge (vcluster) på universitetets k3s-platform. Platformens indgang har en privat IP-adresse og kan kun nås fra universitetets netværk eller VPN, og universitetets proxy router kun adresser under projektplatformens eget domæne ind til klyngerne. Et eget domæne kan derfor ikke blot pege på klyngen. Tabel~\ref{tab:bilag-driftsloesninger} viser de overvejede løsninger.
 
 \begin{table}[H]
+    \caption{Overvejede løsninger for offentlig adgang til Echo.}
+    \label{tab:bilag-driftsloesninger}
     \centering
     \begin{tabularx}{\textwidth}{|l|X|l|}
         \hline
@@ -27,8 +29,6 @@ Dette bilag dokumenterer, hvordan Echo er sat i drift på echo-au.dk. Det uddybe
         Egen virtuel server & Fuld kontrol og intet ansvar over for universitetets netværk, men koster penge, og gruppen står selv for drift og sikkerhed. & \textbf{Valgt} \\
         \hline
     \end{tabularx}
-    \caption{Overvejede løsninger for offentlig adgang til Echo.}
-    \label{tab:bilag-driftsloesninger}
 \end{table}
 
 \textbf{Valg af udbyder og størrelse.} Azure for Students blev undersøgt først, da det giver gratis kredit. Studieabonnementet var dog begrænset til få regioner uden de billige maskintyper, og den billigste maskine med 2 vCPU og 4 GB RAM ville opbruge kreditten på omkring en måned, dvs. før eksamen. Hetzner Cloud blev valgt, da udbyderen har datacentre i EU, afregner pr. time med et månedligt loft, og serveren kan slettes efter eksamen. Hukommelsesbehovet blev estimeret til 1,5--2 GB, hvoraf k3s og ArgoCD alene udgør omkring 1--1,3 GB. Der blev derfor valgt en server med 2 vCPU, 4 GB RAM og 80 GB disk (CPX22), da den mindre plan med 2 GB kun ville have plads, hvis ArgoCD og dermed GitOps blev fravalgt.
@@ -38,6 +38,8 @@ Dette bilag dokumenterer, hvordan Echo er sat i drift på echo-au.dk. Det uddybe
 \textbf{Sikring af serveren.} Tabel~\ref{tab:bilag-serversikkerhed} viser tiltagene.
 
 \begin{table}[H]
+    \caption{Sikring af serveren.}
+    \label{tab:bilag-serversikkerhed}
     \centering
     \begin{tabularx}{\textwidth}{|l|X|}
         \hline
@@ -60,8 +62,6 @@ Dette bilag dokumenterer, hvordan Echo er sat i drift på echo-au.dk. Det uddybe
         Kun frontend eksponeret & nginx videresender \texttt{/api} til backend, så hverken backend eller database kan nås udefra. \\
         \hline
     \end{tabularx}
-    \caption{Sikring af serveren.}
-    \label{tab:bilag-serversikkerhed}
 \end{table}
 
 Personlige nøgler afgør kun, hvem der kan logge ind, og ikke hvilken bruger de logger ind som. Gruppen deler root-brugeren i stedet for at have en Linux-bruger pr. person. Separate brugere ville gøre det muligt at spore, hvem der har gjort hvad, men det er fravalgt ud fra gruppens størrelse og projektets levetid. Login til klyngen via en identitetsudbyder (OIDC) er ligeledes fravalgt, da det kun afgør, hvem brugeren er, og ikke ændrer på, at API'et skal kunne nås. For fire personer, der alligevel har SSH-adgang, ville det kræve flere komponenter uden reel sikkerhedsgevinst.
@@ -93,6 +93,8 @@ syncPolicy:
 \textbf{Det, der ikke ligger i Git.} Secrets er adskilt fra konfigurationen efter princippet om, at Git er opskriften, og secrets er nøglerne. Tabel~\ref{tab:bilag-secrets} viser systemets secrets.
 
 \begin{table}[H]
+    \caption{Secrets i Echo.}
+    \label{tab:bilag-secrets}
     \centering
     \begin{tabularx}{\textwidth}{|l|X|}
         \hline
@@ -115,8 +117,6 @@ syncPolicy:
         \texttt{GITOPS\_PAT} & Ligger i GitHub Actions og ikke i klyngen. Giver CI skriveadgang til \texttt{echo-gitops}. \\
         \hline
     \end{tabularx}
-    \caption{Secrets i Echo.}
-    \label{tab:bilag-secrets}
 \end{table}
 
 Adskillelsen betyder, at secrets skal oprettes manuelt ved en genopbygning. Alternativer som Sealed Secrets eller SOPS, hvor secrets krypteres og kan ligge i Git, er derfor overvejet. De ville gøre genopbygningen endnu mere automatisk, men kræver yderligere komponenter i klyngen og håndtering af en krypteringsnøgle, som så selv skal opbevares sikkert. Med fire secrets, der oprettes én gang, er det fravalgt.
@@ -183,6 +183,8 @@ To detaljer i workflowet har krævet særlig opmærksomhed:
 Hærdningen er så vidt muligt ens for de tre containere, men ikke alle indstillinger kan anvendes overalt. Tabel~\ref{tab:bilag-haerdning} viser forskellene.
 
 \begin{table}[H]
+    \caption{Hærdning af containerne.}
+    \label{tab:bilag-haerdning}
     \centering
     \begin{tabularx}{\textwidth}{|X|c|c|c|}
         \hline
@@ -205,8 +207,6 @@ Hærdningen er så vidt muligt ens for de tre containere, men ikke alle indstill
         AppArmor & Standard & Standard & Slået fra \\
         \hline
     \end{tabularx}
-    \caption{Hærdning af containerne.}
-    \label{tab:bilag-haerdning}
 \end{table}
 
 Forskellene skyldes især, hvad hver container skal kunne skrive. Frontend kan ikke køre med skrivebeskyttet filsystem, da nginx skriver konfigurations- og midlertidige filer ved opstart. PostgreSQL skal kunne skrive til sin datamappe, der ligger på et persistent volume. Backend skriver kun midlertidige filer, og der er derfor monteret en skrivbar \texttt{/tmp}.
@@ -214,6 +214,8 @@ Forskellene skyldes især, hvad hver container skal kunne skrive. Frontend kan i
 \textbf{Fejlkæden ved første udrulning.} Tabel~\ref{tab:bilag-fejlkaede} viser fejlene ved første udrulning af PostgreSQL på den nye server. Hver fejl skjulte den næste, da databasen først nåede længere i opstarten, når den forrige var løst.
 
 \begin{table}[H]
+    \caption{Fejlkæden ved første udrulning af PostgreSQL.}
+    \label{tab:bilag-fejlkaede}
     \centering
     \begin{tabularx}{\textwidth}{|c|X|X|X|}
         \hline
@@ -233,8 +235,6 @@ Forskellene skyldes især, hvad hver container skal kunne skrive. Frontend kan i
         -- & Backend genstarter gentagne gange. & Følgefejl: Migrationerne ved opstart kan ikke nå databasen. & Løses af sig selv, når databasen er klar. \\
         \hline
     \end{tabularx}
-    \caption{Fejlkæden ved første udrulning af PostgreSQL.}
-    \label{tab:bilag-fejlkaede}
 \end{table}
 
 \textbf{Fejlfinding af AppArmor-fejlen.} Fejl 4 var den sværeste at finde, da hverken databasens log, Kubernetes' events eller ressourceforbruget pegede på årsagen. Fejlen blev fundet ved at gå et lag ned ad gangen, fra Kubernetes (\texttt{kubectl logs}, \texttt{kubectl get events}) over container-runtime (\texttt{crictl}) til serverens kernel-log, der viste følgende:

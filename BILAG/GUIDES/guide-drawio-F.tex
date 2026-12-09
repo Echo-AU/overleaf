@@ -10,25 +10,27 @@
 Diagrammerne ligger i mappen \fil{Applikationsmodeller/}, der har en undermappe for hver user story (fx \fil{US5/}). Hver undermappe er opbygget på samme måde, som vist i tabel~\ref{tab:drawio-filer-F}.
 
 \begin{table}[H]
+    \caption{Opbygning af en mappe med applikationsmodeller}
+    \label{tab:drawio-filer-F}
     \centering
     \renewcommand{\arraystretch}{1.25}
     \small
     \begin{tabularx}{\textwidth}{|P{6.4cm}|X|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Fil eller mappe} & \textbf{Indhold} \\
         \hline
         \fil{USx\_\allowbreak Systemsekvensdiagram.drawio} & Systemsekvensdiagram for user storyen, hvor systemet betragtes som en sort boks. \\
         \hline
+        \rowcolor{gray!20}
         \fil{USx\_\allowbreak Klassediagram.drawio} & Klassediagrammer for user storyen. Filen har en side for frontend og en side for backend. \\
         \hline
         \fil{FE/} & Sekvensdiagrammer for frontend, et pr. operation i user storyen. \\
         \hline
+        \rowcolor{gray!20}
         \fil{BE/} & Sekvensdiagrammer for backend, et pr. operation i user storyen. \\
         \hline
     \end{tabularx}
-    \caption{Opbygning af en mappe med applikationsmodeller}
-    \label{tab:drawio-filer-F}
 \end{table}
 }
 

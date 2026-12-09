@@ -9,21 +9,25 @@ Risiciene vurderes i en risikomatrix (tabel \ref{tab:v1-risikomatrix}), hvor hve
 
 %TC:ignore
 \begin{table}[H]
+    \caption{Risikomatrix}
+    \label{tab:v1-risikomatrix}
     \centering
     \renewcommand{\arraystretch}{1.5}
     \small
     \begin{tabular}{|c|c|c|c|c|c|}
         \hline
+        \rowcolor{gray!50}
         & \multicolumn{5}{c|}{\textbf{Impact}} \\ \cline{2-6}
+        \rowcolor{gray!50}
         \textbf{Likelihood} & \textbf{Negligible} & \textbf{Minor} & \textbf{Moderate} & \textbf{Significant} & \textbf{Severe} \\ \hline
         \textbf{Very likely}  & \cellcolor{green!50}Low Med & \cellcolor{yellow!30}Medium & \cellcolor{orange!50}Med Hi & \cellcolor{red!60}High & \cellcolor{red!60}High \\ \hline
+        \rowcolor{gray!20}
         \textbf{Likely}       & \cellcolor{green!30}Low & \cellcolor{green!50}Low Med & \cellcolor{yellow!30}Medium & \cellcolor{orange!50}Med Hi & \cellcolor{red!60}High \\ \hline
         \textbf{Possible}     & \cellcolor{green!30}Low & \cellcolor{green!50}Low Med & \cellcolor{yellow!30}Medium & \cellcolor{orange!50}Med Hi & \cellcolor{orange!50}Med Hi \\ \hline
+        \rowcolor{gray!20}
         \textbf{Unlikely}     & \cellcolor{green!30}Low & \cellcolor{green!50}Low Med & \cellcolor{yellow!30}Medium & \cellcolor{yellow!30}Medium & \cellcolor{orange!50}Med Hi \\ \hline
         \textbf{Very Unlikely}& \cellcolor{green!30}Low & \cellcolor{green!30}Low & \cellcolor{green!50}Low Med & \cellcolor{yellow!30}Medium & \cellcolor{yellow!30}Medium \\ \hline
     \end{tabular}
-    \caption{Risikomatrix}
-    \label{tab:v1-risikomatrix}
 \end{table}
 %TC:endignore
 
@@ -115,6 +119,8 @@ Arkitekturen skal desuden opfylde de ikke-funktionelle krav: testbar kode efter 
 
 %TC:ignore
 \begin{table}[H]
+    \caption{Vurderingskriterier for valg af systemarkitektur}
+    \label{tab:v1-ark-kriterier}
     \centering
     \renewcommand{\arraystretch}{1.25}
     \small
@@ -144,8 +150,6 @@ Arkitekturen skal desuden opfylde de ikke-funktionelle krav: testbar kode efter 
         \textbf{Total} & \textbf{100\%} & \\
         \hline
     \end{tabularx}
-    \caption{Vurderingskriterier for valg af systemarkitektur}
-    \label{tab:v1-ark-kriterier}
 \end{table}
 %TC:endignore
 
@@ -176,6 +180,8 @@ Tabel \ref{tab:v1-ark-scoring} samler scorerne og den vægtede totalscore.
 
 %TC:ignore
 \begin{table}[H]
+    \caption{Scoring af arkitekturkandidater}
+    \label{tab:v1-ark-scoring}
     \centering
     \renewcommand{\arraystretch}{1.2}
     \small
@@ -205,8 +211,6 @@ Tabel \ref{tab:v1-ark-scoring} samler scorerne og den vægtede totalscore.
         \textbf{Vægtet score} & \textbf{100\%} & \textbf{6,85} & \textbf{6,90} & \textbf{8,55} \\
         \hline
     \end{tabularx}
-    \caption{Scoring af arkitekturkandidater}
-    \label{tab:v1-ark-scoring}
 \end{table}
 %TC:endignore
 
@@ -225,6 +229,8 @@ Backend, frontend og database er analyseret efter samme metode som systemarkitek
 
 %TC:ignore
 \begin{table}[H]
+    \caption{Scoring af backend-kandidater. ASP.NET Core med C\# er valgt.}
+    \label{tab:v1-backend-scoring}
     \centering
     \renewcommand{\arraystretch}{1.2}
     \small
@@ -262,13 +268,13 @@ Backend, frontend og database er analyseret efter samme metode som systemarkitek
         \textbf{Vægtet score} & \textbf{100\%} & \textbf{8,85} & \textbf{6,95} & \textbf{7,10} \\
         \hline
     \end{tabularx}
-    \caption{Scoring af backend-kandidater. ASP.NET Core med C\# er valgt.}
-    \label{tab:v1-backend-scoring}
 \end{table}
 %TC:endignore
 
 %TC:ignore
 \begin{table}[H]
+    \caption{Scoring af frontend-kandidater. Angular er valgt.}
+    \label{tab:v1-frontend-scoring}
     \centering
     \renewcommand{\arraystretch}{1.2}
     \small
@@ -308,13 +314,13 @@ Backend, frontend og database er analyseret efter samme metode som systemarkitek
         \textbf{Vægtet score} & \textbf{100\%} & \textbf{8,35} & \textbf{7,40} & \textbf{7,10} \\
         \hline
     \end{tabularx}
-    \caption{Scoring af frontend-kandidater. Angular er valgt.}
-    \label{tab:v1-frontend-scoring}
 \end{table}
 %TC:endignore
 
 %TC:ignore
 \begin{table}[H]
+    \caption{Scoring af databasekandidater. PostgreSQL er valgt.}
+    \label{tab:v1-database-scoring}
     \centering
     \renewcommand{\arraystretch}{1.2}
     \small
@@ -354,8 +360,6 @@ Backend, frontend og database er analyseret efter samme metode som systemarkitek
         \textbf{Vægtet score} & \textbf{100\%} & \textbf{9,10} & \textbf{7,75} & \textbf{5,70} \\
         \hline
     \end{tabularx}
-    \caption{Scoring af databasekandidater. PostgreSQL er valgt.}
-    \label{tab:v1-database-scoring}
 \end{table}
 %TC:endignore
 
@@ -373,6 +377,8 @@ De fire valg danner en sammenhængende teknologistak. En Modular Monolith afvikl
 
 %TC:ignore
 \begin{table}[H]
+    \caption{Projektets teknologivalg}
+    \label{tab:v1-teknologivalg}
     \centering
     \renewcommand{\arraystretch}{1.3}
     \small
@@ -407,8 +413,6 @@ De fire valg danner en sammenhængende teknologistak. En Modular Monolith afvikl
         CI/CD & GitHub Actions & Pipeline opsættes tidligt, så koden løbende integreres og testes (T4). \\
         \hline
     \end{tabularx}
-    \caption{Projektets teknologivalg}
-    \label{tab:v1-teknologivalg}
 \end{table}
 %TC:endignore
 

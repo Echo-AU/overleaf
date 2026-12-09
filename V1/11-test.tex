@@ -81,6 +81,8 @@ I Opgaver (figur~\ref{fig:tst-dt-opgaver}) og Belønning (figur~\ref{fig:tst-dt-
 Echo er integreret \textbf{bottom-up}~\cite{myers-art-of-testing}. Opgaver og Belønning kan ikke flytte værdi, før Betaling virker, så de nederste lag afprøves først, og testene ovenover bygger på dem. Testene fungerer selv som drivers ved at kalde en service eller kontrakt direkte. Tabel~\ref{tab:tst-integration} viser rækkefølgen for udsnittet i figur~\ref{fig:tst-dt-betaling}.
 
 \begin{table}[H]
+    \caption{Bottom-up-integration af Betaling og de moduler, der kalder den.}
+    \label{tab:tst-integration}
     \centering
     \small
     \begin{tabularx}{\textwidth}{|c|p{3.6cm}|X|}
@@ -101,8 +103,6 @@ Echo er integreret \textbf{bottom-up}~\cite{myers-art-of-testing}. Opgaver og Be
         5 & Opgaver og Belønning via HTTP & En Peer Task reserverer beløbet ved oprettelse, og en bedømt Contributor modtager betalingen. En indløsning trækker Karma Koins fra saldoen. \\
         \hline
     \end{tabularx}
-    \caption{Bottom-up-integration af Betaling og de moduler, der kalder den.}
-    \label{tab:tst-integration}
 \end{table}
 
 \subsubsection{Kodedækning}

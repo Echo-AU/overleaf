@@ -69,22 +69,26 @@ Modultestene af handlerne bruger derimod en stub af servicelaget (NSubstitute). 
 Integrationen vises her for et udsnit af dependency tree: Betaling-træet i figur~\ref{fig:dt-betaling}, hvor \texttt{TaskService}, \texttt{RatingService} og \texttt{RedemptionService} kalder kontrakterne, der ender i \texttt{LedgerService} og \texttt{PaymentsDbContext}. Udsnittet er valgt, fordi det indeholder den eneste integration mellem moduler, og fordi fejl her vil påvirke brugernes saldo. Tabel~\ref{tab:integration-steps} viser rækkefølgen, nedefra og op.
 
 \begin{table}[H]
+    \caption{Bottom-up-integration af udsnittet Tasks/Rewards $\rightarrow$ Payments.Contracts $\rightarrow$ Payments $\rightarrow$ PostgreSQL.}
+    \label{tab:integration-steps}
     \centering
     \small
     \begin{tabularx}{\textwidth}{c P{3.4cm} P{3.3cm} X}
         \toprule
+        \rowcolor{gray!50}
         \textbf{Trin} & \textbf{Integration} & \textbf{Testklasse} & \textbf{Hvad testes} \\
         \midrule
         1 & Payments-domæne (isoleret) & TransactionTests, MoneyTests, AccountTests & Ledgerens regler uden database: en transaktion summerer til 0, aktiver blandes ikke. (Modultest.) \\
+        \rowcolor{gray!20}
         2 & Payments $\leftrightarrow$ PostgreSQL & LedgerPersistenceTests & Databasen afviser opdatering og sletning af Ledger Entries og transaktioner samt entries på konti med forkert aktiv. De tre systemkonti oprettes af migrationen. \\
         3 & LedgerService $\leftrightarrow$ PostgreSQL & LedgerServiceTests & Kontoen oprettes ved første belønning, en belønning sendt igen udbetales én gang, utilstrækkelig saldo afvises, og kun én af to samtidige indløsninger lykkes. \\
+        \rowcolor{gray!20}
         4 & Payments.Contracts (som andre moduler kalder den) & PaymentsContractTests & Escrow holdes, frigives og refunderes. Kortet trækkes kun for det manglende beløb. Et afvist kort efterlader intet i escrow. \\
         5 & Tasks $\rightarrow$ Payments via HTTP & TaskEndpointTests & En Peer Task reserverer beløbet ved oprettelse og refunderer ved annullering. En bedømt Contributor modtager kroner eller Karma Koins. Tomme pladser refunderes, når opgaven afsluttes. \\
+        \rowcolor{gray!20}
         6 & Rewards $\rightarrow$ Payments via HTTP & RedeemRewardTests, MyRedemptionsTests & En indløsning trækker Karma Koins fra saldoen og vises i transaktionshistorikken. \\
         \bottomrule
     \end{tabularx}
-    \caption{Bottom-up-integration af udsnittet Tasks/Rewards $\rightarrow$ Payments.Contracts $\rightarrow$ Payments $\rightarrow$ PostgreSQL.}
-    \label{tab:integration-steps}
 \end{table}
 
 \paragraph{Trin 1--3: Payments og databasen}

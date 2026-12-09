@@ -14,11 +14,15 @@ Analysen systematiseres i en risikomatrix, hvor de enkelte risici tildeles en "r
     \begin{tabular}{|c|c|c|c|c|c|}
     
     \hline
+    \rowcolor{gray!50}
     & \multicolumn{5}{c|}{\textbf{Impact}} \\ \cline{2-6}
+    \rowcolor{gray!50}
     \textbf{Likelihood} & \textbf{Negligible} & \textbf{Minor} & \textbf{Moderate} & \textbf{Significant} & \textbf{Severe} \\ \hline
     \textbf{Very likely}  & \cellcolor{green!50}Low Med & \cellcolor{yellow!30}Medium & \cellcolor{orange!50}Med Hi & \cellcolor{red!60}High & \cellcolor{red!60}High \\ \hline
+    \rowcolor{gray!20}
     \textbf{Likely}       & \cellcolor{green!30}Low & \cellcolor{green!50}Low Med & \cellcolor{yellow!30}Medium & \cellcolor{orange!50}Med Hi & \cellcolor{red!60}High \\ \hline
     \textbf{Possible}     & \cellcolor{green!30}Low & \cellcolor{green!50}Low Med & \cellcolor{yellow!30}Medium & \cellcolor{orange!50}Med Hi & \cellcolor{orange!50}Med Hi \\ \hline
+    \rowcolor{gray!20}
     \textbf{Unlikely}     & \cellcolor{green!30}Low & \cellcolor{green!50}Low Med & \cellcolor{yellow!30}Medium & \cellcolor{yellow!30}Medium & \cellcolor{orange!50}Med Hi \\ \hline
     \textbf{Very Unlikely}& \cellcolor{green!30}Low & \cellcolor{green!30}Low & \cellcolor{green!50}Low Med & \cellcolor{yellow!30}Medium & \cellcolor{yellow!30}Medium \\ \hline
     
@@ -52,12 +56,12 @@ Analysen systematiseres i en risikomatrix, hvor de enkelte risici tildeles en "r
 
     Risiko 1: Frafald fra gruppen & Very Unlikely & Significant & \cellcolor{yellow!30}Medium & Gruppen holder løbende standup møder for at vidensdele, samt plejer relationen uden for projektet. \\
     \hline
-    \rowcolor{gray!30}
+    \rowcolor{gray!20}
     Risiko 2: Samarbejdsudfordringer & Possible & Significant & \cellcolor{orange!50}Med Hi & Der er udarbejdet en klar samarbejdskontrakt inden projektets start, og i led af gruppens størrelse, vil udfordringer hurtigt opdages og behandles. \\
     \hline
     Risiko 3: For ambitiøse mål & Possible & Moderate & \cellcolor{yellow!30}Medium & Gruppen justerer mål, så projektet kan færdiggøres i tide på tilfredsstillende vis. \\
     \hline
-    \rowcolor{gray!30}
+    \rowcolor{gray!20}
     Risiko 4: Manglende kongruens i projektets mål blandt gruppens medlemmer & Possible & Moderate & \cellcolor{yellow!30}Medium & Gruppen holder møde om, hvad projektet skal opnå, og på denne måde får vi genafstemt hvilke mål vi vil opnå. \\
     \hline
 \end{longtable}
@@ -90,17 +94,17 @@ Analysen systematiseres i en risikomatrix, hvor de enkelte risici tildeles en "r
 
     Risiko 1: Datakonflikter i grænsefladen mellem frontend og backend & Possible & Moderate & \cellcolor{yellow!30}Medium & API-endepunkter defineres via en fælles kontrakt (f.eks. OpenAPI/Swagger) inden implementering. Der anvendes DTO'er for at sikre en konsekvent datastruktur. \\
     \hline
-    \rowcolor{gray!30}
+    \rowcolor{gray!20}
     Risiko 2: Kritiske teknologiske begrænsninger opdages sent & Unlikely & Severe & \cellcolor{orange!50}Med Hi & Inden den endelige teknologiske arkitektur fastlægges, udarbejdes en gennemgående teknisk analyse og et tidligt Proof of Concept (PoC) på projektets mest komplekse funktion. \\
     \hline
     Risiko 3: Visuelle rendering-fejl på tværs af forskellige browsere og skærmstørrelser & Possible & Minor & \cellcolor{green!50}Low Med & Al styling samles i en central styling med design tokens og et eget komponentbibliotek, så responsivt layout håndteres ét sted. Mindre kosmetiske afvigelser accepteres systematisk (Risk Acceptance), så længe systemets kernefunktionalitet er intakt. \\
     \hline
-    \rowcolor{gray!30}
+    \rowcolor{gray!20}
     Risiko 4: Udfordringer med opsætning af cloud/deployment-miljø & Likely & Moderate & \cellcolor{yellow!30}Medium & Deployment-pipelinen opsættes i starten af projektet (eks. via GitHub Actions), så koden løbende integreres og testes \\
     \hline
     Risiko 5: Skemakonflikter mellem applikationens domænemodel og databasen & Possible & Moderate & \cellcolor{yellow!30}Medium & Databaseændringer styres gennem automatiserede migrations-scripts (f.eks. EF Core Migrations), og dataadgangen valideres via integrationstests. \\
     \hline
-    \rowcolor{gray!30}
+    \rowcolor{gray!20}
     Risiko 6: Sikkerhedsbrister i brugerhåndtering (Autentificering/Autorisation) & Unlikely & Significant & \cellcolor{yellow!30}Medium & I stedet for at bygge et system fra bunden, integreres en anerkendt standardløsning (f.eks. OAuth2 eller et etableret bibliotek). \\
     \hline
     Risiko 7: Inkonsistens i data ved samtidige forespørgsler (Concurrency) & Possible & Moderate & \cellcolor{yellow!30}Medium & Databasen designes med eksplicitte transaktioner og korrekte isolationsniveauer. \\

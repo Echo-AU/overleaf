@@ -16,10 +16,12 @@
     \vspace{0.5cm}
     \begin{tabular}{|l|l|}
         \hline
+        \rowcolor{gray!50}
         \textbf{Navn} & \textbf{Studie nr.} \\
         \hline
         Lasse Fink Hansen & 202306755 \\
         \hline
+        \rowcolor{gray!20}
         Rene Sand Schumacher & 202305367 \\
         \hline
         Simon Bøjgård Nowack & 202308256 \\
@@ -39,20 +41,23 @@ Herunder beskrives de processer og tråde Echo består af i drift, hvordan de sa
 Echo kører på én server med k3s, hvor hver proces afvikles som en container i sin egen pod. Tabel~\ref{tab:processer} viser systemets processer.
 
 \begin{table}[h]
+\caption{Echos processer i drift.}
+\label{tab:processer}
 \centering
 \begin{tabularx}{\textwidth}{lXc}
 \toprule
+\rowcolor{gray!50}
 Proces & Ansvar & Instanser \\
 \midrule
 Traefik & Ingress og reverse proxy. Modtager al HTTPS-trafik på echo-au.dk, afslutter TLS og videresender trafikken til frontend. & 1 \\
+\rowcolor{gray!20}
 Frontend (nginx) & Leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. & 1 \\
 Backend (.NET, Kestrel) & Modulær monolit med modulerne Users, Tasks, Payments og Rewards i én proces. & 1 \\
+\rowcolor{gray!20}
 PostgreSQL & Én database med ét schema pr. modul. & 1 \\
 ArgoCD, cert-manager & Udrulning fra Git og udstedelse af TLS-certifikater. & -- \\
 \bottomrule
 \end{tabularx}
-\caption{Echos processer i drift.}
-\label{tab:processer}
 \end{table}
 
 Da backend er en modular monolit, kalder modulerne hinanden som almindelige metodekald gennem kontraktprojekter i samme proces, jf. ADR 0004. Der er derfor ingen kommunikation mellem processer i form af beskedkøer eller lignende mellem modulerne. Den eneste kommunikation mellem processer er HTTP-kald fra klienten gennem Traefik og nginx til backend samt databaseforbindelserne fra backend til PostgreSQL. 
@@ -88,21 +93,25 @@ Når flere brugere tilgår de samme data på samme tid, kan der opstå fejl. Et 
 PostgreSQL forhindrer ikke dette af sig selv. Databasen anvender Multiversion Concurrency Control (MVCC), hvor læsninger og skrivninger ikke venter på hinanden~\cite{PostgreSQLDocs}. PostgreSQL's standardisolationsniveau er \textit{Read Committed}, hvor en forespørgsel kun ser data, som andre transaktioner allerede har gemt. Begge overførsler kan derfor læse saldoen, før den anden har trukket beløbet. Echo håndterer i stedet samtidig adgang med mekanismerne i tabel~\ref{tab:samtidighed}. De virker alle i databasen og ikke i backendens hukommelse, da en lås i hukommelsen kun gælder inden for én proces.
 
 \begin{table}[h]
+\caption{Mekanismer til beskyttelse af data ved samtidig adgang.}
+\label{tab:samtidighed}
 \centering
 \begin{tabularx}{\textwidth}{lXX}
 \toprule
+\rowcolor{gray!50}
 Mekanisme & Anvendelse & Forhindrer \\
 \midrule
 Pessimistisk lås (\texttt{SELECT \dots\ FOR UPDATE}) & Payments: afsenderens konto låses, før dækningen tjekkes, når afsenderen er en bruger eller escrow. & At samme saldo bruges to gange ved samtidige overførsler (double spend). \\
+\rowcolor{gray!20}
 Idempotensnøgle med unikt indeks & Payments: hver overførsel har en nøgle afledt af hændelsen. & At et genforsøg eller to samtidige requests for samme hændelse giver mere end én overførsel. \\
 Unikt indeks på kontoejer & Payments: oprettelse af konti ved første overførsel. & At der oprettes to konti til samme bruger. \\
+\rowcolor{gray!20}
 \textit{Serializable}-transaktion & Tasks: bedømmelser og accept af ansøgninger. & At en beslutning træffes på en forældet tilstand. \\
 Unikke indeks & Tasks, Rewards og kategorier. & Dubletter ved samtidige oprettelser. \\
+\rowcolor{gray!20}
 Optimistisk låsning (\texttt{ConcurrencyStamp}) & Users: Identitys egne opdateringer (e-mailbekræftelse, logout). & At to samtidige Identity-opdateringer af samme bruger overskriver hinanden. \\
 \bottomrule
 \end{tabularx}
-\caption{Mekanismer til beskyttelse af data ved samtidig adgang.}
-\label{tab:samtidighed}
 \end{table}
 
 \subsubsection*{Eftervisning af kontolåsen}
@@ -119,19 +128,22 @@ Kontolåsen skal sikre, at ledgeren forbliver konsistent, og den er dermed afgø
 Problemet opstår, fordi en udbetaling består af to trin: Saldoen læses, og posteringen skrives. Mellem de to trin kan andre requests nå at læse den samme saldo og dermed se dækning, der reelt allerede er brugt. Der er overvejet fire løsninger, som er sammenlignet i tabel~\ref{tab:ds-loesninger}.
 
 \begin{table}[h]
+\caption{Overvejede løsninger mod double spend.}
+\label{tab:ds-loesninger}
 \centering
 \begin{tabularx}{\textwidth}{lX}
 \toprule
+\rowcolor{gray!50}
 Løsning & Vurdering \\
 \midrule
 Pessimistisk lås (\texttt{SELECT \dots\ FOR UPDATE}) & Sætter samtidige overførsler fra samme konto i kø. Korrekt uden genforsøg, men al aktivitet på kontoen afvikles én ad gangen. \textbf{Valgt.} \\
+\rowcolor{gray!20}
 \textit{Serializable} med genforsøg & PostgreSQL opdager konflikten og afbryder den ene transaktion. Backend skal fange fejlen og gentage forsøget, hvilket kan give gentagne genforsøg under belastning. \\
 Optimistisk låsning (versionskolonne) & En opdatering baseret på forældede data afvises. Samme ulempe som \textit{Serializable}, da konflikten skal håndteres i backend. \\
+\rowcolor{gray!20}
 Gemt saldo med \texttt{CHECK}-constraint & Databasen afviser en negativ saldo direkte. Fravalgt, da saldoen er afledt af posteringerne, jf. ADR 0001, og en gemt saldo ville give to kilder til samme oplysning. \\
 \bottomrule
 \end{tabularx}
-\caption{Overvejede løsninger mod double spend.}
-\label{tab:ds-loesninger}
 \end{table}
 
 \paragraph{Opsætning.}
@@ -142,21 +154,25 @@ Som kontrolgruppe er der tilføjet en indstilling i Payments, der udelukkende sp
 Alle kald går via HTTP til endpointet for indløsning af rewards, så forsøget gennemløber samme kode som en reel indløsning. Hver indløsning får sin egen idempotensnøgle, og det er derfor låsen og dækningstjekket, der afviser de overskydende indløsninger, og ikke det unikke indeks. Eksperimentet består af to dele, der er opsummeret i tabel~\ref{tab:ds-opsaetning}.
 
 \begin{table}[h]
+\caption{Opsætning af eksperimentets to dele.}
+\label{tab:ds-opsaetning}
 \centering
 \begin{tabularx}{\textwidth}{lXX}
 \toprule
+ \rowcolor{gray!50}
  & Korrekthed & Pris \\
 \midrule
 Saldo & 100 Karma Koins & 1.000.000 Karma Koins pr. konto \\
+\rowcolor{gray!20}
 Pris for reward & 100 Karma Koins & 1 Karma Koin \\
 Samtidighed & 1, 2, 5, 10, 20, 50 og 100 requests & 1, 5, 10, 25 og 50 klienter \\
+\rowcolor{gray!20}
 Gentagelser & 30 pr. niveau og version & 3 pr. niveau, version og scenarie \\
 Varighed & Ét samlet udfald af requests & 10 sekunder efter 3 sekunders opvarmning \\
+\rowcolor{gray!20}
 Måles & Godkendte og afviste indløsninger samt slutsaldo & Requests pr. sekund og svartid \\
 \bottomrule
 \end{tabularx}
-\caption{Opsætning af eksperimentets to dele.}
-\label{tab:ds-opsaetning}
 \end{table}
 
 I korrekthedsdelen forberedes alle requests først og frigives derefter samlet, så de reelt ankommer på samme tid. I prisdelen indløser klienterne rewards i løkke, enten fra den samme konto eller fra hver sin konto.
@@ -186,18 +202,20 @@ Med låsen blev præcis én indløsning godkendt i alle 210 forsøg. Saldoen gik
 Prisen er målt i to scenarier: I det første indløser alle requests fra den samme konto, og i det andet har hver request sin egen konto. Tabel~\ref{tab:ds-pris} opsummerer resultatet.
 
 \begin{table}[H]
+\caption{Nøgletal for låsens pris (median over tre målinger).}
+\label{tab:ds-pris}
 \centering
 \begin{tabularx}{\textwidth}{Xcc}
 \toprule
+ \rowcolor{gray!50}
  & Uden lås & Med lås \\
 \midrule
 Samme konto, requests pr. sekund (5--50 klienter) & 145--185 & 50--85 \\
+\rowcolor{gray!20}
 Samme konto, p95-svartid ved 50 klienter & ca. 0,5 s & ca. 1,4 s \\
 Hver sin konto & \multicolumn{2}{c}{Ingen systematisk forskel} \\
 \bottomrule
 \end{tabularx}
-\caption{Nøgletal for låsens pris (median over tre målinger).}
-\label{tab:ds-pris}
 \end{table}
 
 Figur~\ref{fig:ds-gennemloeb} viser gennemløbet, og figur~\ref{fig:ds-p95} viser svartiden.
@@ -269,20 +287,23 @@ Databasen er PostgreSQL, og den tilgås med Entity Framework Core og Npgsql-prov
 Backenden er en Modular Monolith (ADR 0003), og det afspejles direkte i databasen. Hvert modul har sin egen \texttt{DbContext}, sit eget PostgreSQL-skema og sine egne migrations (tabel~\ref{tab:f-skemaer}). API-værten anvender alle fire modulers migrations ved opstart, så databasen altid svarer til den kode, der kører.
 
 \begin{table}[H]
+\caption{Moduler, skemaer og tabeller.}
+\label{tab:f-skemaer}
 \centering
 \small
 \begin{tabular}{@{}llP{7.4cm}@{}}
 \toprule
+\rowcolor{gray!50}
 \textbf{Modul} & \textbf{Skema} & \textbf{Tabeller} \\
 \midrule
 Users & \texttt{users} & ASP.NET Core Identity: \texttt{AspNetUsers}, \texttt{AspNetRoles}, \texttt{AspNetUserRoles} m.fl. \\
+\rowcolor{gray!20}
 Tasks & \texttt{tasks} & \texttt{Tasks}, \texttt{OrganizationTasks}, \texttt{PeerTasks}, \texttt{TaskCategories}, \texttt{TaskApplications}, \texttt{Contributions}, \texttt{Ratings} \\
 Payments & \texttt{payments} & \texttt{Accounts}, \texttt{Transactions}, \texttt{LedgerEntries} \\
+\rowcolor{gray!20}
 Rewards & \texttt{rewards} & \texttt{Rewards}, \texttt{RewardCategories}, \texttt{Redemptions} \\
 \bottomrule
 \end{tabular}
-\caption{Moduler, skemaer og tabeller.}
-\label{tab:f-skemaer}
 \end{table}
 
 Opdelingen betyder, at et modul kun må læse og skrive sine egne tabeller. Data, der krydser moduler, refereres udelukkende med id. Der findes derfor ingen foreign keys mellem skemaer: \texttt{Tasks.CreatedByUserId} peger på en bruger i \texttt{users}-skemaet, men databasen håndhæver det ikke. Inden for et skema bruges foreign keys normalt. Konsekvenserne er beskrevet under \hyperref[sec:f-tvaergaaende]{Tværgående valg}.
@@ -396,24 +417,29 @@ Flere brugere kan handle på de samme data samtidig. Følgende greb sikrer, at d
 
 \subsubsection{Enums}
 \begin{table}[H]
+\caption{Enums, der gemmes i databasen.}
+\label{tab:f-enums}
 \centering
 \small
 \begin{tabular}{@{}lP{8.6cm}@{}}
 \toprule
+\rowcolor{gray!50}
 \textbf{Enum} & \textbf{Værdier} \\
 \midrule
 \texttt{TaskStatus} & DRAFT, OPEN, IN\_PROGRESS, COMPLETED, CANCELLED \\
+\rowcolor{gray!20}
 \texttt{ApplicationStatus} & PENDING, ACCEPTED, REJECTED, WITHDRAWN \\
 \texttt{ContributionStatus} & IN\_PROGRESS, COMPLETED, CANCELLED \\
+\rowcolor{gray!20}
 \texttt{Asset} & KK, DKK \\
 \texttt{AccountType} & USER, KARMA\_ISSUANCE, ESCROW, EXTERNAL \\
+\rowcolor{gray!20}
 \texttt{TransactionType} & TASK\_REWARD, REWARD\_REDEMPTION, ESCROW\_HOLD, ESCROW\_RELEASE, ESCROW\_REFUND, DEPOSIT, PAYOUT, ADJUSTMENT \\
 \texttt{TransactionStatus} & PENDING, POSTED, FAILED \\
+\rowcolor{gray!20}
 \texttt{RewardStatus} & ACTIVE, WITHDRAWN \\
 \bottomrule
 \end{tabular}
-\caption{Enums, der gemmes i databasen.}
-\label{tab:f-enums}
 \end{table}
 
 % =====================================================================
@@ -541,7 +567,10 @@ findes.
 Tabel~\ref{tab:owasp-authentication-bilag} holder autentificeringen op imod OWASP's
 Authentication Cheat Sheet~\cite{owasp_authentication}.
 
-\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{4.5cm}|X|r|}    \hline
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{4.5cm}|X|r|}
+    \caption{Echos autentificering sammenholdt med OWASP's Authentication Cheat Sheet}
+    \label{tab:owasp-authentication-bilag} \\
+    \hline
     \rowcolor{gray!50}
     \textbf{OWASP-anbefaling} & \textbf{Løsning i Echo} & \textbf{Status} \\
     \hline
@@ -553,8 +582,6 @@ Authentication Cheat Sheet~\cite{owasp_authentication}.
     \endhead
     \multicolumn{3}{r}{\textit{Fortsættes på næste side}} \\
     \endfoot
-    \caption{Echos autentificering sammenholdt med OWASP's Authentication Cheat Sheet}
-    \label{tab:owasp-authentication-bilag} \\
     \endlastfoot
     Sikker lagring af adgangskoder & PBKDF2-HMAC-SHA512 med salt via ASP.NET Core Identity; sammenligning i konstant tid & Overholdt \\
     \hline
@@ -628,6 +655,8 @@ rewards (tabel~\ref{tab:admin-endpoints}), og der findes ingen endpoints til at 
 brugere eller transaktioner.
 
 \begin{table}[H]
+    \caption{Endpoints, der kun kan kaldes af en Admin}
+    \label{tab:admin-endpoints}
     \centering
     \begin{tabularx}{\textwidth}{|l|X|}
         \hline
@@ -645,8 +674,6 @@ brugere eller transaktioner.
         \texttt{DELETE} & \texttt{/api/reward-categories/\{id\}} \\
         \hline
     \end{tabularx}
-    \caption{Endpoints, der kun kan kaldes af en Admin}
-    \label{tab:admin-endpoints}
 \end{table}
 
 Ud over rollen tjekkes ejerskab for at forhindre \emph{Broken Access

@@ -29,6 +29,8 @@ Dette bilag uddyber rapportens Implementation View. Strukturen følger rapporten
 Backend er en .NET-løsning (\texttt{EchoBackend.slnx}), hvor hvert modul er et selvstændigt projekt. Opdelingen afspejler den modulære monolit, jf. ADR 0003 og ADR 0004 i afsnittet Arkitektur:
 
 \begin{table}[H]
+    \caption{Projekter i \texttt{echo-backend}.}
+    \label{tab:backend-struktur}
     \centering
     \begin{tabularx}{\textwidth}{|l|X|}
         \hline
@@ -71,8 +73,6 @@ Backend er en .NET-løsning (\texttt{EchoBackend.slnx}), hvor hvert modul er et 
         \texttt{.github/workflows/} & \texttt{ci.yml} og \texttt{release.yml} \\
         \hline
     \end{tabularx}
-    \caption{Projekter i \texttt{echo-backend}.}
-    \label{tab:backend-struktur}
 \end{table}
 % TODO (Rene): Tjek kommentarerne i listing ud for hvert projekt.
 
@@ -84,6 +84,8 @@ Opdelingen gælder også data, så hvert modul har sin egen \texttt{DbContext}, 
 \texttt{echo-gitops} er organiseret med Kustomize i en \texttt{base} pr. komponent og ét overlay for produktion. Der findes kun ét miljø, men strukturen gør det muligt at tilføje fx et testmiljø som et nyt overlay uden at ændre i \texttt{base}.
 
 \begin{table}[H]
+    \caption{Struktur i \texttt{echo-gitops}.}
+    \label{tab:gitops-struktur}
     \centering
     \begin{tabularx}{\textwidth}{|l|X|}
         \hline
@@ -106,8 +108,6 @@ Opdelingen gælder også data, så hvert modul har sin egen \texttt{DbContext}, 
         \texttt{argocd/application.yaml} & ArgoCD-applikation, der peger på \texttt{overlays/production} \\
         \hline
     \end{tabularx}
-    \caption{Struktur i \texttt{echo-gitops}.}
-    \label{tab:gitops-struktur}
 \end{table}
 
 Ved et release skal CI opdatere, hvilket image klyngen kører. Image-tagget for hver applikation står derfor kun ét sted, nemlig i den pågældende \texttt{deployment.yaml}, så der ikke kan opstå uoverensstemmelse mellem flere steder.
@@ -118,6 +118,8 @@ Ved et release skal CI opdatere, hvilket image klyngen kører. Image-tagget for 
 Tabel~\ref{tab:bilag-versioner} viser de væsentligste frameworks, biblioteker og værktøjer med versioner, som de var ved aflevering.
 
 \begin{table}[H]
+    \caption{Anvendte teknologier og versioner.}
+    \label{tab:bilag-versioner}
     \centering
     \begin{tabularx}{\textwidth}{|l|l|X|}
         \hline
@@ -160,8 +162,6 @@ Tabel~\ref{tab:bilag-versioner} viser de væsentligste frameworks, biblioteker o
         Ubuntu & 26.04 LTS & Serverens styresystem \\
         \hline
     \end{tabularx}
-    \caption{Anvendte teknologier og versioner.}
-    \label{tab:bilag-versioner}
 \end{table}
 % TODO (Rene): Udfyld versioner. På serveren: k3s --version, kubectl -n argocd get deploy argocd-server -o jsonpath='{..image}', kubectl -n cert-manager get deploy cert-manager -o jsonpath='{..image}'. Angular fra echo-frontend/package.json.
 
@@ -187,10 +187,12 @@ Task-domænet består af tre entiteter med hver deres status: \texttt{Task} (\te
 \caption{Guards og cascades mellem Task-domænets entiteter. Numrene svarer til markørerne i figur~\ref{fig:state-machine-task}.}
 \label{tab:state-machine-guards} \\
 \toprule
+\rowcolor{gray!50}
 \textbf{\#} & \textbf{Type} & \textbf{Trigger} & \textbf{Påvirker} & \textbf{Regel} \\
 \midrule
 \endfirsthead
 \toprule
+\rowcolor{gray!50}
 \textbf{\#} & \textbf{Type} & \textbf{Trigger} & \textbf{Påvirker} & \textbf{Regel} \\
 \midrule
 \endhead
@@ -203,6 +205,7 @@ Task-domænet består af tre entiteter med hver deres status: \texttt{Task} (\te
   \code{Application.PENDING} kræver \code{Task.OPEN} &
   At oprette en Application er kun tilladt, mens dens Task er OPEN. En Peer kan kun søge den samme Task én gang, hvilket håndhæves af et unikt indeks på \texttt{(TaskId, PeerId)}. \\[4pt]
 
+\rowcolor{gray!20}
 2 & \GuardCell & \code{Accept()} &
   \code{Application.ACCEPTED} kræver \code{Task.OPEN} &
   At acceptere en PENDING Application er kun tilladt, mens Task'en er OPEN,
@@ -213,6 +216,7 @@ Task-domænet består af tre entiteter med hver deres status: \texttt{Task} (\te
   Når en Task startes, bliver alle Applications, der stadig er PENDING,
   automatisk afvist --- Task'en vil aldrig igen acceptere nye ansøgere. \\[4pt]
 
+\rowcolor{gray!20}
 4 & \CascadeCell & \code{Accept()} &
   \code{Contribution} oprettes (\code{IN\_PROGRESS}) &
   En Contribution oprettes i samme transaktion, som dens Application accepteres. Den findes altså allerede, mens Task'en er OPEN, og ikke først når Task'en startes. \\[4pt]
@@ -222,6 +226,7 @@ Task-domænet består af tre entiteter med hver deres status: \texttt{Task} (\te
   En Contribution eksisterer altid kun, hvis der findes en tilsvarende
   ACCEPTED Application; den har ingen selvstændig oprettelsesvej. \\[4pt]
 
+\rowcolor{gray!20}
 6 & \GuardCell & \code{Task.Complete()} &
   \code{Task.COMPLETED} blokeres af \code{Contribution.IN\_PROGRESS} &
   En Task kan ikke udføre Complete(), mens en af dens Contributions stadig
@@ -231,6 +236,7 @@ Task-domænet består af tre entiteter med hver deres status: \texttt{Task} (\te
   Udbetaling via Payments-modulet &
   Når en Contribution bedømmes og dermed bliver COMPLETED, udbetales belønningen: For en Peer Task frigives \texttt{RewardAmount} fra escrow, og for en Organization Task tildeles \texttt{RewardPointsPerContributor} som Karma Koins. Task'en afsluttes ikke automatisk, jf. 6. \\[4pt]
 
+\rowcolor{gray!20}
 8 & \GuardCell & \code{Contribution.Rate()} &
   \code{Contribution.COMPLETED} kræver \code{Task.IN\_PROGRESS} &
   At bedømme en Contribution (og dermed fuldføre den) er kun tilladt, mens
@@ -241,6 +247,7 @@ Task-domænet består af tre entiteter med hver deres status: \texttt{Task} (\te
   Annullering af en IN\_PROGRESS Task tvinger alle Applications, der stadig
   er PENDING, til at blive afvist. \\[4pt]
 
+\rowcolor{gray!20}
 10 & \CascadeCell & \code{Task.Cancel()} (fra IN\_PROGRESS) &
   \code{Contribution.IN\_PROGRESS} $\rightarrow$ \code{CANCELLED} &
   Annullering af en IN\_PROGRESS Task tvinger alle Contributions, der
@@ -250,6 +257,7 @@ Task-domænet består af tre entiteter med hver deres status: \texttt{Task} (\te
   \code{Application.PENDING} $\rightarrow$ \code{REJECTED} &
   Den samme tvungne afvisning af PENDING Applications gælder, når en OPEN Task annulleres. \\[4pt]
 
+\rowcolor{gray!20}
 12 & \CascadeCell & \code{Task.Cancel()} (fra OPEN) &
   \code{Contribution.IN\_PROGRESS} $\rightarrow$ \code{CANCELLED} &
   Da Contributions oprettes ved accept (jf. 4), kan en OPEN Task allerede have Contributions. De annulleres også. For en Peer Task tilbagebetales den del af escrow, der ikke er udbetalt. \\[4pt]
@@ -259,6 +267,7 @@ Task-domænet består af tre entiteter med hver deres status: \texttt{Task} (\te
   Annullering af en IN\_PROGRESS Task afvises for en Peer Task, der stadig
   har en aktiv (IN\_PROGRESS) Contribution under udførelse. Belønningen tilhører den, der arbejder på opgaven, så Posteren må ikke trække den tilbage alene. \\[4pt]
 
+\rowcolor{gray!20}
 14 & \CascadeCell & \code{Withdraw()} (fra ACCEPTED) &
   \code{Contribution.IN\_PROGRESS} $\rightarrow$ \code{CANCELLED} &
   Når en accepteret bidragsyder trækker sig, annulleres dens Contribution i samme \texttt{SaveChanges}, og pladsen frigives. En bedømt (COMPLETED) Contribution kan ikke forlades. \\[4pt]

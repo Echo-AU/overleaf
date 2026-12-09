@@ -6,6 +6,8 @@ Dette afsnit anvendes som en mulighed for gruppen at gå i dybden med de impleme
 Kodebasen er som tidligere nævnt fordel på tre repositories, jf. afsnittet versionsstyring. Tabel~\ref{tab:repos} viser, hvad hvert repository indeholder, og hvilken leverance der bygges fra det. 
 
 \begin{table}[H]
+    \caption{Repositories og de leverancer, der bygges fra dem.}
+    \label{tab:repos}
     \centering
     \begin{tabularx}{\textwidth}{|l|X|X|}
         \hline
@@ -20,8 +22,6 @@ Kodebasen er som tidligere nævnt fordel på tre repositories, jf. afsnittet ver
         \texttt{echo-gitops} & Kubernetes-manifester for hele driftsmiljøet, organiseret med Kustomize. & Ingen. Repositoriet læses direkte af ArgoCD på serveren. \\
         \hline
     \end{tabularx}
-    \caption{Repositories og de leverancer, der bygges fra dem.}
-    \label{tab:repos}
 \end{table}
 
 For at sikre at alle moduler anvender de samme versioner af deres delte (NuGet) pakker, styres disse central i én fil (\texttt{Directory.Packages.props}) - ligeledes styres SDK-versionen i \texttt{global.json}. 

@@ -167,10 +167,12 @@
     \vspace{0.5cm}
     \begin{tabular}{|l|l|}
         \hline
+        \rowcolor{gray!50}
         \textbf{Navn} & \textbf{Studie nr.} \\
         \hline
         Lasse Fink Hansen & 202306755 \\
         \hline
+        \rowcolor{gray!20}
         Rene Sand Schumacher & 202305367 \\
         \hline
         Simon Bøjgård Nowack & 202308256 \\
@@ -202,26 +204,28 @@ Den tekniske analyse dækker fire domæner: systemarkitektur, backend, frontend 
 Hvert kriterium scores på en skala fra 1 til 10:
 
 \begin{table}[H]
+    \caption{Skala for vurdering af kandidater}
+    \label{tab:skala}
     \centering
     \renewcommand{\arraystretch}{1.2}
     \begin{tabular}{|c|l||c|l|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Score} & \textbf{Betydning} & \textbf{Score} & \textbf{Betydning} \\
         \hline
         1 & Ekstremt dårligt & 6 & Tilfredsstillende \\
         \hline
+        \rowcolor{gray!20}
         2 & Meget dårligt & 7 & Godt \\
         \hline
         3 & Dårligt & 8 & Meget godt \\
         \hline
+        \rowcolor{gray!20}
         4 & Under middel & 9 & Fremragende \\
         \hline
         5 & Acceptabelt & 10 & Enestående \\
         \hline
     \end{tabular}
-    \caption{Skala for vurdering af kandidater}
-    \label{tab:skala}
 \end{table}
 
 Den samlede score for en kandidat $k$ beregnes som den vægtede sum af scorerne, hvor $w_i$ er kriteriets vægt og $s_{i,k}$ er kandidatens score:
@@ -233,23 +237,28 @@ Den samlede score for en kandidat $k$ beregnes som den vægtede sum af scorerne,
 Backend, frontend og database vurderes ud fra seks generelle kriterier med samme vægt i alle tre domæner. De udgør tilsammen 55\% og sikrer, at domænerne vurderes på et sammenligneligt grundlag. De resterende 45\% fordeles på domænespecifikke kriterier, der afspejler de krav, som er særlige for netop det domæne, f.eks. transaktionsunderstøttelse for databasen eller formularhåndtering for frontenden.
 
 \begin{table}[H]
+    \caption{Vægtning af generelle og domænespecifikke kriterier}
+    \label{tab:kriterier-vaegt}
     \centering
     \renewcommand{\arraystretch}{1.2}
     \begin{tabularx}{\textwidth}{|X|c|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Generelt kriterium} & \textbf{Vægt} \\
         \hline
         Egnethed til projektet & 20\% \\
         \hline
+        \rowcolor{gray!20}
         Maintainability & 10\% \\
         \hline
         Kompetencer i gruppen & 10\% \\
         \hline
+        \rowcolor{gray!20}
         Performance & 5\% \\
         \hline
         Ecosystem/tooling & 5\% \\
         \hline
+        \rowcolor{gray!20}
         Fremtidig skalerbarhed & 5\% \\
         \hline
         \rowcolor{gray!30}
@@ -258,8 +267,6 @@ Backend, frontend og database vurderes ud fra seks generelle kriterier med samme
         Domænespecifikke kriterier & 45\% \\
         \hline
     \end{tabularx}
-    \caption{Vægtning af generelle og domænespecifikke kriterier}
-    \label{tab:kriterier-vaegt}
 \end{table}
 
 Systemarkitekturen afviger fra denne fordeling. Performance og tooling bestemmes her i højere grad af det valgte sprog og framework end af arkitekturen, og arkitekturen vurderes derfor ud fra syv egne kriterier, der er beskrevet i afsnittet om systemarkitektur.
@@ -284,56 +291,61 @@ Analysen har haft to formål: at kortlægge projektets væsentligste risici og a
 Tabel \ref{tab:samlet-valg} viser det valgte teknologisk fundament. Scoren er den vægtede score fra domænets scoringstabel, og det nærmeste alternativ er kandidaten med næsthøjeste score.
 
 \begin{table}[H]
+    \caption{Samlet valg af teknologier}
+    \label{tab:samlet-valg}
     \centering
     \renewcommand{\arraystretch}{1.3}
     \small
     \begin{tabularx}{\textwidth}{|P{2.1cm}|P{2.4cm}|c|P{2.3cm}|X|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Domæne} & \textbf{Valg} & \textbf{Score} & \textbf{Nærmeste alternativ} & \textbf{Afgørende begrundelse} \\
         \hline
         Arkitektur & Modular Monolith & 8,55 & Microservices (6,90) & ACID-transaktioner på tværs af moduler og håndhævet domæneopdeling uden infrastruktur-overhead. \\
         \hline
+        \rowcolor{gray!20}
         Backend & ASP.NET Core (C\#) & 8,85 & Node.js (7,10) & Indbygget Identity, JWT og policy-baseret autorisation, transaktioner via EF Core, indbygget OpenAPI og gruppens erfaring med C\#. \\
         \hline
         Frontend & Angular & 8,35 & React (7,40) & Indbygget routing, typede formularer, route guards og en fast struktur, der kompenserer for gruppens begrænsede frontend-erfaring. \\
         \hline
+        \rowcolor{gray!20}
         Database & PostgreSQL & 9,10 & MySQL (7,75) & Constraints, serialiserbar isolation, transaktionel DDL og en moden EF Core-provider (Npgsql). \\
         \hline
     \end{tabularx}
-    \caption{Samlet valg af teknologier}
-    \label{tab:samlet-valg}
 \end{table}
 
 \subsection{Afledte valg}
 Ud over de fire domæner fastlægger analyserne en række valg, der følger direkte af de valgte teknologier og af risikoanalysens responses:
 
 \begin{table}[H]
+    \caption{Afledte teknologivalg}
+    \label{tab:afledte-valg}
     \centering
     \renewcommand{\arraystretch}{1.3}
     \small
     \begin{tabularx}{\textwidth}{|P{3.2cm}|X|P{3.6cm}|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Område} & \textbf{Valg} & \textbf{Grundlag} \\
         \hline
         API & REST-API dokumenteret med OpenAPI, der fungerer som kontrakt mellem frontend og backend. & Backend; teknologisk risiko 1 \\
         \hline
+        \rowcolor{gray!20}
         Authentication og autorisation & ASP.NET Core Identity med JWT samt rolle- og policy-baseret autorisation. Rollebaseret navigation i frontend er kun en del af brugeroplevelsen. & Backend, frontend; teknologisk risiko 6 \\
         \hline
         Dataadgang & Entity Framework Core med Npgsql-provideren og versionerede migrations. & Backend, database; teknologisk risiko 5 \\
         \hline
+        \rowcolor{gray!20}
         Samtidighed og konsistens & Saldoændringer i én transaktion med passende isolationsniveau og constraints i databasen. & Arkitektur, database; teknologisk risiko 7 \\
         \hline
         Baggrundsjobs & Email og notifikationer afvikles via \texttt{BackgroundService} adskilt fra request-flowet. & Arkitektur, backend \\
         \hline
+        \rowcolor{gray!20}
         UI-komponenter & Eget komponentbibliotek bygget på centrale design tokens. & Frontend, UI/UX; teknologisk risiko 3 \\
         \hline
         CI/CD & Deployment-pipeline opsættes tidligt i projektet, f.eks. med GitHub Actions. & Teknologisk risiko 4 \\
         \hline
     \end{tabularx}
-    \caption{Afledte teknologivalg}
-    \label{tab:afledte-valg}
 \end{table}
 
 Containerisering, hosting og versionsstyring er ikke analyseret i dette bilag og fastlægges i forbindelse med arkitektur og opsætning af udviklingsmiljøet.
