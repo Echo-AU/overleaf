@@ -125,7 +125,16 @@ Når backend er startet, betyder opdelingen i readiness og liveness, at en midle
 \subsection{Deployment View}
 \label{sec:deployment}
 Dette view beskriver hvilke fysiske noder Echo udrulles på, og hvilke protokoller noderne og de eksterne tjenester kommunikerer med. Processerne på serveren og deres samarbejde er beskrevet i Process view, og sikringen af forbindelserne er beskrevet i Security View. \\
+
+\begin{figure}[H]
+    \centering
+     \includegraphics[width=\textwidth]{IMG/BILAG/deployment.drawio.png}
+    \caption{Deployment diagram for Echo's forbindelser.}
+    \label{fig:deployment-diagram}
+\end{figure}
 % TODO (Rene): Indsæt et UML-deploymentdiagram med noderne Klient (browser) og Server (k3s med pods for Traefik, nginx, backend og PostgreSQL) samt de eksterne tjenester GitHub/GHCR, Let's Encrypt og Resend. Forbindelserne mærkes med protokollen fra tabel~\ref{tab:forbindelser}.
+Figur~\ref{fig:deployment-diagram} giver et samlet overblik over noderne og deres forbindelser, som uddybes i det følgende.
+
 \subsubsection*{Noder}
 Alle Echos processer på serversiden kører som pods i en k3s-klynge, der består af én node, dvs. én virtuel server. At hele systemet kører på én server, er valgt ud fra projektets omfang, og konsekvenserne for tilgængelighed og skalering er beskrevet Process View. Opsætningen af serveren er beskrevet i bilag $\rightarrow$ Driftsmiljø.\\
 
