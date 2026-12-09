@@ -119,27 +119,27 @@ Black-box-testene suppleres af en white-box-måling af kodedækningen, som CI ge
 Accepttesten afprøver, om Echo som helhed opfylder kravene i User Stories. Systemet testes udefra gennem brugergrænsefladen, med browser, frontend, backend og database samlet. Testen er udført manuelt ud fra accepttestspecifikationen, hvor de 15 User Stories er beskrevet med i alt 108 Gherkin-scenarier. Hvert eksempel i et abstrakt scenarie tælles som en selvstændig test, så der i alt er udført 137 tests. For hvert scenarie etableres udgangssituationen fra \textit{Givet}-trinnene, handlingerne i \textit{Når}-trinnene udføres, og resultatet sammenlignes med \textit{Så}-trinnene. Scenariet er bestået, hvis alle trin er opfyldt. Testmiljø, testdata og resultatet af hvert scenarie findes i Bilag I -- Test.
 
 \subsubsection{Eksempel: Indløs reward}
-Scenariet ``Indløs reward -- succesfuld indløsning'' fra US-14 gennemgås her som eksempel, da det går på tværs af tre moduler: brugeren skal være logget ind (Users), rewarden hentes fra Belønning, og saldoen trækkes i Betaling. Figur~\ref{fig:tst-gherkin} viser scenariet med baggrund.
+Scenariet ``Kontoregistrering -- succesfuld oprettelse som Peer'' fra US-1 gennemgås her som eksempel. Figur~\ref{fig:tst-gherkin} viser scenariet med baggrund.
 
 \begin{figure}[H]
 \begin{tcolorbox}[colback=gray!5, colframe=gray!40, boxrule=0.5pt, arc=1mm, left=3mm, right=3mm]
 \small
 \textbf{Baggrund:}\\
-\textbf{Givet} at Anna er logget ind med en verificeret Peer-konto\\
-\textbf{Og} hun har en saldo på 100 Karma Koins\\
-\textbf{Og} Reward Partneren ``Café Aarhus'' har oprettet rewarden ``Gavekort på 50 kr.'' til 80 Karma Koins\\
-\textbf{Og} hun befinder sig på siden ``Belønninger''\\[2mm]
-\textbf{Scenarie:} Indløs reward -- succesfuld indløsning\\
-\textbf{Når} Anna trykker på ``Se belønning'' ved rewarden ``Gavekort på 50 kr.''\\
-\textbf{Så} ser hun rewardens kategori, partnernavnet ``Café Aarhus'', beskrivelsen og prisen 80 KK\\
-\textbf{Når} hun trykker på ``Indløs''\\
-\textbf{Så} ser hun ``Bekræft indløsning'' med prisen 80 KK, sin saldo på 100 KK og ``Saldo efter indløsning'' på 20 KK\\
-\textbf{Når} hun trykker på ``Bekræft''\\
-\textbf{Så} får hun vist ``Belønningen er indløst''\\
-\textbf{Og} hun får vist en kode, som hun kan vise hos ``Café Aarhus''\\
-\textbf{Og} hendes saldo på siden ``Belønninger'' er 20 Karma Koins
+\textbf{Givet} at Torben befinder sig på platformens registreringsside\\
+\\
+\textbf{[GYLDIGE BRUGEROPLYSNINGER - PEER]}\\
+\textbf{Navn:} Torben Privat\\
+\textbf{E-mail:} torbenprivate@echo.com\\
+\textbf{Adgangskode:} JegErTorben123\\
+\\
+\textbf{Scenarie:} Kontoregistrering -- succesfuld oprettelse som Peer\\
+\textbf{Når} Torben vælger rollen "Privatperson"\\
+\textbf{Og} han udfylder felterne med gyldige oplysninger\\
+\textbf{Og} trykker på ``Opret bruger''\\
+\textbf{Så} bliver kontoen oprettet med rollen ``Peer''\\
+\textbf{Og} han får vist en besked om, at der er sendt en verificeringsmail\\
 \end{tcolorbox}
-\caption{Gherkin-scenariet ``Indløs reward -- succesfuld indløsning'' (forkortet).}
+\caption{Gherkin-scenariet ``Kontoregistrering -- succesfuld oprettelse som Peer'' (forkortet).}
 \label{fig:tst-gherkin}
 \end{figure}
 

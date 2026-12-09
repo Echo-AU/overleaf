@@ -365,14 +365,6 @@ Backend, frontend og database er analyseret efter samme metode som systemarkitek
 
 % ---------------------------------------------------------------------
 \subsubsection{Samlet valg af teknologier}
-% Måske ikke her, men hvor ellers? (BDD)
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth]{IMG/Echo-BDD.png}
-    \caption{BDD for Echo systemet - udbygget på baggrund af teknologiske analyse}
-    \label{fig:echo-bdd}
-\end{figure}
-
 De fire valg danner en sammenhængende teknologistak. En Modular Monolith afvikler alle moduler i én proces mod én PostgreSQL-database, så én transaktion kan omfatte flere moduler via Entity Framework Core. Angular og ASP.NET Core forbindes gennem en OpenAPI-kontrakt, og begge bygger på statisk typede sprog, hvilket reducerer risikoen for datakonflikter i grænsefladen. Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
 
 %TC:ignore
