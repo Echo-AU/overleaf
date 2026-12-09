@@ -1,6 +1,6 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Test}
-Dette afsnit beskriver, hvordan Echo er testet, og hvilke teststrategier der er anvendt. Først gives et overblik over testniveauerne, derefter beskrives modultest, integrationstest og accepttest. Den fulde gennemgang, herunder test af hver User Story, alle dependency trees og coverage-rapporten, findes i Bilag I -- Test.
+Dette afsnit beskriver, hvordan Echo er testet, og hvilke teststrategier der er anvendt. Den fulde gennemgang findes i Bilag I -- Test.
 
 \subsection{Teststruktur}
 Figur~\ref{fig:tst-struktur} viser testniveauerne i Echo, og hvad der testes på hvert niveau. Rækkerne er testniveauerne, og kolonnerne er backendens moduler, opdelt efter epics, samt frontenden.
@@ -12,7 +12,7 @@ Figur~\ref{fig:tst-struktur} viser testniveauerne i Echo, og hvad der testes på
     \label{fig:tst-struktur}
 \end{figure}
 
-Den klassiske testpyramide anbefaler mange hurtige modultests og få integrationstests~\cite{fowler-test-pyramid}. Echo følger i stedet ``testing trophy'', der lægger hovedvægten på integrationstest~\cite{dodds-testing-trophy}. Begrundelsen er, at en stor del af Echos korrekthed afhænger af databasen: constraints, der forhindrer ændring af Ledger Entries, idempotensnøgler og låse ved samtidige skrivninger til samme konto. Disse egenskaber kan ikke afprøves med en mock af databasen. Backenden har derfor 75 modultests og 208 integrationstests, mens frontenden har 108 komponenttests.
+Den klassiske testpyramide anbefaler mange hurtige modultests og få integrationstests~\cite{fowler-test-pyramid}. Echo følger i stedet ``testing trophy'', der lægger hovedvægten på integrationstest~\cite{dodds-testing-trophy}. Begrundelsen er, at en stor del af Echos korrekthed afhænger af databasen: constraints, der forhindrer ændring af Ledger Entries, idempotensnøgler og låse ved samtidige skrivninger til samme konto. Disse egenskaber kan ikke afprøves med en mock af databasen. Backenden har derfor 75 modultests og 208 integrationstests, mens frontenden har 108 komponenttests.\\
 
 Alle automatiserede tests køres af GitHub Actions ved hvert push og hver pull request mod \texttt{main}, så en ændring, der bryder eksisterende funktionalitet, opdages før den merges (regressionstest).
 
@@ -43,9 +43,7 @@ Testnavnene følger mønsteret \texttt{Given\ldots\_\allowbreak When\ldots\_\all
 Integrationstestene sender HTTP-requests til den rigtige backend, som starter i hukommelsen via \texttt{WebApplicationFactory}~\cite{ms-integration-tests}. Backenden kører mod en PostgreSQL 17-database, som Testcontainers starter i Docker ved hver testkørsel~\cite{testcontainers-dotnet}. Testene afprøver dermed hele kæden fra endpoint til database med samme skema og constraints som i produktion. Kun tjenester uden for systemets grænse, e-mail og betalingsudbyder, er erstattet af fakes. Hver test opretter sine egne brugere med tilfældige data, så testene er uafhængige og kan køre parallelt.
 
 \subsubsection{Dependency tree og integrationsstrategi}
-Backendens dependency tree er vist i figur~\ref{fig:tst-dt-users}--\ref{fig:tst-dt-belonning}. Det er ét samlet træ, men det er delt op efter epics, da et samlet diagram ville blive uoverskueligt. En streg betyder, at komponenten ovenover afhænger af komponenten nedenunder. Farverne angiver modulet: blå for Users, rød for Opgaver, grøn for Betaling og gul for Belønning. En komponent i et andet moduls farve er en afhængighed på tværs af modulerne.
-
-Alle moduler har samme lagdeling: \texttt{Endpoints} $\rightarrow$ \texttt{Handler} $\rightarrow$ \texttt{Service} $\rightarrow$ \texttt{DbContext}. Users (figur~\ref{fig:tst-dt-users}) er en selvstændig gren uden forbindelse til de andre moduler. I Opgaver (figur~\ref{fig:tst-dt-opgaver}) og Belønning (figur~\ref{fig:tst-dt-belonning}) kalder \texttt{TaskService}, \texttt{RatingService} og \texttt{RedemptionService} Betaling gennem kontrakter. Betaling (figur~\ref{fig:tst-dt-betaling}) er derfor det eneste sted, hvor modulerne kalder hinanden, og alle kontrakterne ender i \texttt{LedgerService} og \texttt{PaymentsDbContext}.
+Backendens dependency tree er vist i figur~\ref{fig:tst-dt-users}--\ref{fig:tst-dt-belonning}. Det er ét samlet træ, men det er delt op efter epics, da et samlet diagram ville blive uoverskueligt. En streg betyder, at komponenten ovenover afhænger af komponenten nedenunder. Farvekodning stemmer overens med ~\ref{fig:DomainModel}. Alle moduler har samme lagdeling: \texttt{Endpoints} $\rightarrow$ \texttt{Handler} $\rightarrow$ \texttt{Service} $\rightarrow$ \texttt{DbContext}. 
 
 \begin{figure}[H]
     \centering
@@ -54,6 +52,8 @@ Alle moduler har samme lagdeling: \texttt{Endpoints} $\rightarrow$ \texttt{Handl
     \label{fig:tst-dt-users}
 \end{figure}
 
+Users (figur~\ref{fig:tst-dt-users}) er en selvstændig gren uden forbindelse til de andre moduler. 
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{IMG/BILAG/Test/dt-opgaver.png}
@@ -61,12 +61,15 @@ Alle moduler har samme lagdeling: \texttt{Endpoints} $\rightarrow$ \texttt{Handl
     \label{fig:tst-dt-opgaver}
 \end{figure}
 
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{IMG/BILAG/Test/dt-betaling.png}
     \caption{Dependency tree for Betaling (Epic 3).}
     \label{fig:tst-dt-betaling}
 \end{figure}
+
+I Opgaver (figur~\ref{fig:tst-dt-opgaver}) og Belønning (figur~\ref{fig:tst-dt-belonning}) kalder \texttt{TaskService}, \texttt{RatingService} og \texttt{RedemptionService} Betaling gennem kontrakter. Betaling (figur~\ref{fig:tst-dt-betaling}) er derfor det eneste sted, hvor modulerne kalder hinanden, og alle kontrakterne ender i \texttt{LedgerService} og \texttt{PaymentsDbContext}.
 
 \begin{figure}[H]
     \centering
@@ -110,11 +113,10 @@ Echo er integreret \textbf{bottom-up}~\cite{myers-art-of-testing}. Opgaver og Be
     \label{fig:code-coverage}
 \end{figure}
 
-Black-box-testene suppleres af en white-box-måling af kodedækningen, som CI genererer ved hver kørsel. Modul- og integrationstestene dækker samlet 96,0\,\% af backendens linjer og 84,7\,\% af grenene (rapport fra 26-11-2026). Coverage bruges til at finde kode, som ingen test rammer, og ikke som et mål i sig selv, da den kun viser, at koden er afviklet, ikke at resultatet er kontrolleret.
-% TODO: Opdater tallene, hvis coverage-rapporten køres igen før aflevering.
+Black-box-testene suppleres af en white-box-måling af kodedækningen, som CI genererer ved hver kørsel.
 
 \subsection{Accepttest}
-Accepttesten afprøver, om Echo som helhed opfylder kravene i User Stories. Systemet testes udefra gennem brugergrænsefladen, med browser, frontend, backend og database samlet. Testen er udført manuelt ud fra accepttestspecifikationen, hvor de 14 User Stories er beskrevet med i alt 108 Gherkin-scenarier. Hvert eksempel i et abstrakt scenarie tælles som en selvstændig test, så der i alt er udført 137 tests. For hvert scenarie etableres udgangssituationen fra \textit{Givet}-trinnene, handlingerne i \textit{Når}-trinnene udføres, og resultatet sammenlignes med \textit{Så}-trinnene. Scenariet er bestået, hvis alle trin er opfyldt. Testmiljø, testdata og resultatet af hvert scenarie findes i Bilag I -- Test.
+Accepttesten afprøver, om Echo som helhed opfylder kravene i User Stories. Systemet testes udefra gennem brugergrænsefladen, med browser, frontend, backend og database samlet. Testen er udført manuelt ud fra accepttestspecifikationen, hvor de 15 User Stories er beskrevet med i alt 108 Gherkin-scenarier. Hvert eksempel i et abstrakt scenarie tælles som en selvstændig test, så der i alt er udført 137 tests. For hvert scenarie etableres udgangssituationen fra \textit{Givet}-trinnene, handlingerne i \textit{Når}-trinnene udføres, og resultatet sammenlignes med \textit{Så}-trinnene. Scenariet er bestået, hvis alle trin er opfyldt. Testmiljø, testdata og resultatet af hvert scenarie findes i Bilag I -- Test.
 
 \subsubsection{Eksempel: Indløs reward}
 Scenariet ``Indløs reward -- succesfuld indløsning'' fra US-14 gennemgås her som eksempel, da det går på tværs af tre moduler: brugeren skal være logget ind (Users), rewarden hentes fra Belønning, og saldoen trækkes i Betaling. Figur~\ref{fig:tst-gherkin} viser scenariet med baggrund.
@@ -142,7 +144,7 @@ Scenariet ``Indløs reward -- succesfuld indløsning'' fra US-14 gennemgås her 
 \end{figure}
 
 Før scenariet udføres, oprettes testdata fra baggrunden. Reward Partneren ``Café Aarhus'' seedes fra konfigurationen, da Reward Partnere ikke kan registrere sig selv, og logger ind og opretter rewarden. Anna registreres som Peer og får en saldo på 100 Karma Koins. % TODO: Angiv hvordan Annas saldo blev etableret (fx ved at gennemføre en organisationsopgave).
-Herefter udføres trinnene i browseren, og hvert \textit{Så}-trin kontrolleres på skærmen.
+Herefter udføres trinnene i browseren, og hvert \textit{Så}-trin kontrolleres på skærmen.\\
 
 % TODO: Beskriv det observerede resultat af eksemplet, fx om alle trin blev opfyldt, og eventuelt et skærmbillede af kvitteringen med koden.
 Scenariet afprøver mere end det, brugeren ser. Bekræftelsesdialogen viser saldoen efter indløsning, før noget er trukket, og først ved ``Bekræft'' sendes indløsningen til backenden. Den tilsvarende backendlogik er også automatiseret i integrationstesten \texttt{RedeemRewardTests}, der kontrollerer, at saldoen reduceres med prisen, og at indløsningen står i transaktionshistorikken. Accepttesten afprøver derudover, at frontenden viser beløb, dialog og kode korrekt, hvilket integrationstesten ikke kan.\\

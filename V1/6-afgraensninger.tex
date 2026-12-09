@@ -14,13 +14,10 @@ Der integreres ikke med en reel betalingsløsning som eksempelvis MobilePay elle
 
 Der er desuden fravalgt, at brugeren kan indbetale penge til sin saldo på forhånd. Kroner bruges kun til betalte opgaver, og det manglende beløb trækkes allerede, når opgaven offentliggøres, så en separat indbetaling ville ikke give brugeren en ny mulighed. 
 
-\paragraph{Indløsning af rewards.}
-Indløsningen af en reward er afgrænset til, at Karma Koins trækkes fra Peerens saldo, og at Peeren får vist en kode på otte tegn. Der udvikles ikke et system, hvor Reward Partneren validerer koden. Fordi Karma Koins trækkes ved indløsningen, kan en Peer ikke bruge de samme Karma Koins to gange, men platformen forhindrer ikke, at den samme kode fremvises hos partneren flere gange.
-
-\paragraph{Udstedelse af Karma Koins.}
-Karma Koins udstedes af platformen når en Organization godkender et bidrag, og der er ikke et loft over, hvor mange Karma Koins en Organization kan få udstedt. Der er blevet fravalgt et budget pr. Organization, da det ville kræve administration og fejlhåndtering, som ingen af projektets user stories dækker. Gruppen er bevidste om, at det åbner for misbrug af belønningssystemet. Da hver udstedelse registreres i ledgeren med reference til det godkendte bidrag, kan misbrug dog spores, og et loft kan tilføjes senere uden at ændre eksisterende posteringer.
-
 \paragraph{Chatfunktion (IFK1.7).}
 Projektet vil ikke indeholde en chat eller anden form for direkte beskedudveksling mellem brugerne. Kommunikation understøttes i stedet gennem beskrivelsen af opgaven eller aktiviteten og de kontaktoplysninger, brugerne vælger at angive på deres profil (US-03). En chatfunktion ville kræve håndtering af beskeder i realtid samt moderation af brugergenereret indhold, hvilket vurderes at være et selvstændigt delprojekt.
+
+\paragraph{Ingen admin rolle}
+Det rige billede indeholder en administrator, der skulle verificere Organizations og Reward Partnere ved oprettelse. Rollen er dog fravalgt efter kravspecifikationen, da ingen af MVP'ens Must-krav afhænger af den, og en administrationsflade ville kræve egne interaktions muligheder og rettigheder. Uden verificering kan enhver oprette sig som Organization, hvorimod vores Reward Partners seedes, hvilket øger risikoen for misbrug af belønningssystemet. Da alle udstedelser registreres i ledgeren med reference til det godkendte bidrag, kan misbrug dog spores, og en administratorrolle kan tilføjes senere uden at ændre den eksisterende datamodel.
 
 \end{document}

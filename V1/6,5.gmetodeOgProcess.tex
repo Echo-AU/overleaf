@@ -3,6 +3,15 @@
 
 \subsection{Proces}
 
+Projektet er planlagt efter trappemodellen, hvor vejen fra udgangspunkt til mål opdeles i delmål, jf. figur~\ref{fig:trappemodel}. Delmålene fastlægges og evalueres på de ugentlige møder, mens Kanban-boardet styrer det løbende arbejde. Når et delmål viser sig urealistisk, revideres det og de efterfølgende trin, så målet fortsat er opnåeligt.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{IMG/trappmodel.drawio.png}
+    \caption{Trappemodellen anvendt i projektet.}
+    \label{fig:trappemodel}
+\end{figure}
+
 Den fulde beskrivelse af projektets proces, herunder udviklingsmodel, planlægning, mødestruktur, arbejdsfordeling og samarbejdsaftale, findes i Bilag $\rightarrow$ Procesbeskrivelse.
 % Husk at oprette individuelle pdf'er for alle proces bilag
 
@@ -12,7 +21,7 @@ Nedenfor uddybes de metoder, der har haft betydning for projektets tekniske udfo
 
 \subsubsection{Accepttestspecifikation}
 
-Accepttestene er specificeret i Gherkin-syntaks. Gherkin beskriver testscenarier i naturligt sprog efter strukturen \textit{Givet--Når--Så}, hvor udgangssituationen, handlingen og det forventede resultat adskilles. Det gør scenarierne læsbare for både tekniske og ikke-tekniske personer, og de kan derfor anvendes til at afstemme forventningerne til en User Story før den implementeres. Udover dette er gruppen motiveret til at bruge Gherkin, da de har haft god erfaring med dette i tidligere projekter.\newline
+Accepttestene er specificeret i Gherkin-syntaks. Gherkin beskriver testscenarier i naturligt sprog efter strukturen \textit{Given--When--Then}, hvor udgangssituationen, handlingen og det forventede resultat adskilles. Det gør scenarierne læsbare for både tekniske og ikke-tekniske personer, og de kan derfor anvendes til at afstemme forventningerne til en User Story før den implementeres. Udover dette er gruppen motiveret til at bruge Gherkin, da de har haft god erfaring med dette i tidligere projekter.\newline
 
 Scenarierne er udledt af User Stories i kravspecifikationen og fungerer som acceptkriterier for den enkelte User Story. Arbejdet med scenarierne har derved præciseret kravene yderligere, da hvert scenarie tvinger gruppen til at tage stilling til konkrete udgangssituationer og forventede resultater, herunder edge cases som utilstrækkelig saldo.
 
@@ -30,21 +39,19 @@ Følgende views indgår i dokumentationen:
     \item[Data View:] Databaser, skemaer og dataflows i systemet.
     \item[Security View:] Systemets sikkerhedsmekanismer, herunder autentifikation og autorisation.
     \item[Implementation View:] Den reelle kildekode, dens organisering og de leverancer, der bygges fra den.
-    \item[Development View:] Den information, fremtidige udviklere har brug for til at opsætte udviklingsmiljøet.
 \end{description}
 
-\paragraph{Applikationsmodellering.}
+\paragraph{Systemmodellering.}
 Overgangen fra arkitektur til design er foretaget gennem applikationsmodellering. Fremgangsmåden har været iterativ og har fulgt følgende trin for hver User Story:
 
 \begin{enumerate}
-    \item Et konceptuelt sekvensdiagram udarbejdes, der skitserer kontrolflowet i User Storyen.
     \item De nødvendige klasser identificeres og placeres i et klassediagram uden metoder.
     \item Funktionaliteten implementeres ud fra konceptet.
     \item Sekvensdiagrammet opdateres med de faktiske metoder samt de lifelines og klasser, der er fundet nødvendige undervejs.
     \item Klassediagrammet udfyldes, så det afspejler den reelle implementering.
 \end{enumerate}
 
-Trin 3 til 5 gentages, indtil funktionaliteten består accepttesten, og applikationsmodellen stemmer overens med den leverede kode.
+Trin 2 til 4 udarbejdes samtidigt med kodeudviklingen, indtil funktionaliteten består accepttesten, og applikationsmodellen stemmer overens med den leverede kode.
 
 \paragraph{Architecture Decision Records.}
 Væsentlige arkitekturbeslutninger dokumenteres løbende som Architecture Decision Records (ADR). En ADR er et kort dokument, der beskriver én beslutning, begrundelsen for den og dens konsekvenser. Metoden er valgt, fordi flere gruppemedlemmer udvikler features parallelt, og beslutninger som eksempelvis opdelingen af backend i moduler påvirker hele kodebasen. ADR'erne gør det muligt at spore, hvorfor en løsning er valgt, og hvilke konsekvenser den har. Beslutningerne gennemgås i afsnittet Arkitektur.

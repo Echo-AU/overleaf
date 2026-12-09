@@ -1,7 +1,6 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Analyse}
-Analysen har to formål: at kortlægge de risici, der kan true projektets fremdrift, og at træffe et begrundet valg af teknologier til Echo. Først præsenteres risikoanalysen, som peger på teknologivalget som projektets primære opmærksomhedspunkt. Derefter følger den tekniske analyse, hvor systemarkitekturen analyseres i fuld længde som eksempel på gruppens proces, mens backend, frontend og database kun vises med deres scoring. Til sidst præsenteres UI/UX-analysen med mockups, central styling og komponentbibliotek. Den fulde analyse af alle domæner, herunder vurdering af hvert kriterium og kildehenvisninger, findes i Bilag D -- Analyse.
-
+Analysen kortlægger projektets risici og begrunder teknologivalget til Echo. Den fulde analyse findes i Bilag D.
 % =====================================================================
 \subsection{Risikoanalyse}
 For at sikre projektets fremdrift er der udført en risikoanalyse, der kortlægger de mest kritiske forhindringer. Målet er at etablere klare strategier for risikohåndtering, hvilket kan indebære alt fra direkte problemløsning til en justering af projektets samlede omfang.\\
@@ -46,30 +45,35 @@ Tabel \ref{tab:v1-risici} viser de elleve identificerede risici med vurdering og
     \endhead
     \hline
     \endfoot
-    \rowcolor{gray!20}
+    \rowcolor{gray!30}
     \multicolumn{5}{|l|}{\textbf{Processmæssige forhold}} \\
     \hline
     P1: Frafald fra gruppen & Very Unlikely & Significant & \cellcolor{yellow!30}Medium & Løbende standup-møder sikrer vidensdeling, og relationen plejes uden for projektet. \\
     \hline
+    \rowcolor{gray!20}
     P2: Samarbejds\-udfordringer & Possible & Significant & \cellcolor{orange!50}Med Hi & Samarbejdskontrakt udarbejdet før projektstart. Gruppens størrelse gør, at udfordringer opdages og behandles hurtigt. \\
     \hline
     P3: For ambitiøse mål & Possible & Moderate & \cellcolor{yellow!30}Medium & Målene justeres, så projektet kan færdiggøres i tide på tilfredsstillende vis. \\
     \hline
+    \rowcolor{gray!20}
     P4: Manglende enighed om projektets mål & Possible & Moderate & \cellcolor{yellow!30}Medium & Fælles møde om projektets mål, så målene genafstemmes. \\
     \hline
-    \rowcolor{gray!20}
+    \rowcolor{gray!30}
     \multicolumn{5}{|l|}{\textbf{Teknologiske forhold}} \\
     \hline
     T1: Datakonflikter mellem frontend og backend & Possible & Moderate & \cellcolor{yellow!30}Medium & API-endepunkter defineres i en fælles kontrakt (OpenAPI) før implementering, og DTO'er sikrer en konsekvent datastruktur. \\
     \hline
+    \rowcolor{gray!20}
     T2: Kritiske teknologiske begrænsninger opdages sent & Unlikely & Severe & \cellcolor{orange!50}Med Hi & Grundig teknisk analyse og et tidligt proof of concept af den mest komplekse funktion, før arkitekturen fastlægges. \\
     \hline
     T3: Rendering-fejl på tværs af browsere og skærme & Possible & Minor & \cellcolor{green!50}Low Med & Central styling med design tokens og eget komponentbibliotek. Mindre kosmetiske afvigelser accepteres, så længe kernefunktionaliteten virker. \\
     \hline
+    \rowcolor{gray!20}
     T4: Udfordringer med cloud- og deployment-miljø & Likely & Moderate & \cellcolor{yellow!30}Medium & Deployment-pipelinen opsættes tidligt, f.eks. med GitHub Actions, så koden løbende integreres og testes. \\
     \hline
     T5: Skemakonflikter mellem domænemodel og database & Possible & Moderate & \cellcolor{yellow!30}Medium & Databaseændringer styres med migrations, og dataadgangen valideres med integrationstests. \\
     \hline
+    \rowcolor{gray!20}
     T6: Sikkerhedsbrister i authentication og autorisation & Unlikely & Significant & \cellcolor{yellow!30}Medium & En anerkendt standardløsning integreres frem for at bygge brugerhåndtering fra bunden. \\
     \hline
     T7: Inkonsistente data ved samtidige forespørgsler & Possible & Moderate & \cellcolor{yellow!30}Medium & Eksplicitte transaktioner og korrekte isolationsniveauer i databasen. \\
@@ -93,9 +97,7 @@ Den tekniske analyse dækker fire domæner: systemarkitektur, backend, frontend 
 %TC:endignore
 hvor $w_i$ er kriteriets vægt og $s_{i,k}$ er kandidatens score på kriteriet. Backend, frontend og database deler seks generelle kriterier, der tilsammen vægter 55\%: egnethed til projektet (20\%), maintainability (10\%), kompetencer i gruppen (10\%), performance (5\%), ecosystem/tooling (5\%) og fremtidig skalerbarhed (5\%). De resterende 45\% er domænespecifikke kriterier. Systemarkitekturen vurderes ud fra syv egne kriterier, da performance og tooling i højere grad afhænger af sprog og framework end af arkitekturen.\\
 
-Scorerne er gruppens kvalitative vurderinger, understøttet af dokumentation og kilder. Den vægtede score er derfor et værktøj til at gøre afvejningen gennemsigtig, ikke en eksakt måling, og hver beslutning fremhæver de kriterier, der afgør forskellen mellem kandidaterne.\\
-
-Analysen af \textbf{systemarkitekturen} gennemgås i fuld længde nedenfor, da den viser gruppens proces fra krav over vurdering og scoring til beslutning. For backend, frontend og database vises kun scoringen, mens den fulde analyse findes i Bilag D -- Analyse.
+Analysen af \textbf{systemarkitekturen} gennemgås i fuld længde nedenfor, da den viser gruppens proces fra krav over vurdering og scoring til beslutning. 
 
 % ---------------------------------------------------------------------
 \subsubsection{Systemarkitektur}
@@ -107,9 +109,9 @@ Systemarkitekturen er det første og mest grundlæggende valg, fordi den sætter
 \end{itemize}
 
 \paragraph{Krav}
-Echo er en domænetung platform med flere brugerroller (Peers, Organizations og Reward Partners). Arkitekturen skal understøtte tydelig adgangskontrol og komplekse workflows, hvor handlinger er tæt koblede. Når en opgave markeres som udført, påvirker det \textit{betaling}, \textit{saldo}, \textit{Karma Koin-overførsler} og muligheden for efterfølgende \textit{ratings}. Det stiller strenge krav til transaktionssikkerhed og datakonsistens.\\
+Echo er en domænetung platform med flere brugerroller. Arkitekturen skal understøtte tydelig adgangskontrol og komplekse workflows, hvor handlinger er tæt koblede. Når en opgave markeres som udført, påvirker det flere domæner i systemet. Det stiller strenge krav til transaktionssikkerhed og datakonsistens.\\
 
-Samtidig skal arkitekturen understøtte de ikke-funktionelle krav: Koden skal være testbar og bygget på SOLID-principper, og systemet skal være fejltolerant ved integrationer som afsendelse af emails eller eksterne betalinger. Endelig skal arkitekturen være realistisk at implementere og deploye inden for projektets tidsramme, uden at den arkitektoniske kompleksitet overskygger udviklingen af kernefunktionaliteten. Kravene er samlet i syv vægtede kriterier i tabel \ref{tab:v1-ark-kriterier}.
+Arkitekturen skal desuden opfylde de ikke-funktionelle krav: testbar kode efter SOLID-principper, fejltolerance ved integrationer som e-mails og betalinger samt realistisk implementering og deployment inden for tidsrammen. Kravene er samlet i syv vægtede kriterier i tabel \ref{tab:v1-ark-kriterier}.
 
 %TC:ignore
 \begin{table}[H]
@@ -118,19 +120,22 @@ Samtidig skal arkitekturen understøtte de ikke-funktionelle krav: Koden skal v�
     \small
     \begin{tabularx}{\textwidth}{|P{4.2cm}|c|X|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Kriterie} & \textbf{Vægt} & \textbf{Relevans for Echo} \\
         \hline
         Transaktionssikkerhed og datakonsistens & 20\% & Opgaver, saldo, betaling og Karma Koins kræver atomiske operationer, så data ikke ender i modstrid med hinanden. \\
         \hline
+        \rowcolor{gray!20}
         Domæneopdeling og egnethed & 20\% & Kernefunktionerne (brugere, opgaver, rewards og betaling) skal kunne adskilles logisk i koden. \\
         \hline
         Maintainability og testbarhed & 15\% & Ændringer i ét domæne må ikke give utilsigtede fejl i andre, og logikken skal kunne enhedstestes. \\
         \hline
+        \rowcolor{gray!20}
         Udviklingshastighed og kompetencer & 15\% & Arkitekturen skal matche gruppens erfaring og sikre fremdrift uden for meget tid brugt på infrastruktur. \\
         \hline
         Fejlisolering og asynkrone processer & 10\% & Fejl i f.eks. email- eller reward-håndtering bør isoleres, så det primære opgave-flow ikke går ned. \\
         \hline
+        \rowcolor{gray!20}
         Sikkerhed og adgangskontrol & 10\% & Rollebaseret autorisation skal kunne håndhæves gennemskueligt og sikkert på tværs af platformen. \\
         \hline
         Fremtidig skalerbarhed & 10\% & Arkitekturen bør tillade, at specifikke forretningsområder udvides uafhængigt, hvis platformen vokser. \\
@@ -145,25 +150,25 @@ Samtidig skal arkitekturen understøtte de ikke-funktionelle krav: Koden skal v�
 %TC:endignore
 
 \paragraph{Vurdering}
-\textbf{Transaktionssikkerhed og datakonsistens (20\%).} I både monolith og modular monolith afvikles alle domæner i samme proces mod en delt relationel database, hvilket gør det enkelt at anvende ACID-transaktioner. En overførsel af Karma Koins og et statusskift på en opgave kan gennemføres atomisk i én transaktion. I microservices er disse handlinger fordelt på separate services over netværket. Datakonsistens skal her håndteres med eventual consistency og mønstre som Saga, hvilket tilføjer betydelig kompleksitet og risiko for inkonsistente data ved netværksfejl.\\
+\textbf{Transaktionssikkerhed og datakonsistens (20\%).} Monolith og modular monolith deler én proces og én relationel database, så f.eks. en overførsel af Karma Koins og et statusskift kan ske atomisk i én ACID-transaktion. I microservices kræver det eventual consistency og mønstre som Saga, hvilket øger kompleksiteten og risikoen for inkonsistente data.\
 \textit{Score: Monolith 10, Microservices 4, Modular Monolith 10.}\\
 
-\textbf{Domæneopdeling og egnethed (20\%).} Microservices fremtvinger den skarpeste domæneopdeling gennem fysiske grænser, hvor services kun kommunikerer via definerede API-kontrakter. Modular monolith giver en stærk logisk opdeling i samme kodebase, hvor moduler kun tilgår hinanden gennem interne grænseflader. En klassisk monolith starter ofte opdelt, men uden håndhævede grænser flyder domænerne over tid sammen, hvilket gør den uegnet til Echos mange tværgående workflows.\\
+\textbf{Domæneopdeling og egnethed (20\%).} Microservices giver den skarpeste opdeling via fysiske grænser og API-kontrakter. Modular monolith giver en stærk logisk opdeling gennem interne grænseflader. En klassisk monolith mangler håndhævede grænser, så domænerne flyder sammen over tid, og det gør den uegnet til Echos tværgående workflows.\
 \textit{Score: Monolith 4, Microservices 10, Modular Monolith 9.}\\
 
-\textbf{Maintainability og testbarhed (15\%).} I en modular monolith har hvert modul sit eget ansvar og sine egne tests, uden at der skal startes infrastruktur op lokalt. Microservices er enkeltvis lette at vedligeholde, men systemet som helhed kræver komplekse integrationstests på tværs af netværk, API-gateways og beskedkøer. En klassisk monolith er let at teste i starten, men mister hurtigt sin maintainability, når kodebasen vokser.\\
+\textbf{Maintainability og testbarhed (15\%).} I en modular monolith har hvert modul sit eget ansvar og sine egne tests uden lokal infrastruktur. Microservices kræver komplekse integrationstests på tværs af netværket, og en klassisk monolith bliver svær at vedligeholde, når kodebasen vokser.\
 \textit{Score: Monolith 5, Microservices 7, Modular Monolith 9.}\\
 
-\textbf{Udviklingshastighed og kompetencer (15\%).} En klassisk monolith giver den hurtigste start med ét projekt, én pipeline og ét hostingmiljø. Modular monolith kræver mere disciplin i starten, men bevarer hastigheden i udviklingsfasen. Microservices vil i et projekt af denne varighed bruge en stor del af tiden på DevOps, containeropsætning, routing, netværksfejl og synkronisering mellem services frem for forretningsværdi, og det ligger desuden uden for gruppens nuværende erfaring.\\
+\textbf{Udviklingshastighed og kompetencer (15\%).} En klassisk monolith giver den hurtigste start. Modular monolith kræver mere disciplin, men bevarer hastigheden. Microservices ville bruge meget af tiden på DevOps og infrastruktur frem for forretningsværdi og ligger uden for gruppens erfaring.\
 \textit{Score: Monolith 10, Microservices 3, Modular Monolith 8.}\\
 
-\textbf{Fejlisolering og asynkrone processer (10\%).} Her er microservices stærkest. Hvis reward-servicen eller email-integrationen går ned, kører opgave-servicen videre. I monolith og modular monolith deler alle moduler samme proces og hukommelse, så en alvorlig fejl i ét modul kan tage hele platformen ned. Asynkrone processer kan håndteres i alle tre med baggrundsjobs, men reel fejlisolering opnås kun i distribuerede systemer.\\
+\textbf{Fejlisolering og asynkrone processer (10\%).} Microservices er stærkest, da en fejl i én service ikke tager de andre ned. I monolith og modular monolith kan en alvorlig fejl i ét modul ramme hele platformen. Asynkrone processer kan dog håndteres med baggrundsjobs i alle tre.\
 \textit{Score: Monolith 4, Microservices 10, Modular Monolith 5.}\\
 
-\textbf{Sikkerhed og adgangskontrol (10\%).} Rollebaseret adgangskontrol er markant enklere, når alle domæner deler authentication-lag, så brugerens claims kan verificeres direkte i processen. I microservices skal identitet og adgangskontrol distribueres, og hvert kald mellem services skal typisk validere tokens og scopes. Det øger både kompleksiteten og risikoen for sikkerhedshuller i den interne kommunikation.\\
+\textbf{Sikkerhed og adgangskontrol (10\%).} Rollebaseret adgangskontrol er enklest med et fælles authentication-lag. I microservices skal tokens valideres ved hvert kald mellem services, hvilket øger kompleksiteten og risikoen for sikkerhedshuller.\
 \textit{Score: Monolith 9, Microservices 6, Modular Monolith 9.}\\
 
-\textbf{Fremtidig skalerbarhed (10\%).} Microservices tillader uafhængig skalering, så f.eks. kun reward-servicen skaleres ved en kampagne. Monolith og modular monolith skaleres som én samlet enhed, hvilket er mindre ressourceeffektivt. En modular monolith har dog den fordel, at de tydelige modulgrænser gør det muligt at udskille et modul til en selvstændig service, når behovet reelt opstår.\\
+\textbf{Fremtidig skalerbarhed (10\%).} Microservices kan skaleres uafhængigt, mens monolith og modular monolith skaleres samlet. De tydelige modulgrænser i en modular monolith gør det dog muligt at udskille et modul til en selvstændig service, når behovet opstår.\
 \textit{Score: Monolith 5, Microservices 10, Modular Monolith 8.}
 
 \paragraph{Scoring}
@@ -176,19 +181,22 @@ Tabel \ref{tab:v1-ark-scoring} samler scorerne og den vægtede totalscore.
     \small
     \begin{tabularx}{\textwidth}{|X|c|c|c|c|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Kriterie} & \textbf{Vægt} & \textbf{Monolith} & \textbf{Microservices} & \textbf{Modular Monolith} \\
         \hline
         Transaktionssikkerhed og datakonsistens & 20\% & 10 & 4 & 10 \\
         \hline
+        \rowcolor{gray!20}
         Domæneopdeling og egnethed & 20\% & 4 & 10 & 9 \\
         \hline
         Maintainability og testbarhed & 15\% & 5 & 7 & 9 \\
         \hline
+        \rowcolor{gray!20}
         Udviklingshastighed og kompetencer & 15\% & 10 & 3 & 8 \\
         \hline
         Fejlisolering og asynkrone processer & 10\% & 4 & 10 & 5 \\
         \hline
+        \rowcolor{gray!20}
         Sikkerhed og adgangskontrol & 10\% & 9 & 6 & 9 \\
         \hline
         Fremtidig skalerbarhed & 10\% & 5 & 10 & 8 \\
@@ -208,13 +216,12 @@ Gruppen har valgt \textbf{Modular Monolith}, som opnår den højeste vægtede sc
     \item \textbf{Over for microservices} kommer forspringet primært fra transaktionssikkerhed (+1,20) og udviklingshastighed (+0,75). Microservices' fordele i fejlisolering og skalerbarhed (samlet +0,70) opvejer ikke den kompleksitet, som distribuerede transaktioner påfører Echos tæt koblede workflows.
     \item \textbf{Over for den klassiske monolith} kommer forspringet fra domæneopdeling (+1,00), maintainability (+0,60) og skalerbarhed (+0,30), som opvejer monolithens hurtigere opstart ($-$0,30).
 \end{itemize}
-De to yderpunkter ender næsten lige (6,85 og 6,90): Monolithen taber på struktur, mens microservices taber på kompleksitet. Modular Monolith er dermed ikke et kompromis midt imellem, men den løsning, der kombinerer de stærke sider fra begge.\\
 
-Valget har to konsekvenser, som skal håndteres i det videre arbejde. For det første er fejlisolering (5/10) arkitekturens svageste punkt, da alle moduler deler proces. Det afbødes ved at afvikle email og notifikationer som baggrundsjobs adskilt fra request-flowet, så en fejl i en integration ikke afbryder opgave- og betalingsflowet. For det andet håndhæves modulgrænserne ikke automatisk. Gruppen skal definere eksplicitte grænseflader mellem modulerne, f.eks. brugere, opgaver, rewards og transaktioner, så moduler ikke tilgår hinandens data direkte, og arkitekturen ikke glider tilbage mod en klassisk monolith.
+Valget har to konsekvenser. Fejlisolering (5/10) er arkitekturens svageste punkt, da alle moduler deler proces. Samtidig håndhæves modulgrænserne ikke automatisk. Gruppen skal derfor definere eksplicitte grænseflader mellem modulerne, så de ikke tilgår hinandens data direkte.
 
 % ---------------------------------------------------------------------
 \subsubsection{Backend, frontend og database}
-Backend, frontend og database er analyseret efter samme metode som systemarkitekturen. Ud over de seks generelle kriterier vurderes hvert domæne på kriterier, der er udledt af kravspecifikationen, fx authentication og transaktionsunderstøttelse for backenden, formularer og routing for frontenden og relationel integritet for databasen. Tabel~\ref{tab:v1-backend-scoring}, \ref{tab:v1-frontend-scoring} og \ref{tab:v1-database-scoring} viser scoringen. Vurderingen af hvert kriterium og begrundelsen for valgene findes i Bilag D -- Analyse.
+Backend, frontend og database er analyseret efter samme metode som systemarkitekturen. Vurderingen af hvert kriterium og begrundelsen for valgene findes i Bilag D -- Analyse.
 
 %TC:ignore
 \begin{table}[H]
@@ -223,27 +230,32 @@ Backend, frontend og database er analyseret efter samme metode som systemarkitek
     \small
     \begin{tabularx}{\textwidth}{|X|c|c|c|c|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Kriterie} & \textbf{Vægt} & \textbf{ASP.NET Core} & \textbf{Go} & \textbf{Node.js} \\
         \hline
         Egnethed til projektet & 20\% & 9 & 7 & 8 \\
         \hline
+        \rowcolor{gray!20}
         Maintainability & 10\% & 9 & 7 & 6 \\
         \hline
         Performance & 5\% & 9 & 10 & 7 \\
         \hline
+        \rowcolor{gray!20}
         Kompetencer i gruppen & 10\% & 8 & 4 & 5 \\
         \hline
         Ecosystem/tooling & 5\% & 9 & 8 & 9 \\
         \hline
+        \rowcolor{gray!20}
         Fremtidig skalerbarhed & 5\% & 8 & 9 & 8 \\
         \hline
         Authentication, authorization og sikkerhed & 15\% & 9 & 6 & 7 \\
         \hline
+        \rowcolor{gray!20}
         Database- og transaktionsunderstøttelse & 15\% & 9 & 7 & 7 \\
         \hline
         API-dokumentation og testbarhed & 10\% & 9 & 7 & 7 \\
         \hline
+        \rowcolor{gray!20}
         Asynkrone processer og baggrundsjobs & 5\% & 9 & 9 & 8 \\
         \hline
         \rowcolor{gray!30}
@@ -262,27 +274,32 @@ Backend, frontend og database er analyseret efter samme metode som systemarkitek
     \small
     \begin{tabularx}{\textwidth}{|X|c|c|c|c|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Kriterie} & \textbf{Vægt} & \textbf{Angular} & \textbf{React} & \textbf{Vue} \\
         \hline
         Egnethed til projektet & 20\% & 9 & 7 & 7 \\
         \hline
+        \rowcolor{gray!20}
         Maintainability & 10\% & 9 & 7 & 7 \\
         \hline
         Performance & 5\% & 8 & 8 & 8 \\
         \hline
+        \rowcolor{gray!20}
         Kompetencer i gruppen & 10\% & 4 & 5 & 2 \\
         \hline
         Ecosystem/tooling & 5\% & 9 & 10 & 8 \\
         \hline
+        \rowcolor{gray!20}
         Fremtidig skalerbarhed & 5\% & 9 & 9 & 8 \\
         \hline
         Responsivt webdesign og mobilvisning & 10\% & 8 & 8 & 8 \\
         \hline
+        \rowcolor{gray!20}
         Formularer, routing og rollebaseret navigation & 10\% & 10 & 7 & 8 \\
         \hline
         State management og API-integration & 10\% & 8 & 8 & 8 \\
         \hline
+        \rowcolor{gray!20}
         Type safety og testbarhed & 10\% & 9 & 7 & 8 \\
         \hline
         Komponentstruktur og design system & 5\% & 9 & 9 & 8 \\
@@ -303,27 +320,32 @@ Backend, frontend og database er analyseret efter samme metode som systemarkitek
     \small
     \begin{tabularx}{\textwidth}{|X|c|c|c|c|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Kriterie} & \textbf{Vægt} & \textbf{PostgreSQL} & \textbf{MySQL} & \textbf{MongoDB} \\
         \hline
         Egnethed til projektet & 20\% & 10 & 8 & 5 \\
         \hline
+        \rowcolor{gray!20}
         Maintainability & 10\% & 9 & 8 & 6 \\
         \hline
         Performance & 5\% & 8 & 8 & 8 \\
         \hline
+        \rowcolor{gray!20}
         Kompetencer i gruppen & 10\% & 6 & 4 & 3 \\
         \hline
         Ecosystem/tooling & 5\% & 9 & 9 & 8 \\
         \hline
+        \rowcolor{gray!20}
         Fremtidig skalerbarhed & 5\% & 8 & 8 & 9 \\
         \hline
         Relationel integritet og transaktioner & 15\% & 10 & 9 & 5 \\
         \hline
+        \rowcolor{gray!20}
         Datamodel-fit til Echo & 10\% & 10 & 8 & 6 \\
         \hline
         Søgning, filtrering og query-fleksibilitet & 5\% & 9 & 7 & 6 \\
         \hline
+        \rowcolor{gray!20}
         Auditability og historik & 10\% & 10 & 8 & 5 \\
         \hline
         Drift og cloud-understøttelse & 5\% & 8 & 8 & 8 \\
@@ -339,9 +361,15 @@ Backend, frontend og database er analyseret efter samme metode som systemarkitek
 
 % ---------------------------------------------------------------------
 \subsubsection{Samlet valg af teknologier}
-De fire valg danner en sammenhængende teknologistak. Det gennemgående krav er transaktionssikkerhed: Når en opgave markeres som udført, skal opgavestatus, saldo, Karma Koins og transaktionshistorik ændres samlet og konsistent. Kravet er årsagen til, at microservices er fravalgt, og at ASP.NET Core og PostgreSQL vinder deres domæner. En Modular Monolith afvikler alle moduler i én proces mod én PostgreSQL-database, så én transaktion kan omfatte flere moduler via Entity Framework Core. Angular og ASP.NET Core forbindes gennem en OpenAPI-kontrakt, og begge bygger på statisk typede sprog, hvilket reducerer risikoen for datakonflikter i grænsefladen.\\
+% Måske ikke her, men hvor ellers? (BDD)
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{IMG/Echo-BDD.png}
+    \caption{BDD for Echo systemet - udbygget på baggrund af teknologiske analyse}
+    \label{fig:echo-bdd}
+\end{figure}
 
-Resultaterne er robuste: Det valgte alternativ fører med mindst 0,95 point i alle domæner, og forspringet skyldes primært egnethed og domænespecifikke kriterier frem for gruppens erfaring. Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
+De fire valg danner en sammenhængende teknologistak. En Modular Monolith afvikler alle moduler i én proces mod én PostgreSQL-database, så én transaktion kan omfatte flere moduler via Entity Framework Core. Angular og ASP.NET Core forbindes gennem en OpenAPI-kontrakt, og begge bygger på statisk typede sprog, hvilket reducerer risikoen for datakonflikter i grænsefladen. Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
 
 %TC:ignore
 \begin{table}[H]
@@ -350,27 +378,32 @@ Resultaterne er robuste: Det valgte alternativ fører med mindst 0,95 point i al
     \small
     \begin{tabularx}{\textwidth}{|P{2.6cm}|P{3.6cm}|X|}
         \hline
-        \rowcolor{gray!30}
+        \rowcolor{gray!50}
         \textbf{Område} & \textbf{Valg} & \textbf{Begrundelse} \\
         \hline
         Systemarkitektur & Modular Monolith (8,55) & ACID-transaktioner på tværs af moduler og håndhævet domæneopdeling uden infrastruktur-overhead. \\
         \hline
+        \rowcolor{gray!20}
         Backend & ASP.NET Core med C\# (8,85) & Indbygget sikkerhed, transaktioner via EF Core, OpenAPI og gruppens erfaring med C\#. \\
         \hline
         Frontend & Angular (8,35) & Indbygget routing, typede formularer og route guards samt en fast struktur. \\
         \hline
+        \rowcolor{gray!20}
         Database & PostgreSQL (9,10) & Constraints, serialiserbar isolation, transaktionel DDL og moden EF Core-provider. \\
         \hline
         API & REST med OpenAPI & Fælles kontrakt mellem frontend og backend (T1). \\
         \hline
+        \rowcolor{gray!20}
         Authentication og autorisation & ASP.NET Core Identity, JWT, rolle- og policy-baseret autorisation & Etableret standardløsning frem for egen implementering (T6). \\
         \hline
         Dataadgang & Entity Framework Core med Npgsql & Transaktioner og versionerede migrations (T5, T7). \\
         \hline
+        \rowcolor{gray!20}
         Baggrundsjobs & \texttt{BackgroundService} & Email og notifikationer adskilt fra request-flowet afbøder svag fejlisolering. \\
         \hline
         UI-komponenter & Eget komponentbibliotek med design tokens & Ensartet og responsivt design styret ét sted (T3). \\
         \hline
+        \rowcolor{gray!20}
         CI/CD & GitHub Actions & Pipeline opsættes tidligt, så koden løbende integreres og testes (T4). \\
         \hline
     \end{tabularx}
@@ -379,21 +412,12 @@ Resultaterne er robuste: Det valgte alternativ fører med mindst 0,95 point i al
 \end{table}
 %TC:endignore
 
-% Måske ikke her, men hvor ellers? (BDD)
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=1\linewidth]{IMG/Echo-BDD.png}
-    \caption{BDD for Echo systemet}
-    \label{fig:echo-bdd}
-\end{figure}
-
 % =====================================================================
 \subsection{UI/UX analyse}
 \label{sec:v1-uiux}
 UI/UX-analysen bygger bro mellem kravspecifikationen og den færdige frontend. User stories blev omsat til elleve sidetyper (V01--V11) med tilhørende brugerflows, som derefter blev tegnet som mockups. Ud fra mockupene blev der fastlagt en central styling og bygget et komponentbibliotek. Gennemgangen af sidetyperne, alle mockups, den centrale styling og komponentbiblioteket findes i Bilag D -- Analyse. Komponentbiblioteket er desuden vedlagt som HTML-filen \texttt{echo-design-system.html} i Bilag E -- Component Bibliotek.
 
 \subsubsection{Mock UI draft}
-Sidetyperne blev tegnet som wireframes i Excalidraw, opdelt efter brugerrolle, da samme side så forskellig ud afhængigt af rollen. Figur~\ref{fig:v1-mock-conreq} viser mockupet for Contributor og Requester. Mockupene blev gennemgået i gruppen, hvilket bl.a. viste, at listerne manglede filtrering og sortering, og at en status som ``Afventer svar'' skal gøre det klart, hvem der skal handle. Gennemgangen viste også, at opgavekortet var det mest gentagne element, og det blev derfor det første, der blev bygget.
 
 \begin{figure}[H]
     \centering
@@ -402,10 +426,10 @@ Sidetyperne blev tegnet som wireframes i Excalidraw, opdelt efter brugerrolle, d
     \label{fig:v1-mock-conreq}
 \end{figure}
 
-\subsubsection{Central styling og komponentbibliotek}
-Al global styling er samlet ét sted som design tokens, og komponenterne må kun bruge de semantiske tokens, fx \texttt{--button-primary-bg}. En ændring af brandfarven sker derfor ét sted. Farverne opfylder WCAG AA for normal tekst, og tilgængelighedsregler som synligt tastaturfokus gælder for alle komponenter.
+Sidetyperne blev tegnet som wireframes i Excalidraw, opdelt efter brugerrolle, da samme side så forskellig ud afhængigt af rollen. Figur~\ref{fig:v1-mock-conreq} viser mockupet for en Peer. Mockupene blev gennemgået i gruppen, hvor feedback blev givet og rettet kontinuerligt.
 
-Komponentbiblioteket består af 33 genbrugelige Angular-komponenter, bygget i den rækkefølge mockupene pegede på. Figur~\ref{fig:v1-taskcard} viser opgavekortet, der er sat sammen af delte komponenter som Card, Badge, Price og Button. En ny side kan dermed sættes sammen af eksisterende komponenter og får automatisk samme udseende og adfærd.
+\subsubsection{Central styling og komponentbibliotek}
+Al global styling er samlet ét sted som design tokens, og komponenterne må kun bruge de semantiske tokens, fx \texttt{--button-primary-bg}. En ændring af brandfarven sker derfor ét sted.
 
 \begin{figure}[H]
     \centering
@@ -413,5 +437,7 @@ Komponentbiblioteket består af 33 genbrugelige Angular-komponenter, bygget i de
     \caption{TaskCard i komponentbibliotekets testvisning med de tre statusværdier.}
     \label{fig:v1-taskcard}
 \end{figure}
+
+Komponentbiblioteket består af 33 genbrugelige Angular-komponenter. Figur~\ref{fig:v1-taskcard} viser opgavekortet, der er sat sammen af delte komponenter som Card, Badge, Price og Button. En ny side kan dermed sættes sammen af eksisterende komponenter og får automatisk samme udseende og adfærd. Det fulde biliotek kan ses i Bilag E - Component Bibliotek.
 
 \end{document}
