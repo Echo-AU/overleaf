@@ -313,11 +313,19 @@ Tabel \ref{tab:samlet-valg} viser det valgte teknologisk fundament. Scoren er de
         \rowcolor{gray!20}
         Database & PostgreSQL & 9,10 & MySQL (7,75) & Constraints, serialiserbar isolation, transaktionel DDL og en moden EF Core-provider (Npgsql). \\
         \hline
+        \rowcolor{gray!20}
+        Server & Hetzner Cloud (CPX22) & 9,00 & Azure (4,50) & Kan køre frem til eksamen til 19,99 euro om måneden, hvor Azure-kreditten ville være brugt op efter en måned. Universitetets klynge kan ikke nås udefra. \\
+        \hline
+        \rowcolor{gray!20}
+        Orkestrering & k3s & 9,15 & kubeadm (5,75) & Certificeret Kubernetes med lavt ressourceforbrug og indbygget ingress og lagring. Bevarer GitOps med ArgoCD. \\
+        \hline
+        Domæne og DNS & echo-au.dk hos one.com & -- & -- & A-records gør domænet uafhængigt af serveren, og domæne og DNS administreres samme sted. \\
+        \hline
     \end{tabularx}
 \end{table}
 
 \subsection{Afledte valg}
-Ud over de fire domæner fastlægger analyserne en række valg, der følger direkte af de valgte teknologier og af risikoanalysens responses:
+Ud over de syv områder fastlægger analyserne en række valg, der følger direkte af de valgte teknologier og af risikoanalysens responses:
 
 \begin{table}[H]
     \caption{Afledte teknologivalg}
@@ -349,8 +357,6 @@ Ud over de fire domæner fastlægger analyserne en række valg, der følger dire
         \hline
     \end{tabularx}
 \end{table}
-
-Containerisering, hosting og versionsstyring er ikke analyseret i dette bilag og fastlægges i forbindelse med arkitektur og opsætning af udviklingsmiljøet.
 
 \newpage
 

@@ -225,7 +225,7 @@ Valget har to konsekvenser. Fejlisolering (5/10) er arkitekturens svageste punkt
 
 % ---------------------------------------------------------------------
 \subsubsection{Backend, frontend, database og deploytment}
-Backend, frontend, database og deployment er analyseret efter samme metode som systemarkitekturen. Vurderingen af hvert kriterium og begrundelsen for valgene findes i Bilag D - Analyse.
+Backend, frontend, database og deployment er analyseret efter samme metode som systemarkitekturen, og tabellerne nedenfor viser den vægtede scoring for hvert område. Vurderingen af de enkelte kriterier og begrundelsen for valgene findes i Bilag D - Analyse, som også beskriver valget af domæne og DNS. Det valg er kun beskrevet i tekst, da det ikke havde reelle alternativer at score.
 
 %TC:ignore
 \begin{table}[H]
@@ -363,9 +363,64 @@ Backend, frontend, database og deployment er analyseret efter samme metode som s
 \end{table}
 %TC:endignore
 
+%TC:ignore
+\begin{table}[H]
+    \caption{Scoring af kandidater til server. Hetzner Cloud er valgt.}
+    \label{tab:v1-server-scoring}
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabularx}{\textwidth}{|X|c|c|c|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Kriterie} & \textbf{Vægt} & \textbf{Azure for Students} & \textbf{Hetzner Cloud} \\
+        \hline
+        Omkostning og driftsperiode & 50\% & 2 & 9 \\
+        \hline
+        \rowcolor{gray!20}
+        Ressourcer til hele stacken & 25\% & 10 & 10 \\
+        \hline
+        Fleksibilitet i opsætning & 25\% & 4 & 8 \\
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Vægtet score} & \textbf{100\%} & \textbf{4,50} & \textbf{9,00} \\
+        \hline
+    \end{tabularx}
+\end{table}
+%TC:endignore
+
+%TC:ignore
+\begin{table}[H]
+    \caption{Scoring af Kubernetes-distributioner. k3s er valgt.}
+    \label{tab:v1-k8s-scoring-rapport}
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabularx}{\textwidth}{|X|c|c|c|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Kriterie} & \textbf{Vægt} & \textbf{Kubernetes (kubeadm)} & \textbf{k3s} \\
+        \hline
+        Ressourceforbrug & 35\% & 5 & 9 \\
+        \hline
+        \rowcolor{gray!20}
+        Opsætning og drift & 25\% & 4 & 9 \\
+        \hline
+        Genbrug af manifester & 25\% & 6 & 9 \\
+        \hline
+        \rowcolor{gray!20}
+        Kompatibilitet & 15\% & 10 & 10 \\
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Vægtet score} & \textbf{100\%} & \textbf{5,75} & \textbf{9,15} \\
+        \hline
+    \end{tabularx}
+\end{table}
+%TC:endignore
+
 % ---------------------------------------------------------------------
 \subsubsection{Samlet valg af teknologier}
-De fire valg danner en sammenhængende teknologistak. En Modular Monolith afvikler alle moduler i én proces mod én PostgreSQL-database, dog med seperate db contexts, så én transaktion kan omfatte flere moduler via Entity Framework Core. Angular og ASP.NET Core forbindes gennem en OpenAPI-kontrakt, og begge bygger på statisk typede sprog, hvilket reducerer risikoen for datakonflikter i grænsefladen. Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
+Valgene danner en sammenhængende teknologistak. En Modular Monolith afvikler alle moduler i én proces mod én PostgreSQL-database, dog med separate DbContexts, så én transaktion kan omfatte flere moduler via Entity Framework Core.. Angular og ASP.NET Core forbindes gennem en OpenAPI-kontrakt, og begge bygger på statisk typede sprog, hvilket reducerer risikoen for datakonflikter i grænsefladen. Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
 
 %TC:ignore
 \begin{table}[H]
