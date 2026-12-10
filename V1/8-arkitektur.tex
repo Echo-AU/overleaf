@@ -1,6 +1,6 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Systemarkitektur}
-Echo er fordelt på to CPU'er, som vist i figur~\ref{fig:echo-bdd}. En \textit{allocate}-pil viser, at softwaren afvikles på den pågældende CPU: Angular på frontenden og ASP.NET på backenden. En \textit{uses}-pil viser, at ASP.NET gør brug af den eksterne tjeneste Resend til at sende e-mails.
+Med udgangspunkt i de afvejede resultater i analysen, er Echo systemet blevet fordelt på to CPU'er, som vist i figur~\ref{fig:echo-bdd}. En \textit{allocate}-pil viser, at softwaren afvikles på den pågældende CPU: Angular på frontenden og ASP.NET på backenden. En \textit{uses}-pil viser, at ASP.NET gør brug af den eksterne tjeneste Resend til at sende e-mails.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{IMG/Echo-BDD.png}
@@ -9,14 +9,17 @@ Echo er fordelt på to CPU'er, som vist i figur~\ref{fig:echo-bdd}. En \textit{a
 \end{figure}
 
 \section{SW Arkitektur} % Logical View 
-Dette afsnit beskriver Echos softwarearkitektur, altså de overordnede strukturer, systemet er bygget op af, og hvordan de hænger sammen. Arkitekturen skal sikre, at kravene fra de tidligere beskrevne epics og user stories kan realiseres i et system, der er til at vedligeholde og udvide.
+Dette afsnit beskriver Echos softwarearkitektur, altså de overordnede strukturer, systemet er bygget op af, og hvordan de hænger sammen. Arkitekturen skal sikre, at kravene fra de tidligere beskrevne epics og user stories kan realiseres i et system, der er til at vedligeholde og udvide.\\
+
+Systemet håndterer fejl, der opstår, når serveren eller databasen er utilgængelig. Disse fejl er dog ikke vist i diagrammerne, fordi det er en fælles prækondition for alle user stories, at serveren og databasen er tilgængelige.
+
 \subsection{Logical View}
 Logical View beskriver systemets funktionalitet set fra brugerens perspektiv, og hvordan den er fordelt på centrale begreber, ansvarsområder og deres indbyrdes relationer.\\
 
-I rapporten gennemgås større dele af arbejdet med Epic 1, som omhandler brugerdomænet. Det dækker de funktioner, der gør det muligt at oprette og anvende brugere i Echo, herunder samtlige roller, som systemet skal kunne håndtere. Hvor det er vurderet relevant, er funktionaliteten for en user story delt op i flere systemsekvensdiagrammer og code-level sekvensdiagrammer, mens det udfyldte klassediagram indeholder samtlige klasser og metoder. En tilsvarende detaljeret gennemgang for de øvrige user stories findes i bilag → projekt → arkitektur.
+I rapporten gennemgås større dele af arbejdet med Epic 1, som omhandler brugerdomænet. Det dækker de funktioner, der gør det muligt at oprette og anvende brugere i Echo, herunder samtlige roller, som systemet skal kunne håndtere. Hvor det er vurderet relevant, er funktionaliteten for en user story delt op i flere systemsekvensdiagrammer og code-level sekvensdiagrammer, mens det udfyldte klassediagram indeholder samtlige klasser og metoder. En tilsvarende detaljeret gennemgang for de øvrige user stories findes i Bilag F - Arkitektur.
 
 \subsubsection{Domænemodel}
-For at sikre, at softwaren afspejler virkeligheden, den skal understøtte, udarbejdes en domænemodel. På den måde dannes et overblik over Echos domæne som helhed og den giver arkitekturen en stabil kerne at bygge omkring:
+For at sikre, at softwaren afspejler virkeligheden, den skal understøtte, udarbejdes en domænemodel. På den måde dannes et overblik over Echo's domæne som helhed og den giver arkitekturen en stabil kerne at bygge omkring:
 
 \begin{figure}[H]
     \centering
@@ -27,7 +30,7 @@ For at sikre, at softwaren afspejler virkeligheden, den skal understøtte, udarb
 
 Modellen er bygget op omkring en navneordsanalyse og opdeling af domæneområder, baseret på de tidligere beskrevne Epics. Dette resulterer i fire domæneområder, opkaldt efter de respektive Epics. Denne opdeling i bruger-, opgave-, belønnings- og betalingsdomæne danner udgangspunkt for systemets moduler og klasser.\\
 
-Bemærkelsesværdigt er generaliseringen Bruger, som har specialiseringerne Organisation, Peer og Belønningspartner. Opgavedomænet består af Opgave som generalisering med specialiseringerne Organisationsopgave og Peer-opgave. Det ses desuden her, hvordan betalingsdomænet fungerer som det centrale bindeled mellem domænerne:
+Bemærkelsesværdigt er generaliseringen Bruger, som har specialiseringerne Organization, Peer og Reward Partner. Opgavedomænet består af Opgave som generalisering med specialiseringerne Organisationsopgave og Peer-opgave. Det ses desuden her, hvordan betalingsdomænet fungerer som det centrale bindeled mellem domænerne:
 
 \begin{itemize}
     \item Det indeholder brugerens konto (brugerdomæne)
@@ -40,7 +43,7 @@ Den tydelige opdeling gør det muligt at udvikle og vedligeholde domænerne rela
 
 \subsubsection{Systemsekvensdiagrammer}
 
-Nedenstående figurer viser de to systemsekvensdiagrammer, der tilsammen udgør user story 1: Brugerregistrering og verificering af email:
+Nedenstående figurer viser de to systemsekvensdiagrammer, der tilsammen udgør US 1: Brugerregistrering og verificering af email:
 
 \begin{figure}[H]
     \centering
@@ -56,9 +59,7 @@ Nedenstående figurer viser de to systemsekvensdiagrammer, der tilsammen udgør 
     \label{fig:us01-ssd2}
 \end{figure}
 
-Systemsekvensdiagrammerne indeholder livliner for aktører og CPU'er, og deres interaktioner udpensles. For alle systemsekvensdiagrammer i projektet er der 4 livliner, som altid er inkluderet: Bruger (primær aktør), Client (frontend), Server (backend) og database. På figur \ref{fig:us01-ssd1} er der tilføjet en ekstra livline: systemets eksterne system\footnote{Livlinen er markeret rød for at indikere, at det er en del af systemet, som gruppen ikke selv har udviklet - dette er et gennemgående tema for alle diagrammer relateret til arkitekturen} "Resend", et email API, der agerer supporting actor for denne user story - Den er med andre ord nødvendig for at gennemføre flowet.\\
-
-Systemet håndterer fejl, der opstår, når serveren eller databasen er utilgængelig. Disse fejl er dog ikke vist i diagrammerne, fordi det er en fælles prækondition for alle user stories, at serveren og databasen er tilgængelige.
+Systemsekvensdiagrammerne indeholder lifelines for aktører og CPU'er, og deres interaktioner udpensles. For alle systemsekvensdiagrammer i projektet er der 4 lifelines, som altid er inkluderet: Bruger (primær aktør), Client (frontend), Server (backend) og database. På figur \ref{fig:us01-ssd1} er der tilføjet en ekstra livline: systemets eksterne system\footnote{Livlinen er markeret rød for at indikere, at det er en del af systemet, som gruppen ikke selv har udviklet - dette er et gennemgående tema for alle diagrammer relateret til arkitekturen} "Resend", et email API, der agerer supporting actor for denne user story - den er med andre ord nødvendig for at gennemføre flowet.\\
 
 \subsubsection{Applikationsmodeller}
 
@@ -165,23 +166,29 @@ Herunder beskrives de processer og tråde Echo består af i drift, hvordan de sa
 Echo kører på én server med k3s, hvor hver proces afvikles som en container i sin egen pod. Tabel~\ref{tab:processer} viser systemets processer.
 
 \begin{table}[H]
-\caption{Echos processer i drift.}
-\label{tab:processer}
-\centering
-\begin{tabularx}{\textwidth}{lXc}
-\toprule
-\rowcolor{gray!50}
-Proces & Ansvar & Instanser \\
-\midrule
-Traefik & Ingress og reverse proxy. Modtager al HTTPS-trafik på echo-au.dk, afslutter TLS og videresender trafikken til frontend. & 1 \\
-\rowcolor{gray!20}
-Frontend (nginx) & Leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. & 1 \\
-Backend (.NET, Kestrel) & Modulær monolit med modulerne Users, Tasks, Payments og Rewards i én proces. & 1 \\
-\rowcolor{gray!20}
-PostgreSQL & Én database med ét schema pr. modul. & 1 \\
-ArgoCD, cert-manager & Udrulning fra Git og udstedelse af TLS-certifikater. & -- \\
-\bottomrule
-\end{tabularx}
+    \caption{Echos processer i drift.}
+    \label{tab:processer}
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabularx}{\textwidth}{|l|X|c|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Proces} & \textbf{Ansvar} & \textbf{Instanser} \\
+        \hline
+        Traefik & Ingress og reverse proxy. Modtager al HTTPS-trafik på echo-au.dk, afslutter TLS og videresender trafikken til frontend. & 1 \\
+        \hline
+        \rowcolor{gray!20}
+        Frontend (nginx) & Leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. & 1 \\
+        \hline
+        Backend (.NET, Kestrel) & Modulær monolit med modulerne Users, Tasks, Payments og Rewards i én proces. & 1 \\
+        \hline
+        \rowcolor{gray!20}
+        PostgreSQL & Én database med ét schema pr. modul. & 1 \\
+        \hline
+        ArgoCD, cert-manager & Udrulning fra Git og udstedelse af TLS-certifikater. & -- \\
+        \hline
+    \end{tabularx}
 \end{table}
 
 Da backend er en modular monolit, kalder modulerne hinanden som almindelige metodekald gennem kontraktprojekter i samme proces, jf. ADR 0004. Der er derfor ingen kommunikation mellem processer i form af beskedkøer eller lignende mellem modulerne. Den eneste kommunikation mellem processer er HTTP-kald fra klienten gennem Traefik og nginx til backend samt databaseforbindelserne fra backend til PostgreSQL. 
@@ -191,7 +198,7 @@ Traefik og Kubernetes' Services kan fordele trafikken mellem flere instanser af 
 
 Én replika gør backend til et single point of failure. Ved udrulning af en ny version fjerner Kubernetes dog ikke den gamle pod, før den nye er klar, så systemet forbliver tilgængeligt under en opdatering. Et nedbrud af selve serveren vil derimod gøre hele systemet utilgængeligt.\newline
 
-Backend er udformet, så den i princippet kan skaleres vandret ved at øge antallet af replikaer, da al tilstand, bortset fra data protection-nøglerne og rate limiting-tællerne, ligger i databasen. To forhold skal dog løses, før det er muligt:
+Backend er udformet, så den i princippet kan skaleres vandret ved at øge antallet af replikaer, da al tilstand, bortset fra data protection-nøglerne og rate limiting-tællerne, ligger i databasen. Tro forhold skal dog løses, før det er muligt:
 
 \begin{itemize}
 \item \textbf{Databasemigrationer:} Migrationerne køres ved opstart og ville med flere replikaer køre samtidigt, så de skal flyttes til et separat Kubernetes-job.
@@ -216,27 +223,33 @@ Samtidige requests isoleres fra hinanden på følgende måder:
 Når flere brugere tilgår de samme data samtidigt, kan der opstå fejl. Ved to samtidige overførsler fra samme konto kan begge læse saldoen, se at der er dækning og trække beløbet, så saldoen bruges to gange. PostgreSQL forhindrer ikke dette af sig selv, da standardisolationsniveauet \textit{Read Committed} kun viser data, som andre transaktioner allerede har gemt, og læsninger under Multiversion Concurrency Control (MVCC) ikke venter på skrivninger~\cite{PostgreSQLDocs}. Echo håndterer derfor samtidig adgang med mekanismerne i tabel~\ref{tab:samtidighed}, som alle virker i databasen, da en lås i backendens hukommelse kun gælder inden for én proces.
 
 \begin{table}[H]
-\label{tab:samtidighed}
-\centering
-\begin{tabularx}{\textwidth}{lXX}
-\toprule
-\rowcolor{gray!50}
-Mekanisme & Anvendelse & Forhindrer \\
-\midrule
-Pessimistisk lås (\texttt{SELECT \dots\ FOR UPDATE}) & Payments: afsenderens konto låses, før dækningen tjekkes, når afsenderen er en bruger eller escrow. & At samme saldo bruges to gange ved samtidige overførsler (double spend). \\
-\rowcolor{gray!20}
-Idempotensnøgle med unikt indeks & Payments: hver overførsel har en nøgle afledt af hændelsen. & At et genforsøg eller to samtidige requests for samme hændelse giver mere end én overførsel. \\
-Unikt indeks på kontoejer & Payments: oprettelse af konti ved første overførsel. & At der oprettes to konti til samme bruger. \\
-\rowcolor{gray!20}
-\textit{Serializable}-transaktion & Tasks: bedømmelser og accept af ansøgninger. & At en beslutning træffes på en forældet tilstand. \\
-Unikke indeks & Tasks, Rewards og kategorier. & Dubletter ved samtidige oprettelser. \\
-\rowcolor{gray!20}
-Optimistisk låsning (\texttt{ConcurrencyStamp}) & Users: Identitys egne opdateringer (e-mailbekræftelse, logout). & At to samtidige Identity-opdateringer af samme bruger overskriver hinanden. \\
-\bottomrule
-\caption{Mekanismer til beskyttelse af data ved samtidig adgang.}
-\end{tabularx}
+    \caption{Mekanismer til beskyttelse af data ved samtidig adgang.}
+    \label{tab:samtidighed}
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabularx}{\textwidth}{|X|X|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Mekanisme} & \textbf{Anvendelse} & \textbf{Forhindrer} \\
+        \hline
+        Pessimistisk lås (\texttt{SELECT \dots\ FOR UPDATE}) & Payments: afsenderens konto låses, før dækningen tjekkes, når afsenderen er en bruger eller escrow. & At samme saldo bruges to gange ved samtidige overførsler (double spend). \\
+        \hline
+        \rowcolor{gray!20}
+        Idempotensnøgle med unikt indeks & Payments: hver overførsel har en nøgle afledt af hændelsen. & At et genforsøg eller to samtidige requests for samme hændelse giver mere end én overførsel. \\
+        \hline
+        Unikt indeks på kontoejer & Payments: oprettelse af konti ved første overførsel. & At der oprettes to konti til samme bruger. \\
+        \hline
+        \rowcolor{gray!20}
+        \textit{Serializable}-transaktion & Tasks: bedømmelser og accept af ansøgninger. & At en beslutning træffes på en forældet tilstand. \\
+        \hline
+        Unikke indeks & Tasks, Rewards og kategorier. & Dubletter ved samtidige oprettelser. \\
+        \hline
+        \rowcolor{gray!20}
+        Optimistisk låsning (\texttt{ConcurrencyStamp}) & Users: Identitys egne opdateringer (e-mailbekræftelse, logout). & At to samtidige Identity-opdateringer af samme bruger overskriver hinanden. \\
+        \hline
+    \end{tabularx}
 \end{table}
-
 \paragraph{Låsning af konti.}
 Ledgeren er systemets mest kritiske data, da en fejl betyder, at kroner eller Karma Koins kan bruges to gange. Når en bruger- eller escrowkonto sender en overførsel, låses kontoen derfor, før det tjekkes, om der er dækning (pessimistisk låsning). Kommer der samtidig en anden overførsel fra samme konto, må den vente, til den første er færdig, og ser derefter den nye saldo. Systemets egne konti, fx kontoen der udsteder Karma Koins, låses ikke, da de altid står i minus og derfor ikke kan mangle dækning.
 
@@ -268,12 +281,12 @@ Samme problem som ved saldoen opstår, hvis to ansøgere accepteres samtidigt ti
 
 \subsubsection*{Opstartsrækkefølge}
 
-Backend afhænger af databasen, og starter den før PostgreSQL, fejler migrationen, og Kubernetes genstarter poden, indtil databasen svarer. Backendens readiness probe tjekker databaseforbindelsen, mens liveness proben kun tjekker, at processen svarer. En midlertidigt utilgængelig database stopper derfor blot trafikken til backend i stedet for at udløse en genstart.
+Backend afhænger af databasen, og starter den før PostgreSQL, fejler migrationen, og Kubernetes genstarter pod'en, indtil databasen svarer. Backendens readiness probe tjekker databaseforbindelsen, mens liveness proben kun tjekker, at processen svarer. En midlertidigt utilgængelig database stopper derfor blot trafikken til backend i stedet for at udløse en genstart.
 
 \begin{enumerate}
     \item PostgreSQL starter som et StatefulSet med et persistent volume.
     \item Backend starter og kører migrationerne for alle moduler, før den begynder at modtage requests.
-    \item Backendens readiness probe tjekker forbindelsen til databasen for alle modulernes \texttt{DbContext}. Først når den svarer OK, sendes der trafik til poden. Liveness proben tjekker udelukkende, at processen svarer.
+    \item Backendens readiness probe tjekker forbindelsen til databasen for alle modulernes \texttt{DbContext}. Først når den svarer OK, sendes der trafik til pod'en. Liveness proben tjekker udelukkende, at processen svarer.
     \item Frontend er uafhængig af de øvrige processer og kan starte når som helst.
 \end{enumerate}
 
@@ -295,9 +308,9 @@ Dette view beskriver hvilke fysiske noder Echo udrulles på, og hvilke protokoll
 Figur~\ref{fig:deployment-diagram} giver et samlet overblik over noderne og deres forbindelser, som uddybes i det følgende.
 
 \subsubsection*{Noder}
-Alle Echos processer på serversiden kører som pods i en k3s-klynge, der består af én node, dvs. én virtuel server. At hele systemet kører på én server, er valgt ud fra projektets omfang, og konsekvenserne for tilgængelighed og skalering er beskrevet Process View. Opsætningen af serveren er beskrevet i bilag $\rightarrow$ Driftsmiljø.\\
+Alle Echos processer på serversiden kører som pods i en k3s-klynge, der består af én node, dvs. én virtuel server. At hele systemet kører på én server, er valgt ud fra projektets omfang, og konsekvenserne for tilgængelighed og skalering er beskrevet i Process View. Opsætningen af serveren er beskrevet i bilag $\rightarrow$ Driftsmiljø.\\
 
-Frontend-poden indeholder dog kun nginx, der leverer Angular-applikationen som statiske filer og videresender kald til \texttt{/api/} til backend. Selve applikationen afvikles derfor i brugerens browser, og brugerens enhed er dermed også en node i deploymentdiagrammet, selvom den ikke er en del af klyngen. \\
+Frontend-pod'en indeholder dog kun nginx, der leverer Angular-applikationen, en Single Page Application (SPA), som statiske filer og videresender kald til \texttt{/api/} til backend. Selve applikationen afvikles derfor i brugerens browser, og brugerens enhed er dermed også en node i deploymentdiagrammet, selvom den ikke er en del af klyngen. \\
 
 Derudover afhænger systemet af fire eksterne tjenester. Tabel~\ref{tab:eksterne-tjenester} viser, hvad hver tjeneste anvendes til og hvad der sker, hvis den er utilgængelig.  
 

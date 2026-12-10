@@ -2,7 +2,7 @@
 \section{Resultater}
 \label{sec:resultater}
 
-Dette afsnit præsenterer resultatet af accepttesten, der er beskrevet i afsnittet Test. Resultaterne holdes op imod kravspecifikationens User Stories og ikke-funktionelle krav, mens vurderingen af dem følger i Diskussion. Resultatet af hvert enkelt scenarie findes i Bilag $\rightarrow$ Test.
+Dette afsnit præsenterer resultatet af accepttesten, der er beskrevet i afsnittet Test. Resultaterne holdes op imod kravspecifikationens User Stories og ikke-funktionelle krav, mens vurderingen af dem følger i Diskussion. Resultatet af hvert enkelt scenarie findes i Bilag I $\rightarrow$ Test.
 
 \subsection{Funktionelle krav}
 
@@ -15,7 +15,7 @@ Accepttesten består af 137 tests fordelt på 108 Gherkin-scenarier, hvoraf 129 
     \label{fig:tst-accept-us}
 \end{figure}
 
-Ni af de 15 User Stories er grønne, seks er gule, og ingen er røde. Fire af de gule er prioriteret MUST, nemlig US-02, US-04a, US-05 og US-14, mens US-06 er prioriteret SHOULD og US-03 COULD. Alle gule User Stories har en succesrate på mindst 67\,\%, og ingen User Story har mere end tre fejlede tests.
+Ni af de 15 User Stories er grønne, seks er gule, og ingen er røde. Fire af de gule er prioriteret MUST, nemlig US-02, US-04a, US-05 og US-14, mens US-06 er prioriteret SHOULD og US-03 COULD. Alle gule User Stories har en succesrate på mindst 67\,\%, og ingen User Story har mere end tre fejlede tests.\\
 
 Da en User Story med de nye farvegrænser bliver gul, så snart blot ét scenarie fejler, viser tabel~\ref{tab:accept-fejlede} de tests, der ikke bestod, og årsagen til hver af dem.
 
@@ -89,7 +89,27 @@ Af de 19 krav, der ikke er prioriteret WONT, er 16 opfyldt, ét er delvist opfyl
     \end{tabularx}
 \end{table}
 
-IFK3.1 er det eneste MUST-krav, der ikke er fuldt opfyldt. Konsekvensen ses blandt andet ved e-mailudbyderen Resend, hvor en fejl under registrering efterlader en bruger, der ikke kan bekræfte sin e-mail, jf. Deployment View.
+IFK3.1 er det eneste MUST-krav, der ikke er fuldt opfyldt. Konsekvensen ses blandt andet ved e-mailudbyderen Resend, hvor en fejl under registrering efterlader en bruger, der ikke kan bekræfte sin e-mail, jf. Deployment View. 
+
+% Eksempel på IFK2.3 der fejler
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{IMG/BILAG/mobile-1.png}
+        \caption{Navigation ikke er blevet gjort mobil venligt}
+        \label{fig:mobile1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{IMG/BILAG/mobile-2.png}
+        \caption{Scroll på en mobil vil forårsage y-overflow}
+        \label{fig:mobile1}
+    \end{subfigure}
+    \caption{Eksempel taget fra acceptesten af IKF3.1}
+    \label{fig:to-billeder}
+\end{figure}
 
 \subsection{Ledgerens konsistens}
 
@@ -99,13 +119,29 @@ Ud over accepttesten er kontolåsens effekt eftervist med et eksperiment, jf. Pr
 Modul- og integrationstestene dækker desuden 96,0\,\% af backendens linjer og 84,7\,\% af grenene, jf. afsnittet Test.
 
 \subsection{Endelige produkt}
-Den endelige applikation for Echo er og finde på \href{https://echo-au.dk/}{echo-au.dk}.
+I afsnittet om brugergrænsefladen blev der vist skitser af ``Find opgaver'' og ``Saldo og historik''. Nedenfor vises de faktisk implementerede sider i figur~\ref{fig:echo-au-find} og figur~\ref{fig:echo-au-saldo}.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{IMG/echo-au.png}
-    \caption{Screenshot fra echo-au.dk}
-    \label{fig:echo-au}
+    \includegraphics[width=\textwidth]{IMG/echo-au-find.png}
+    \caption{Screenshot fra echo-au.dk ``Find opgaver''}
+    \label{fig:echo-au-find}
 \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{IMG/echo-au-saldo.png}
+    \caption{Screenshot fra echo-au.dk ``Saldo og historik''}
+    \label{fig:echo-au-saldo}
+\end{figure}
+
+I den endelige applikation er følgende fravalgt:
+\begin{itemize}
+    \item Visning af transaktioner med grøn og rød farve.
+    \item Statusvisning for transaktionen. Da vi har anvendt et payment-mock-system, er dette ikke relevant nu, men det vil blive relevant i fremtidige udgaver af applikationen.
+    \item Mulighed for at udfolde en transaktion for at se flere detaljer.
+\end{itemize}
+
+Den endelige applikation for Echo kan tilgås via hjemmesiden \href{https://echo-au.dk/}{echo-au.dk}.
 
 \end{document}

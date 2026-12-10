@@ -1,0 +1,78 @@
+\documentclass[../frfr-main.tex]{subfiles}\begin{document}
+\section{Metoder og process}
+\subsection{Metoder}
+Nedenfor uddybes de metoder, der har haft betydning for projektets tekniske udformning.
+
+\subsubsection{Accepttestspecifikation}
+
+Accepttestene er specificeret i Gherkin-syntaks, der beskriver testscenarier i naturligt sprog efter strukturen \textit{Given--When--Then}. Scenarierne er derved læsbare for både tekniske og ikke-tekniske personer og kan anvendes til at afstemme forventningerne til en User Story, før den implementeres. Hvert scenarie er udledt af en User Story og fungerer som dens acceptkriterium, hvilket har præciseret kravene, da der skal tages stilling til konkrete udgangssituationer og edge cases som utilstrækkelig saldo.
+
+\subsubsection{Arkitektur og design}
+
+Arkitekturen dokumenteres med N+1-modellen \cite{gregersen2026}, der er en udvidelse af Kruchtens 4+1-model \cite{kruchten1995}. Modellen beskriver softwarearkitekturen fra flere perspektiver, der hver adresserer en bestemt interessent eller problemstilling. Modellen er valgt, da den anbefales i projektvejledningen, og fordi den er kendt fra tidligere semestre. Følgende views indgår:
+
+\paragraph{N+1.}
+\begin{description}
+    \item[Logical View:] Applikationsmodeller, der beskriver, hvordan systemet er gået fra arkitekturens koncept til den reelle implementering.
+    \item[Process View:] Processer og tråde, deres samarbejde og allokeringen af de logiske elementer.
+    \item[Deployment View:] Den fysiske udrulning til noder og kommunikationsprotokoller.
+    \item[Data View:] Databaser, skemaer og dataflows i systemet.
+    \item[Security View:] Sikkerhedsmekanismer, herunder autentifikation og autorisation.
+    \item[Implementation/Development View:] Kildekodens organisering og de leverancer, der bygges fra den.
+\end{description}
+
+\paragraph{Modelleringsværktøjer.}
+Systemets modeller er udarbejdet i UML \cite{omg2017uml} med draw.io, da notationen er standardiseret og derfor kan læses entydigt af eksterne læsere. Til uformelle skitser og illustrationer, hvor en standardiseret notation ikke er nødvendig, er Excalidraw anvendt. 
+
+\paragraph{Systemmodellering.}
+Overgangen fra arkitektur til design er foretaget iterativt for hver User Story efter følgende trin:
+
+\begin{enumerate}
+    \item De nødvendige klasser identificeres og placeres i et klassediagram uden metoder.
+    \item Funktionaliteten implementeres ud fra konceptet.
+    \item Sekvensdiagrammet opdateres med de faktiske metoder samt de lifelines og klasser, der er fundet nødvendige undervejs.
+    \item Klassediagrammet udfyldes, så det afspejler den reelle implementering.
+\end{enumerate}
+
+Trin 2 til 4 gentages sideløbende med udviklingen, indtil funktionaliteten består accepttesten, og modellerne stemmer overens med koden.
+
+\paragraph{Architecture Decision Records.}
+Væsentlige arkitekturbeslutninger dokumenteres løbende som Architecture Decision Records (ADR). En ADR er et kort dokument, der beskriver én beslutning, begrundelsen for den og dens konsekvenser. Metoden er valgt, fordi flere gruppemedlemmer udvikler features parallelt, og beslutninger som eksempelvis opdelingen af backend i moduler påvirker hele kodebasen. ADR'erne gør det muligt at spore, hvorfor en løsning er valgt, og hvilke konsekvenser den har. Beslutningerne gennemgås i afsnittet Arkitektur.
+
+\subsubsection{Versionsstyring}
+
+Kodebasen versionsstyres i GitHub og er fordelt på tre repositories: backend, frontend og et GitOps-repository med systemets Kubernetes-konfiguration. Al ny funktionalitet udvikles på feature-branches, og main er beskyttet af et versionsstyret GitHub Ruleset, der sikrer følgende: \newline
+
+\begin{itemize}
+    \item Direkte commits til main er blokeret, og al kode integreres via en Pull Request.
+    \item En Pull Request skal godkendes af mindst ét andet gruppemedlem.
+    \item Alle automatiserede tests og byggeprocesser skal passere, før koden kan merges.
+\end{itemize}
+
+Rulesettet er versionsstyret som en fil i repositoriet, så beskyttelsen af main er dokumenteret sammen med koden.
+
+\subsubsection{CI/CD}
+
+Continuous Integration er implementeret med GitHub Actions, der ved hver Pull Request og push til main bygger og tester backend og frontend. Kombineret med rulesettet kan kode, der ikke bygger eller ikke består testene, derfor ikke integreres i main.\newline
+
+Udrulningen følger GitOps-princippet, hvor Git er den eneste kilde til, hvad der kører i produktion. Ved en release bygges et container-image, og pipelinen opdaterer image-referencen i GitOps-repositoriet, som ArgoCD automatisk synkroniserer til Kubernetes-klyngen. Manuelle ændringer i klyngen rulles tilbage, så hver ændring i produktionsmiljøet kan spores til et commit. Den konkrete udrulning beskrives i Deployment View.
+
+\subsection{Process}
+Projektet er gennemført af tre gruppemedlemmer fra uge 34 til uge 50 efter en hybrid udviklingsmodel. Da afleveringsfristen og semesterets milepæle ligger fast, er den overordnede tidsplan fastlagt i et Gantt-diagram, mens udviklingen er styret iterativt på et Kanban-board, fordi omfanget af de enkelte User Stories ikke kunne fastlægges fra start. Gruppens størrelse gjorde formelle roller overflødige, men gjorde samtidig hvert medlem ansvarligt for en større del af systemet, hvilket er imødegået med en samarbejdsaftale og krav om review af al kode.\\
+
+Inden for tidsplanen er arbejdet planlagt efter trappemodellen, hvor vejen til målet opdeles i delmål, jf. figur~\ref{fig:trappemodel}. Delmålene evalueres på ugentlige møder, og viser et delmål sig urealistisk, revideres det sammen med de efterfølgende trin.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{IMG/trappmodel.drawio.png}
+    \caption{Trappemodellen anvendt i projektet.}
+    \label{fig:trappemodel}
+\end{figure}
+
+Den fulde beskrivelse af processen, herunder mødestruktur, arbejdsfordeling og samarbejdsaftale, findes i Bilag $\rightarrow$ Procesbeskrivelse.
+
+\subsection{Opsamling på Metode og process}
+Skriv her kort bla...
+
+\newpage
+\end{document}

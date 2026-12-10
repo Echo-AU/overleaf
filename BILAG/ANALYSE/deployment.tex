@@ -1,0 +1,154 @@
+\documentclass[../D-Analyse.tex]{subfiles}\begin{document}
+\section{Deployment}
+\label{sec:deployment-analyse}
+Når systemets teknologier er valgt, skal det afgøres, hvordan Echo gøres offentligt tilgængeligt. Analysen omfatter tre valg, der bygger på hinanden: hvilken server systemet kører på, hvilken Kubernetes-distribution der afvikler containerne, og hvor domænet registreres.
+
+\subsection{Valg af server}
+Det første valg er, hvor systemet skal køre. Under udviklingen blev Echo udrullet i en virtuel klynge på universitetets k3s-platform, men den klynge kan kun nås fra universitetets netværk. Analysen sammenligner derfor den eksisterende løsning med to udbydere af virtuelle servere:
+\begin{itemize}
+    \item \textbf{Universitetets klynge:} Den virtuelle klynge (vcluster), som Echo kørte i under udviklingen.
+    \item \textbf{Azure for Students:} Microsofts studieabonnement med 100 dollars i kredit i 12 måneder.
+    \item \textbf{Hetzner Cloud:} En tysk udbyder af virtuelle servere med datacentre i EU, der afregner pr. time med et månedligt loft.
+\end{itemize}
+
+\paragraph{Krav}
+Kravene til serveren følger af projektets mål om, at Echo skal være offentligt tilgængeligt på eget domæne, echo-au.dk. Systemet skal samtidig være i drift frem til eksamen, og den eksisterende GitOps-proces skal bevares, så et release fortsat udrulles automatisk gennem ArgoCD, jf. afsnittet Versionsstyring.\\
+
+Universitetets klynge opfylder ikke det første krav. Klyngens indgang har en privat IP-adresse, og universitetets proxy videresender kun adresser under projektplatformens eget domæne. Hverken at lade universitetet route echo-au.dk til klyngen eller at føre trafikken ud gennem en tunnel blev godkendt af universitetets administrator, da begge løsninger ville åbne et delt, internt miljø mod internettet og dermed flytte risiko over på universitetet og de øvrige projekter. Administratoren anbefalede i stedet en separat virtuel server, og universitetets klynge indgår derfor ikke i den videre vurdering. De fulde overvejelser fremgår af Bilag $\rightarrow$ Driftsmiljø og udrulning.\\
+
+Valget står dermed mellem Azure og Hetzner, som vurderes ud fra tre vægtede kriterier i tabel~\ref{tab:v1-drift-kriterier}. Omkostning og driftsperiode vægtes højest, da en server, der lukkes før eksamen, ikke opfylder projektets mål, uanset hvor velegnet den i øvrigt er.
+
+%TC:ignore
+\begin{table}[H]
+    \caption{Vurderingskriterier for valg af server}
+    \label{tab:v1-drift-kriterier}
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabularx}{\textwidth}{|P{4.2cm}|c|X|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Kriterie} & \textbf{Vægt} & \textbf{Relevans for Echo} \\
+        \hline
+        Omkostning og driftsperiode & 50\% & Serveren skal kunne køre gennem aflevering og eksamen til en overkommelig pris, uden at systemet lukkes ned undervejs. \\
+        \hline
+        \rowcolor{gray!20}
+        Ressourcer til hele stacken & 25\% & k3s, ArgoCD, PostgreSQL, backend og frontend kræver anslået 1,5--2 GB RAM. Serveren skal have plads til dem med margin, så GitOps-processen kan bevares. \\
+        \hline
+        Fleksibilitet i opsætning & 25\% & Konto, region og maskintype skal kunne vælges frit, så serveren kan tilpasses behovet. \\
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Total} & \textbf{100\%} & \\
+        \hline
+    \end{tabularx}
+\end{table}
+%TC:endignore
+
+\paragraph{Vurdering}
+\textbf{Omkostning og driftsperiode (50\%).} Azure-kreditten er gratis og kræver intet kreditkort, men den billigste tilgængelige maskine med 2 vCPU og 4 GB RAM (D2ls\_v7) koster omkring 98 dollars om måneden. Kreditten ville dermed være brugt op efter cirka en måned, dvs. før aflevering og eksamen, hvorefter systemet lukkes ned. Hetzners tilsvarende server (CPX22) koster 19,99 euro om måneden ekskl. moms, og da der afregnes pr. time med månedsprisen som loft, betales der kun, så længe serveren eksisterer.\
+\textit{Score: Azure 2, Hetzner 9.}\\
+
+\textbf{Ressourcer til hele stacken (25\%).} Begge udbydere tilbyder en maskine med 2 vCPU og 4 GB RAM, som giver plads til den estimerede stack med omkring 2 GB i margin. Kriteriet skelner derfor ikke mellem kandidaterne, men det afgør serverens størrelse, jf. Beslutning.\
+\textit{Score: Azure 10, Hetzner 10.}\\
+
+\textbf{Fleksibilitet i opsætning (25\%).} Azure for Students var begrænset på flere punkter. Login med universitetskontoen blev blokeret og måtte løses med en privat Microsoft-konto, abonnementet var låst til fem europæiske regioner, og de billige maskiner i B-serien kunne ikke vælges. Hetzner har en enkel prisstruktur med flere planer at vælge imellem, men den billigste plan med tilstrækkelige ressourcer (CX33) var udsolgt.\
+\textit{Score: Azure 4, Hetzner 8.}
+
+\paragraph{Scoring}
+Tabel~\ref{tab:v1-drift-scoring} samler scorerne og den vægtede totalscore.
+
+%TC:ignore
+\begin{table}[H]
+    \caption{Scoring af kandidater til server}
+    \label{tab:v1-drift-scoring}
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabularx}{\textwidth}{|X|c|c|c|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Kriterie} & \textbf{Vægt} & \textbf{Azure for Students} & \textbf{Hetzner Cloud} \\
+        \hline
+        Omkostning og driftsperiode & 50\% & 2 & 9 \\
+        \hline
+        \rowcolor{gray!20}
+        Ressourcer til hele stacken & 25\% & 10 & 10 \\
+        \hline
+        Fleksibilitet i opsætning & 25\% & 4 & 8 \\
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Vægtet score} & \textbf{100\%} & \textbf{4,50} & \textbf{9,00} \\
+        \hline
+    \end{tabularx}
+\end{table}
+%TC:endignore
+
+\paragraph{Beslutning}
+Valget er faldet på \textbf{Hetzner Cloud}, som opnår en vægtet score på 9,00 mod 4,50 for Azure. Forspringet på 4,50 point kommer primært fra omkostning og driftsperiode (+3,50) og sekundært fra fleksibilitet (+1,00), mens ressourcerne er ens. Da Hetzner scorer mindst lige så højt som Azure på alle kriterier, afhænger resultatet ikke af den valgte vægtning.\\
+
+Serverens størrelse følger af ressourcekriteriet. Planen med 2 GB RAM (CPX12) ville kun have plads, hvis ArgoCD og dermed GitOps blev fravalgt, og planen med 1 GB (CPX02) ville risikere, at processer blev stoppet på grund af manglende hukommelse. Serveren er derfor en CPX22 med 2 vCPU, 4 GB RAM og 80 GB disk i Helsinki.\\
+
+Valget har to konsekvenser. Med en egen server står projektet selv for den drift og sikkerhed, som universitetet tidligere varetog, og serveren er derfor sikret med nøglebaseret SSH, en firewall uden for serveren og automatiske sikkerhedsopdateringer, jf. Security View. Samtidig kører hele systemet på én server uden redundans, så et nedbrud på serveren gør Echo utilgængeligt, indtil serveren er genopbygget fra Git, jf. Bilag $\rightarrow$ Driftsmiljø og udrulning.
+
+\subsection{Valg af Kubernetes-distribution}
+Med serveren valgt skal det afgøres, hvordan containerne afvikles på den. Docker Compose blev overvejet som et enklere alternativ, da det kan afvikle de samme containere på én server uden en orkestreringsplatform. Compose understøtter dog ikke ArgoCD, så GitOps-processen og manifesterne fra universitetets klynge skulle erstattes, og en ny version ville ikke kunne udrulles uden nedetid, sådan som Kubernetes gør ved først at fjerne den gamle pod, når den nye er klar. Valget af Kubernetes er desuden et bevidst læringsmål. Projektet bygger videre på erfaringen med orkestrering fra et tidligere valgfag og viser, at systemet kan sættes i drift på en platform, der også anvendes i større systemer. Prisen er et højere ressourceforbrug og mere opsætning end med Compose, hvilket gør valget af distribution vigtigt. Da k3s også er Kubernetes, er valget ikke mellem Kubernetes og et alternativ, men mellem to måder at installere det på:
+\begin{itemize}
+    \item \textbf{Kubernetes (kubeadm):} Den officielle installation af fuld Kubernetes, hvor netværk, ingress og lagring sættes op manuelt.
+    \item \textbf{k3s:} En letvægtsdistribution, der er certificeret Kubernetes og leveres med ingress-controller (Traefik), load balancer (ServiceLB) og lokal lagring (local-path).
+\end{itemize}
+
+\paragraph{Vurdering}
+Kandidaterne vurderes ud fra fire kriterier, der alle følger af, at klyngen skal køre på én server med 4 GB RAM og genbruge den eksisterende opsætning. Tabel~\ref{tab:v1-k8s-scoring} samler kriterier, vægte og scorer.\\
+
+\textbf{Ressourceforbrug (35\%).} k3s og ArgoCD udgør alene omkring 1--1,3 GB af stackens estimerede forbrug. k3s anslås at bruge omkring 0,6 GB mod 1,2--1,5 GB for en installation med kubeadm, som dermed ville bruge op til 1 GB mere af den margin, der lå til grund for valget af server.\
+\textit{Score: kubeadm 5, k3s 9.}\\
+
+\textbf{Opsætning og drift (25\%).} Med kubeadm skal netværks-plugin, ingress-controller og lagring vælges, installeres og vedligeholdes manuelt. k3s leveres med disse komponenter, så de ikke kræver opsætning.\
+\textit{Score: kubeadm 4, k3s 9.}\\
+
+\textbf{Genbrug af manifester (25\%).} Da universitetets klynge også kører k3s, kunne manifesterne genbruges med to ændringer: lagringstypen \texttt{longhorn} blev erstattet af \texttt{local-path}, og universitetets gateway-konfiguration blev erstattet af en Ingress med HTTPS. Med kubeadm skulle de samme ændringer laves, men mod komponenter, som først skulle vælges og installeres.\
+\textit{Score: kubeadm 6, k3s 9.}\\
+
+\textbf{Kompatibilitet (15\%).} Begge er certificeret Kubernetes, så \texttt{kubectl}, Kustomize, ArgoCD og k9s fungerer ens.\
+\textit{Score: kubeadm 10, k3s 10.}
+
+%TC:ignore
+\begin{table}[H]
+    \caption{Scoring af Kubernetes-distributioner}
+    \label{tab:v1-k8s-scoring}
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \small
+    \begin{tabularx}{\textwidth}{|X|c|c|c|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Kriterie} & \textbf{Vægt} & \textbf{Kubernetes (kubeadm)} & \textbf{k3s} \\
+        \hline
+        Ressourceforbrug & 35\% & 5 & 9 \\
+        \hline
+        \rowcolor{gray!20}
+        Opsætning og drift & 25\% & 4 & 9 \\
+        \hline
+        Genbrug af manifester & 25\% & 6 & 9 \\
+        \hline
+        \rowcolor{gray!20}
+        Kompatibilitet & 15\% & 10 & 10 \\
+        \hline
+        \rowcolor{gray!30}
+        \textbf{Vægtet score} & \textbf{100\%} & \textbf{5,75} & \textbf{9,15} \\
+        \hline
+    \end{tabularx}
+\end{table}
+%TC:endignore
+
+\paragraph{Beslutning}
+Valget er faldet på \textbf{k3s}, som opnår 9,15 mod 5,75 for kubeadm. Forspringet på 3,40 point fordeler sig på ressourceforbrug (+1,40), opsætning og drift (+1,25) og genbrug af manifester (+0,75). Ligesom for serveren scorer den valgte kandidat mindst lige så højt på alle kriterier, så resultatet afhænger ikke af vægtningen.\\
+
+k3s' indbyggede komponenter er dog skabt til få noder, hvilket har en konsekvens for data. \texttt{local-path} gemmer databasen direkte på serverens disk uden replikering, så et disknedbrud vil miste data, medmindre der er en backup. Databasen har endnu ingen backup, og en løsning med et CronJob er beskrevet i Bilag $\rightarrow$ Driftsmiljø og udrulning. Ved første udrulning ramte PostgreSQL desuden en fejl i samspillet mellem Ubuntu 26.04 og containerens AppArmor-profil. Fejlen lå ikke i manifesterne, og erfaringen er, at styresystemet bør være en LTS-version, der har været ude et stykke tid, da værktøjer som k3s halter efter de nyeste distributioner.
+
+\subsection{Valg af domæne og DNS}
+Det sidste valg er, hvor domænet registreres, og hvem der oversætter det til serverens IP-adresse. Valget vurderes ikke med vægtede kriterier, da det kun stiller ét funktionelt krav: Domænet skal kunne pege på serveren med A-records, hvilket enhver registrar understøtter. Da kravet er så generelt, er der ikke foretaget en egentlig sammenligning af udbydere, og domænet echo-au.dk er registreret hos one.com, hvor det ønskede navn var ledigt. one.com's egne navneservere anvendes også til DNS, så domæne og DNS administreres samme sted.\\
+
+To A-records, \texttt{echo-au.dk} og \texttt{www.echo-au.dk}, peger på serverens IP-adresse med en TTL på 600 sekunder. Domænet er dermed uafhængigt af serveren, og en flytning til en ny server kræver kun, at de to records ændres. Den lave TTL betyder, at en sådan ændring slår igennem inden for 10 minutter, mod at resolvere slår navnet op oftere. TTL beskytter derimod ikke mod overbelastningsangreb (DDoS). Da domænet peger direkte på serverens IP-adresse, afhænger beskyttelsen af Hetzners basale DDoS-beskyttelse, og en proxy som Cloudflare foran serveren er en mulig udvidelse.
+
+\end{document}

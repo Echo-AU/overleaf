@@ -1,6 +1,6 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Kravspecifikation}
-Til kravspecifikationen har gruppen anvendt Scrums Epics \& User Stories. De ikke-funktionelle krav er inddelt efter FURPS \cite{grady1987}, og alle krav er prioriteret efter MoSCoW-modellen \cite{clegg1994}. Den fulde kravspecifikation findes i Bilag $\rightarrow$ Kravspecifikation.
+Til kravspecifikationen har gruppen anvendt Scrums Epics \& User Stories\cite{atlas_scrum}. De ikke-funktionelle krav er inddelt efter FURPS \cite{grady1987}, og alle krav er prioriteret efter MoSCoW-modellen \cite{clegg1994}.
 
 \subsection{Funktionelle krav}
 
@@ -12,7 +12,7 @@ Til kravspecifikationen har gruppen anvendt Scrums Epics \& User Stories. De ikk
     \label{fig:ac}
 \end{figure}
 
-Følgende tabel beskriver systemets forskellige aktører [Peer, Organization, Reward Partner]. Her skal en Peer anses som en rolle, der kan påtage sig to forskellige funktioner - enten som bidragsyder eller som bidragsanmoder. \textbf{User} bruges som samlet betegnelse for alle aktører, og den, der har oprettet en opgave eller aktivitet, kaldes \textbf{Poster}.
+Følgende tabel beskriver systemets forskellige aktører (Peer, Organization, Reward Partner). Her skal en Peer anses som en rolle, der kan påtage sig to forskellige funktioner - enten som bidragsyder eller som opretter af opgaver. \textbf{User} bruges som samlet betegnelse for alle aktører, og den, der har oprettet en opgave eller aktivitet, kaldes \textbf{Poster}.
 
 %TC:ignore
 \begin{table}[H]
@@ -36,14 +36,7 @@ Følgende tabel beskriver systemets forskellige aktører [Peer, Organization, Re
 %TC:endignore
 
 \subsubsection{Epics}
-Følgende Epics er opsat til at inddele udviklingen af projektet i:
-
-\begin{enumerate}
-    {\color{blue}\item Brugere}
-    {\color{red}\item Opgaver}
-    {\color{green!60!black}\item Betalinger}
-    {\color{yellow!60!black}\item Belønninger}
-\end{enumerate}
+På baggrund af problemformuleringens underspørgsmål er projektet delt op i 4 Epics, set forneden i et Epic-baseret Aktør-kontekst diagram:
 
 \begin{figure}[H]
     \centering
@@ -53,7 +46,7 @@ Følgende Epics er opsat til at inddele udviklingen af projektet i:
 \end{figure}
 
 \subsubsection{User Stories}
-Tabel~\ref{tab:user-stories} viser de user stories, som projektet skal kunne opfylde, inddelt i de opsatte Epics. \textbf{User} bruges som samlet betegnelse for alle typer af brugere i scenarier, hvor alle kan udnytte user storien.
+Tabel~\ref{tab:user-stories} viser de user stories, som projektet skal kunne opfylde, inddelt i de opsatte Epics. \textbf{User} bruges som samlet betegnelse for alle typer af brugere i scenarier, hvor alle kan udnytte user storien. Udpensling af hver US's acceptkriterier sker i Bilag A - Kravspecifikation, i form af en acceptestspecifikation.
 %TC:ignore
 {\renewcommand{\arraystretch}{1.3}
 \begin{xltabular}{\textwidth}{|l|X|}
@@ -72,7 +65,7 @@ Tabel~\ref{tab:user-stories} viser de user stories, som projektet skal kunne opf
     \rowcolor{gray!30}
     \multicolumn{2}{|l|}{\cellcolor{blue!10}\textbf{\color{blue}Epic 1 -- Brugere}} \\
     \hline
-    US-01 & Som \textbf{User} skal jeg kunne oprette en konto som \textbf{Peer} eller \textbf{Organization} og verificere min email, så jeg har en profil jeg kan anvende. \\
+    US-01 & Som bruger af systemet skal jeg kunne oprette en konto som \textbf{Peer} eller \textbf{Organization} og verificere min email, så jeg har en profil jeg kan anvende. \\
     \hline
     \rowcolor{gray!20}
     US-02 & Som \textbf{User} skal jeg kunne logge ind på min konto, så jeg kan deltage på platformen. \\
@@ -82,10 +75,10 @@ Tabel~\ref{tab:user-stories} viser de user stories, som projektet skal kunne opf
     \rowcolor{gray!30}
     \multicolumn{2}{|l|}{\cellcolor{red!10}\textbf{\color{red}Epic 2 -- Opgaver}} \\
     \hline
-    US-04a & Som en \textbf{Organization} skal jeg kunne oprette og offentliggøre aktiviteter, så \textbf{Contributors} kan finde og tilmelde sig dem for at bidrage til min organisations formål. \\
+    US-04a & Som en \textbf{Organization} skal jeg kunne oprette og offentliggøre aktiviteter, så \textbf{Peers} kan finde og tilmelde sig dem for at bidrage til min organisations formål. \\
     \hline
     \rowcolor{gray!20}
-    US-04b & Som \textbf{Peer} bør jeg kunne oprette opgaver, der beskriver den hjælp, jeg har brug for, så \textbf{Contributors} kan finde og tilmelde sig dem. \\
+    US-04b & Som \textbf{Peer} bør jeg kunne oprette opgaver, der beskriver den hjælp, jeg har brug for, så andre \textbf{Peers} kan finde og tilmelde sig dem. \\
     \hline
     US-05 & Som en \textbf{Peer} skal jeg kunne gennemse tilgængelige opgaver fra \textbf{Posters (Org/Peer)}, og ansøge til dem, som er relevante for mig. \\
     \hline
@@ -100,7 +93,7 @@ Tabel~\ref{tab:user-stories} viser de user stories, som projektet skal kunne opf
     \rowcolor{gray!30}
     \multicolumn{2}{|l|}{\cellcolor{green!10}\textbf{\color{green!60!black}Epic 3 -- Betalinger}} \\
     \hline
-    US-09 & Som en \textbf{Organization} skal jeg kunne belønne en \textbf{Peer} med Karma Koins, når jeg godkender vedkommendes bidrag til en udført aktivitet, så den frivillige indsats anerkendes digitalt, uden at jeg skal benytte likvide midler. \\
+    US-09 & Som en \textbf{Organization} skal jeg kunne belønne en \textbf{Peer} med virtuelle point, Karma Koins, når jeg afslutter den frivillige aktivitet, så vedkommendes bidrag anerkendes digitalt, uden at jeg skal benytte likvide midler. \\
     \hline
     \rowcolor{gray!20}
     US-10 & Som en \textbf{Peer} bør jeg kunne betale en anden \textbf{Peer} med rigtige penge for en udført opgave, så jeg nemt og sikkert kan kompensere den \textbf{Peer}, der har hjulpet mig. \\
@@ -215,7 +208,7 @@ Tabel~\ref{tab:ifk} viser de ikke-funktionelle krav, inddelt efter FURPS-kategor
 %TC:endignore
 
 \subsection{Kvalitetsfaktorer}%FURPS+
-Nedenstående tabel viser en overordnet prioritering af de ikke-funktionelle kvalitetsområder. Prioriteringen foretages på en skala fra 1-5, hvor 5 angiver den højeste betydning for projektets succes. For de fuldbyrdede begrundelser henvises til bilag $\rightarrow$ Kravspecifikation.
+Nedenstående tabel viser en overordnet prioritering af de ikke-funktionelle kvalitetsområder. Prioriteringen foretages på en skala fra 1-5, hvor 5 angiver den højeste betydning for projektets succes.
 %TC:ignore
 \begin{table}[H]
     \caption{Prioriteringstabel af kvalitetsfaktorer for Echo}
@@ -313,7 +306,7 @@ Tabellen nedenfor viser prioriteringen af user stories og ikke-funktionelle krav
 \subsubsection{Brugergrænseflade}
 For at præcisere hvordan de funktionelle krav skal opleves af brugeren, har gruppen udarbejdet skitser af udvalgte skærmbilleder i Excalidraw. Skitserne er bevidst holdt simple og viser layout og placering af centrale elementer som lister, knapper og saldooversigter. Formålet er at skabe en fælles forståelse af platformens centrale områder, inden de implementeres. Da Usability er prioriteret højest i kvalitetsfaktorerne (tabel~\ref{tab:furps}), er skitserne desuden lavet med udgangspunkt i IFK2.1, så en ny bruger kan anvende siden uden introduktion.\\
 
-Følgende to skærmbilleder er udvalgt, da de dækker platformens to kerneområder: at finde og udføre opgaver, og at blive belønnet for dem. Skitser af de øvrige skærmbilleder findes i Bilag $\rightarrow$ Kravspecifikation.
+Følgende to skærmbilleder er udvalgt, da de dækker platformens to kerneområder: at finde og udføre opgaver, og at blive belønnet for dem. Skitser af de øvrige skærmbilleder findes i Bilag A - Kravspecifikation.
 
 
 \paragraph{Find opgaver}
@@ -341,6 +334,6 @@ Figur~\ref{fig:ui-saldo} viser transaktionsoversigten, hvor en \textbf{User} kan
     \label{fig:ui-saldo}
 \end{figure}
 
-Øverst vises saldoen for Karma Koins og kroner hver for sig, da de to valutaer ikke kan veksles til hinanden. Herunder er en list over brugerens transaktioner med handling, dato, bekøb og status. Beløb der lægges til saldoen vises med grønt, og beløb der trækkes fra, vises med rødt. Status viser om en transaktion er gennemført, afventer eller er fejlet. Hver række kan foldes ud, så brugeren kan se flere detaljer om transaktionen. Fra DKK-saldoen kan en Peer også udbetale sine kroner til sin bankkonto gennem udbetalingsknappen (US-12).
+Øverst vises saldoen for Karma Koins og kroner hver for sig, da de to valutaer ikke kan veksles til hinanden. Herunder er en liste over brugerens transaktioner med handling, dato, beløb og status. Beløb der lægges til saldoen vises med grønt, og beløb der trækkes fra, vises med rødt. Status viser om en transaktion er gennemført, afventer eller er fejlet. Hver række kan foldes ud, så brugeren kan se flere detaljer om transaktionen. Fra DKK-saldoen kan en Peer også udbetale sine kroner til sin bankkonto gennem udbetalingsknappen (US-12).
 
 \end{document}

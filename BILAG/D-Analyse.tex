@@ -191,7 +191,7 @@
 
 \newpage
 \section{Metode for teknisk analyse}
-Den tekniske analyse dækker fire domæner: systemarkitektur, backend, frontend og database. For hvert domæne sammenlignes tre kandidater, der alle er realistiske for en platform som Echo. Alle domæner følger samme struktur:
+Den tekniske analyse dækker fire domæner: systemarkitektur, backend, frontend, database og deployment. For hvert domæne sammenlignes tre kandidater, der alle er realistiske for en platform som Echo. Alle domæner følger samme struktur:
 \begin{enumerate}
     \item \textbf{Krav:} De funktionelle og ikke-funktionelle krav fra kravspecifikationen, som er relevante for domænet.
     \item \textbf{Kriterier:} Kravene omsættes til vægtede kriterier, der tilsammen udgør 100\%.
@@ -282,6 +282,8 @@ Scorerne er gruppens kvalitative vurderinger, understøttet af dokumentation og 
 \subfile{BILAG/ANALYSE/frontend}
 \newpage
 \subfile{BILAG/ANALYSE/database}
+\newpage
+\subfile{BILAG/ANALYSE/deployment}
 
 \newpage
 \section{Konklusion}
@@ -331,7 +333,7 @@ Ud over de fire domæner fastlægger analyserne en række valg, der følger dire
         API & REST-API dokumenteret med OpenAPI, der fungerer som kontrakt mellem frontend og backend. & Backend; teknologisk risiko 1 \\
         \hline
         \rowcolor{gray!20}
-        Authentication og autorisation & ASP.NET Core Identity med JWT samt rolle- og policy-baseret autorisation. Rollebaseret navigation i frontend er kun en del af brugeroplevelsen. & Backend, frontend; teknologisk risiko 6 \\
+        Authentication og autorisation & ASP.NET Core Identity med rolle- og policy-baseret autorisation. Rollebaseret navigation i frontend er kun en del af brugeroplevelsen. & Backend, frontend; teknologisk risiko 6 \\
         \hline
         Dataadgang & Entity Framework Core med Npgsql-provideren og versionerede migrations. & Backend, database; teknologisk risiko 5 \\
         \hline

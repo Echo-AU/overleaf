@@ -173,4 +173,8 @@ MongoDB er fravalgt, fordi manglen på foreign keys og en EF Core-provider uden 
 \end{itemize}
 Selvom gruppens kompetence i PostgreSQL kun vurderes middel, opvejes det af teknologiens egnethed. Datamodellen kan desuden dokumenteres tydeligt i rapporten gennem ER-diagrammer og beskrivelse af transaktionsflows.
 
+\section{Valg af email-afsender}
+
+Echo skal sende en verifikationsmail, når en bruger registrerer sig. Mailen sendes gennem den eksterne tjeneste Resend, som backenden kalder over HTTPS med en API-nøgle, frem for at sende den selv via en SMTP-klient. Valget bygger på gruppens tidligere erfaring med Gmails SMTP-server, hvor de afsendte mails endte i modtagernes spamfilter. For Echo ville det betyde, at brugeren ikke finder verifikationsmailen og derfor ikke kan logge ind, jf. IFK1.4. Resend er desuden gratis for projekter af Echos størrelse.
+
 \end{document}

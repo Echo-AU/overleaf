@@ -1,11 +1,11 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Analyse}
-Analysen kortlægger projektets risici og begrunder teknologivalget til Echo. Den fulde analyse findes i Bilag D.
+Analysen kortlægger projektets risici og begrunder teknologivalget til Echo. Den fulde analyse findes i Bilag D - Analyse.
 % =====================================================================
 \subsection{Risikoanalyse}
 For at sikre projektets fremdrift er der udført en risikoanalyse, der kortlægger de mest kritiske forhindringer. Målet er at etablere klare strategier for risikohåndtering, hvilket kan indebære alt fra direkte problemløsning til en justering af projektets samlede omfang.\\
 
-Risiciene vurderes i en risikomatrix (tabel \ref{tab:v1-risikomatrix}), hvor hver risiko tildeles en risk rating ud fra en afvejning mellem sandsynligheden for, at risikoen indtræffer, og konsekvensens alvor, hvis den gør. Analysen er opdelt i processmæssige og teknologiske forhold, og hver risiko er tildelt en response, der enten forebygger risikoen eller begrænser konsekvensen.
+Risiciene vurderes i en risikomatrix (tabel \ref{tab:v1-risikomatrix}), hvor hver risiko tildeles en risk rating ud fra en afvejning mellem sandsynligheden for, at risikoen indtræffer, og konsekvensens alvor, hvis den gør. Analysen er opdelt i processmæssige og teknologiske forhold. Hver risiko er tildelt en response, der enten forebygger risikoen eller begrænser konsekvensen.
 
 %TC:ignore
 \begin{table}[H]
@@ -34,7 +34,7 @@ Risiciene vurderes i en risikomatrix (tabel \ref{tab:v1-risikomatrix}), hvor hve
 Tabel \ref{tab:v1-risici} viser de elleve identificerede risici med vurdering og response.
 
 %TC:ignore
-\begin{longtable}{|P{3.6cm}|P{1.9cm}|P{1.9cm}|P{1.7cm}|P{4.6cm}|}
+\begin{longtable}{|P{3.6cm}|P{2cm}|P{1.9cm}|P{1.7cm}|P{4.5cm}|}
     \caption{Identificerede risici og responses}
     \label{tab:v1-risici} \\
     \hline
@@ -80,20 +80,20 @@ Tabel \ref{tab:v1-risici} viser de elleve identificerede risici med vurdering og
     \rowcolor{gray!20}
     T6: Sikkerhedsbrister i authentication og autorisation & Unlikely & Significant & \cellcolor{yellow!30}Medium & En anerkendt standardløsning integreres frem for at bygge brugerhåndtering fra bunden. \\
     \hline
-    T7: Inkonsistente data ved samtidige forespørgsler & Possible & Moderate & \cellcolor{yellow!30}Medium & Eksplicitte transaktioner og korrekte isolationsniveauer i databasen. \\
+    T7: Inkonsistente data ved samtidige forespørgsler & Possible & Significant & \cellcolor{orange!50}Med high & Eksplicitte transaktioner og korrekte isolationsniveauer i databasen. \\
 \end{longtable}
 %TC:endignore
 
 \subsubsection{Konklusion på risikoanalysen}
-Ingen af de elleve risici vurderes som High: to vurderes som Medium High, otte som Medium og én som Low Medium. Det overordnede risikobillede vurderes derfor som acceptabelt, på betingelse af at responses integreres aktivt i arbejdsgangen.\\
+Ingen af de elleve risici vurderes som High: tre vurderes som Medium High, syv som Medium og én som Low Medium. Det overordnede risikobillede vurderes derfor som acceptabelt, på betingelse af at responses integreres aktivt i arbejdsgangen.\\
 
-De to højeste risici kræver særlig opmærksomhed. Samarbejdsudfordringer (P2) håndteres gennem samarbejdskontrakten og løbende standup-møder, hvor problemer opdages tidligt. Kritiske teknologiske begrænsninger, der opdages sent (T2), har den mest alvorlige konsekvens af alle risici, fordi et forkert teknologivalg kan kræve, at dele af systemet bygges om sent i projektet. Risikoen håndteres gennem den tekniske analyse i næste afsnit og et tidligt proof of concept.\\
+De tre højeste risici kræver særlig opmærksomhed. Samarbejdsudfordringer (P2) håndteres gennem samarbejdskontrakten og løbende standup-møder, hvor problemer opdages tidligt. Kritiske teknologiske begrænsninger, der opdages sent (T2), har den mest alvorlige konsekvens af alle risici, fordi et forkert teknologivalg kan kræve, at dele af systemet bygges om sent i projektet. Inkonsistente data (T7) udgør ligeledes en alvorlig risiko, da en forkert saldo direkte underminerer brugernes tillid til platformen. Behandlingen af data kræver derfor særlig opmærksomhed. Risikoen håndteres gennem den tekniske analyse i næste afsnit og et tidligt proof of concept.\\
 
 Fem af de syv teknologiske risici (T1, T2, T5, T6 og T7) knytter sig direkte til valget af teknologistak. Risikoanalysen peger derfor på teknologivalget som gruppens primære opmærksomhedspunkt, hvilket er baggrunden for den tekniske analyse.
 
 % =====================================================================
 \subsection{Teknisk analyse}
-Den tekniske analyse dækker fire domæner: systemarkitektur, backend, frontend og database. For hvert domæne er tre realistiske kandidater vurderet på en skala fra 1 (ekstremt dårligt) til 10 (enestående) ud fra vægtede kriterier, der er udledt af kravspecifikationen. Den samlede score for en kandidat er den vægtede sum af scorerne:
+Den tekniske analyse dækker fire domæner: systemarkitektur, backend, frontend, database og deployment. For hvert domæne er tre realistiske kandidater vurderet på en skala fra 1 (ekstremt dårligt) til 10 (enestående) ud fra vægtede kriterier, der er udledt af kravspecifikationen. Den samlede score for en kandidat er den vægtede sum af scorerne:
 %TC:ignore
 \[
     S_k = \sum_{i} w_i \cdot s_{i,k}
@@ -105,7 +105,7 @@ Analysen af \textbf{systemarkitekturen} gennemgås i fuld længde nedenfor, da d
 
 % ---------------------------------------------------------------------
 \subsubsection{Systemarkitektur}
-Systemarkitekturen er det første og mest grundlæggende valg, fordi den sætter rammerne for de øvrige teknologivalg. Analysen sammenligner tre kandidater:
+Systemarkitekturen er det første og mest grundlæggende valg, fordi den sætter rammerne for de øvrige teknologivalg. Analysen sammenligner tre kandidater~\cite{arkitekur}:
 \begin{itemize}
     \item \textbf{Monolith:} Hele systemet bygges og deployes som én samlet applikation uden håndhævede grænser mellem domænerne.
     \item \textbf{Microservices:} Systemet opdeles i selvstændige services, der deployes hver for sig og kommunikerer over netværket.
@@ -113,9 +113,9 @@ Systemarkitekturen er det første og mest grundlæggende valg, fordi den sætter
 \end{itemize}
 
 \paragraph{Krav}
-Echo er en domænetung platform med flere brugerroller. Arkitekturen skal understøtte tydelig adgangskontrol og komplekse workflows, hvor handlinger er tæt koblede. Når en opgave markeres som udført, påvirker det flere domæner i systemet. Det stiller strenge krav til transaktionssikkerhed og datakonsistens.\\
+Echo er en domænetung platform med kompleks forretningslogik. Arkitekturen skal understøtte tydelig adgangskontrol og komplekse workflows, hvor handlinger er tæt koblede. Når en opgave markeres som udført, påvirker det flere domæner i systemet. Det stiller strenge krav til transaktionssikkerhed og datakonsistens.\\
 
-Arkitekturen skal desuden opfylde de ikke-funktionelle krav: testbar kode efter SOLID-principper, fejltolerance ved integrationer som e-mails og betalinger samt realistisk implementering og deployment inden for tidsrammen. Kravene er samlet i syv vægtede kriterier i tabel \ref{tab:v1-ark-kriterier}.
+Arkitekturen skal desuden opfylde de ikke-funktionelle krav: testbar kode, fejltolerance ved integrationer som e-mails og betalinger samt realistisk implementering og deployment inden for tidsrammen. Kravene er samlet i syv vægtede kriterier i tabel \ref{tab:v1-ark-kriterier}.
 
 %TC:ignore
 \begin{table}[H]
@@ -224,8 +224,8 @@ Gruppen har valgt \textbf{Modular Monolith}, som opnår den højeste vægtede sc
 Valget har to konsekvenser. Fejlisolering (5/10) er arkitekturens svageste punkt, da alle moduler deler proces. Samtidig håndhæves modulgrænserne ikke automatisk. Gruppen skal derfor definere eksplicitte grænseflader mellem modulerne, så de ikke tilgår hinandens data direkte.
 
 % ---------------------------------------------------------------------
-\subsubsection{Backend, frontend og database}
-Backend, frontend og database er analyseret efter samme metode som systemarkitekturen. Vurderingen af hvert kriterium og begrundelsen for valgene findes i Bilag D -- Analyse.
+\subsubsection{Backend, frontend, database og deploytment}
+Backend, frontend, database og deployment er analyseret efter samme metode som systemarkitekturen. Vurderingen af hvert kriterium og begrundelsen for valgene findes i Bilag D - Analyse.
 
 %TC:ignore
 \begin{table}[H]
@@ -365,7 +365,7 @@ Backend, frontend og database er analyseret efter samme metode som systemarkitek
 
 % ---------------------------------------------------------------------
 \subsubsection{Samlet valg af teknologier}
-De fire valg danner en sammenhængende teknologistak. En Modular Monolith afvikler alle moduler i én proces mod én PostgreSQL-database, så én transaktion kan omfatte flere moduler via Entity Framework Core. Angular og ASP.NET Core forbindes gennem en OpenAPI-kontrakt, og begge bygger på statisk typede sprog, hvilket reducerer risikoen for datakonflikter i grænsefladen. Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
+De fire valg danner en sammenhængende teknologistak. En Modular Monolith afvikler alle moduler i én proces mod én PostgreSQL-database, dog med seperate db contexts, så én transaktion kan omfatte flere moduler via Entity Framework Core. Angular og ASP.NET Core forbindes gennem en OpenAPI-kontrakt, og begge bygger på statisk typede sprog, hvilket reducerer risikoen for datakonflikter i grænsefladen. Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
 
 %TC:ignore
 \begin{table}[H]
@@ -374,20 +374,20 @@ De fire valg danner en sammenhængende teknologistak. En Modular Monolith afvikl
     \centering
     \renewcommand{\arraystretch}{1.3}
     \small
-    \begin{tabularx}{\textwidth}{|P{2.6cm}|P{3.6cm}|X|}
+    \begin{tabularx}{\textwidth}{|P{2.8cm}|P{3.6cm}|X|}
         \hline
         \rowcolor{gray!50}
         \textbf{Område} & \textbf{Valg} & \textbf{Begrundelse} \\
         \hline
-        Systemarkitektur & Modular Monolith (8,55) & ACID-transaktioner på tværs af moduler og håndhævet domæneopdeling uden infrastruktur-overhead. \\
+        Systemarkitektur & Modular Monolith & ACID-transaktioner på tværs af moduler og håndhævet domæneopdeling uden infrastruktur-overhead. \\
         \hline
         \rowcolor{gray!20}
-        Backend & ASP.NET Core med C\# (8,85) & Indbygget sikkerhed, transaktioner via EF Core, OpenAPI og gruppens erfaring med C\#. \\
+        Backend & ASP.NET Core med C\# som kodesprog & Indbygget sikkerhed, transaktioner via EF Core, OpenAPI og gruppens erfaring med C\#. \\
         \hline
-        Frontend & Angular (8,35) & Indbygget routing, typede formularer og route guards samt en fast struktur. \\
+        Frontend & Angular med TypeScript som kodesprog & Indbygget routing, typede formularer og route guards samt en fast struktur. \\
         \hline
         \rowcolor{gray!20}
-        Database & PostgreSQL (9,10) & Constraints, serialiserbar isolation, transaktionel DDL og moden EF Core-provider. \\
+        Database & PostgreSQL & Constraints, serialiserbar isolation, transaktionel DDL og moden EF Core-provider. \\
         \hline
         API & REST med OpenAPI & Fælles kontrakt mellem frontend og backend (T1). \\
         \hline
@@ -404,6 +404,8 @@ De fire valg danner en sammenhængende teknologistak. En Modular Monolith afvikl
         \rowcolor{gray!20}
         CI/CD & GitHub Actions & Pipeline opsættes tidligt, så koden løbende integreres og testes (T4). \\
         \hline
+        Email-afsendelse & Resend & Gratis for små projekter. Gruppens tidligere erfaring med Gmails SMTP-server var, at de afsendte mails endte i spam. \\
+        \hline
     \end{tabularx}
 \end{table}
 %TC:endignore
@@ -411,18 +413,18 @@ De fire valg danner en sammenhængende teknologistak. En Modular Monolith afvikl
 % =====================================================================
 \subsection{UI/UX analyse}
 \label{sec:v1-uiux}
-UI/UX-analysen bygger bro mellem kravspecifikationen og den færdige frontend. User stories blev omsat til elleve sidetyper (V01--V11) med tilhørende brugerflows, som derefter blev tegnet som mockups. Ud fra mockupene blev der fastlagt en central styling og bygget et komponentbibliotek. Gennemgangen af sidetyperne, alle mockups, den centrale styling og komponentbiblioteket findes i Bilag D -- Analyse. Komponentbiblioteket er desuden vedlagt som HTML-filen \texttt{echo-design-system.html} i Bilag E -- Component Bibliotek.
+UI/UX-analysen bygger bro mellem kravspecifikationen og den færdige frontend. Ud fra mockupene er der fastlagt en central styling og bygget et komponentbibliotek. Gennemgangen af sidetyperne, alle mockups, den centrale styling og komponentbiblioteket findes i Bilag D - Analyse. Komponentbiblioteket er desuden vedlagt som HTML-filen i Bilag E - Component Bibliotek $\rightarrow$ \texttt{echo-design-system.html}.
 
 \subsubsection{Mock UI draft}
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{IMG/BILAG/UIUX/mocks/con-req.png}
-    \caption{Mock UI for Contributor og Requester. Grøn tekst er kommentarer fra gruppens gennemgang.}
+    \caption{Mock UI for Peer. Grøn tekst er kommentarer fra gruppens gennemgang.}
     \label{fig:v1-mock-conreq}
 \end{figure}
 
-Sidetyperne blev tegnet som wireframes i Excalidraw, opdelt efter brugerrolle, da samme side så forskellig ud afhængigt af rollen. Figur~\ref{fig:v1-mock-conreq} viser mockupet for en Peer. Mockupene blev gennemgået i gruppen, hvor feedback blev givet og rettet kontinuerligt.
+Sidetyperne blev tegnet som wireframes i Excalidraw, opdelt efter brugerrolle, da samme sider så forskellig ud afhængigt af rollen. Figur~\ref{fig:v1-mock-conreq} viser mockupet for en Peer. Mockupene blev gennemgået i gruppen, hvor feedback blev givet og rettet kontinuerligt.
 
 \subsubsection{Central styling og komponentbibliotek}
 Al global styling er samlet ét sted som design tokens, og komponenterne må kun bruge de semantiske tokens, fx \texttt{--button-primary-bg}. En ændring af brandfarven sker derfor ét sted.
@@ -434,6 +436,6 @@ Al global styling er samlet ét sted som design tokens, og komponenterne må kun
     \label{fig:v1-taskcard}
 \end{figure}
 
-Komponentbiblioteket består af 33 genbrugelige Angular-komponenter. Figur~\ref{fig:v1-taskcard} viser opgavekortet, der er sat sammen af delte komponenter som Card, Badge, Price og Button. En ny side kan dermed sættes sammen af eksisterende komponenter og får automatisk samme udseende og adfærd. Det fulde biliotek kan ses i Bilag E - Component Bibliotek.
+Komponentbiblioteket består af 33 genbrugelige Angular-komponenter. Figur~\ref{fig:v1-taskcard} viser opgavekortet, der er sat sammen af delte komponenter som \texttt{Card}, \texttt{Badge}, \texttt{Price} og \texttt{Button}. En ny side kan dermed sættes sammen af eksisterende komponenter og får automatisk samme udseende og adfærd. Det fulde biliotek kan ses i Bilag E - Component Bibliotek.
 
 \end{document}

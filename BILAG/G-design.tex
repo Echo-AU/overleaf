@@ -78,7 +78,7 @@ Diagrammet viser den logiske model på tværs af moduler. Relationer mellem modu
 \begin{landscape}
 \begin{figure}
     \centering
-    \includegraphics[width=\linewidth,height=0.93\textheight,keepaspectratio]{IMG/er-diagram.png}
+    \includegraphics[width=\linewidth,height=0.93\textheight,keepaspectratio]{IMG/er.png}
     \caption{ER-diagram for Echo.}
     \label{fig:f-er-diagram}
 \end{figure}
@@ -475,6 +475,20 @@ offentlig adresse: de kører som interne services i clusteret, og serverens fire
 åbner kun for HTTP, HTTPS og SSH. Databasen kan derfor ikke angribes direkte, fx med
 gætteri mod PostgreSQL-login. Beskyttelsen af API'et ligger dermed ikke i netværket,
 men i autentificering, autorisation og rate limiting.
+
+\begin{figure}[H]
+    \centering
+     \includegraphics[width=0.8\textwidth]{IMG/BILAG/SecurityView/certifikat-ikon.png}
+    \caption{Nøglelås-ikon i browserens URL indikerer en sikker forbindelse}
+    \label{fig:er-diagram}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+     \includegraphics[width=0.8\textwidth]{IMG/BILAG/SecurityView/certifikat-echo.png}
+    \caption{Generelle oplysninger om Echos udstedte certifikat}
+    \label{fig:er-diagram}
+\end{figure}
 
 \subsubsection*{Klientens IP-adresse bag proxies}
 \label{app:security-klient-ip}

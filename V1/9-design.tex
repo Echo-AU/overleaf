@@ -6,7 +6,7 @@
 \label{sec:v1-data-view}
 % Lange kodenavne i \texttt kan ikke orddeles; lidt ekstra strækplads undgår, at linjer går ud i margenen.
 \setlength{\emergencystretch}{3em}
-Den fulde gennemgang af alle tabeller, constraints og datatyper findes i Bilag F -- Design.
+Den fulde gennemgang af alle tabeller, constraints og datatyper findes i Bilag G - Design.
 
 \subsubsection{Database og moduler}
 Data gemmes i PostgreSQL via Entity Framework Core med en \emph{code first}-model: Hver tabel konfigureres i en \texttt{IEntityType\allowbreak Configuration}, og databasen opdateres med versionerede migrations ved opstart.\\
@@ -14,18 +14,18 @@ Data gemmes i PostgreSQL via Entity Framework Core med en \emph{code first}-mode
 Hvert modul har sin egen \texttt{DbContext} og sit eget skema og må kun skrive i dette. Data på tværs af moduler refereres kun med id, uden foreign keys. Det giver klart ejerskab over data. 
 
 \subsubsection{ER-diagram}
-Figur~\ref{fig:er-diagram} viser systemets ER-diagram. Diagrammet er farvekodet, i overensstemmlese med ~\ref{fig:DomainModel}.
+Figur~\ref{fig:er-diagram} viser systemets ER-diagram. Diagrammet er farvekodet, i overensstemmlese med domænemodellen. Der er her blevet gjort brug af Chen-notation
 
 \begin{figure}[H]
     \centering
-     \includegraphics[width=\textwidth]{IMG/er-diagram}
+     \includegraphics[width=\textwidth]{IMG/er}
     \caption{ER-diagram for Echo - Chen-notation}
     \label{fig:er-diagram}
 \end{figure}
 
 De vigtigste designvalg:
 \begin{itemize}
-\item \textbf{Roller frem for subtyper:} Peer, Organization, Reward Partner og Admin er roller i ASP.NET Core Identity, ikke tabeller.
+\item \textbf{Roller frem for subtyper:} Alle brugere ligger i Identitys fælles brugertabel. Peer, Organization og Reward Partner er roller, der tildeles via Identitys rolletabeller, og ikke separate subtype-tabeller.
 \item \textbf{Specialisering af opgaver:} En opgave er enten en Organization Task (KK) eller en Peer Task (DKK). Belønningen ligger i en subtype, der deler primærnøgle med \texttt{Tasks}, så en opgave har præcis én belønning.
 \item \textbf{Ansøgning til vurdering:} Unikke nøgler på \texttt{TaskApplication}, \texttt{Contribution} og \texttt{Rating} sikrer én ansøgning pr.\ opgave, ét bidrag pr.\ ansøgning og én vurdering pr.\ bidrag.
 \item \textbf{Saldi som ledger:} Saldi gemmes ikke, men beregnes som summen af posteringer. Hver \texttt{Transaction} har to \texttt{LedgerEntry}-rækker, der summerer til nul. Hver konto har én valuta, og systemkonti sikrer, at værdi aldrig opstår ud af ingenting.
@@ -37,7 +37,6 @@ Fordi Echo håndterer saldi i både Karma Koins og kroner, håndhæves de vigtig
     \item CHECK-constraints sikrer gyldige værdier, eksempelvis at en vurdering er mellem 1 og 5, og at en Peer Task betales i kroner.
     \item Sammensatte foreign keys på (\texttt{Id}, \texttt{Asset}) gør det umuligt at bogføre en postering i en anden valuta end kontoen.
     \item Triggere gør posteringer append-only: En rettelse er altid en ny, modsatrettet transaktion, så historikken bevares.
-    \item En unik idempotensnøgle på hver transaktion sikrer, at et genforsøg ikke betaler to gange.
 \end{itemize}
 
 \setlength{\emergencystretch}{0pt} % kun for Data view
@@ -50,7 +49,7 @@ Dette afsnit præsenterer et udvalg af de mest centrale sikkerhedsfunktioner, so
 
 \subsubsection{Login og autentificering}
 
-Brugere og adgangskoder håndteres af ASP.NET Core Identity~\cite{ms-identity}, så systemet ikke bygger på egenudviklet kryptografi. Adgangskoder gemmes som en bevidst langsom, saltet hash (PBKDF2~\cite{rfc8018}), der gør dem dyre at knække, hvis databasen kompromitteres~\cite{owasp_password_storage}. Hashing beskytter dog ikke selve login-funktionen mod gætteri. Derfor låses en konto midlertidigt efter gentagne forkerte adgangskoder~\cite{ms_identity_configuration}, og endpoints, der kan kaldes uden login, er begrænset pr. klient-IP~\cite{ms_rate_limiting}. Låsningen er bevidst midlertidig, da en permanent låsning ville gøre det muligt at spærre en anden brugers konto blot ved at kende dennes email~\cite{owasp_wstg_lockout}. De privilegerede roller Admin og Reward Partner kan ikke oprettes via registreringen, men oprettes ved opstart ud fra miljøvariabler.\\
+Brugere og adgangskoder håndteres af ASP.NET Core Identity~\cite{ms-identity}, så systemet ikke bygger på egenudviklet kryptografi. Adgangskoder gemmes som en bevidst langsom, saltet hash (PBKDF2~\cite{rfc8018}), der gør dem dyre at knække, hvis databasen kompromitteres~\cite{owasp_password_storage}. Hashing beskytter dog ikke selve login-funktionen mod gætteri. Derfor låses en konto midlertidigt efter gentagne forkerte adgangskoder~\cite{ms_identity_configuration}, og endpoints, der kan kaldes uden login, er begrænset pr. klient-IP~\cite{ms_rate_limiting}. Låsningen er bevidst midlertidig, da en permanent låsning ville gøre det muligt at spærre en anden brugers konto blot ved at kende dennes email~\cite{owasp_wstg_lockout}. Den privilegerede rolle Reward Partner kan ikke oprettes via registreringen, men oprettes ved opstart ud fra miljøvariabler.\\
 
 Løsningen er holdt op imod OWASP's Authentication Cheat Sheet~\cite{owasp_authentication}, og Tabel~\ref{tab:owasp-authentication} viser, hvilke relevante anbefalinger der er overholdt. De væsentligste afvigelser er manglende multifaktor-autentificering, krav til adgangskodens sammensætning frem for længde samt fejlbeskeder, der kan afsløre, om en email er registreret.
 
@@ -100,13 +99,13 @@ Løsningen er holdt op imod OWASP's Authentication Cheat Sheet~\cite{owasp_authe
 Anbefalingen om ``ingen krav til sammensætning`` er bevidst ikke overholdt~\cite{owasp_authentication}, og det giver én konkret fordel og ulempe:
 
 \begin{itemize}
-    \item Fordel: De allersimpleste adgangskoder, fx \texttt{password} og \texttt{123456}, afvises, og de ligger typisk øverst på de ordlister, angribere afprøver først.
-    \item Ulempe: Kravet indsnævrer mængden af mulige adgangskoder. En angriber, kan se bort fra alle adgangskoder uden stort bogstav og tal og skal derfor afprøve færre kombinationer.
+    \item \textbf{Fordel:} De allersimpleste adgangskoder, fx \texttt{password} og \texttt{123456}, afvises, og de ligger typisk øverst på de ordlister, angribere afprøver først.
+    \item \textbf{Ulempe:} Kravet indsnævrer mængden af mulige adgangskoder. En angriber, kan se bort fra alle adgangskoder uden stort bogstav og tal og skal derfor afprøve færre kombinationer.
 \end{itemize}
 
 \subsubsection{Autorisation}
 
-Systemet har fire roller: Peer, Organization, Reward Partner og Admin. Alle endpoints kræver login, undtagen registrering, login og emailverificering. Endpoints er desuden begrænset til bestemte roller~\cite{ms-authz-roles}. Det er fx kun Admins, der kan oprette kategorier, og kun Peers, der kan udbetale kroner. Ud over rollen tjekkes ejerskab~\cite{cwe_283} for at forhindre Broken Access Control (OWASP A01)~\cite{owasp_top10_a01_2025}. Endpoints til saldo og transaktioner tager ikke et bruger-id som parameter, men læser brugeren fra tokenet. En opgave kan kun ændres eller slettes af den bruger, der har oprettet den, og en fremmed opgave behandles som ikke-eksisterende (der returneres 404 Not Found), så dens eksistens ikke afsløres. Frontend har route guards~\cite{angular-route-guards}, der holder brugere ude af andre rollers sider. På den måde kan en bruger ikke lave kald til endpoints, som deres rolle ikke tillader. De er udelukkende til brugeroplevelsen, da backenden alligevel håndhæver alle rettigheder.
+ Alle endpoints kræver login, undtagen registrering, login og emailverificering. Endpoints er desuden begrænset til bestemte roller~\cite{ms-authz-roles}. Det er fx kun Admins, der kan oprette kategorier, og kun Peers, der kan udbetale kroner. Ud over rollen tjekkes ejerskab~\cite{cwe_283} for at forhindre Broken Access Control (OWASP A01)~\cite{owasp_top10_a01_2025}. Endpoints til saldo og transaktioner tager ikke et bruger-id som parameter, men læser brugeren fra tokenet. En opgave kan kun ændres eller slettes af den bruger, der har oprettet den, og en fremmed opgave behandles som ikke-eksisterende (der returneres 404 Not Found), så dens eksistens ikke afsløres. Frontend har route guards~\cite{angular-route-guards}, der holder brugere ude af andre rollers sider. På den måde kan en bruger ikke lave kald til endpoints, som deres rolle ikke tillader. De er udelukkende til brugeroplevelsen, da backenden alligevel håndhæver alle rettigheder.
 
 \subsubsection{Sessioner og tokens}
 
@@ -134,8 +133,8 @@ Systemets processer og kæden fra klient over Traefik og nginx til backend er be
 Fordi backend kun nås gennem Traefik og nginx, ser den ikke brugerens IP-adresse direkte. Rate limiting pr. IP forudsætter derfor to ting. Traefik er konfigureret til at bevare brugerens IP (\texttt{externalTrafficPolicy: Local})~\cite{k8s_source_ip}, og backend læser adressen fra \texttt{X-Forwarded-For}-headeren, hvor kun adresser fra clusterets private netværk betragtes som proxies~\cite{ms_proxy_load_balancer}. En klient kan derfor ikke undgå begrænsningen ved selv at skrive en falsk adresse i headeren.\\
 
 \subsubsection{Adgang til serveren}
-
-Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle. Øvrige tiltag og fravalg er beskrevet i Bilag $\rightarrow$ Implementation View.
+ 
+Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle. Øvrige tiltag og fravalg er beskrevet i Bilag $\rightarrow$ Implementation View.\\
 
 En dybere dokumentation af ovenstående punkter samt afsnit om inputvalidering og håndtering af hemmeligheder i drift er beskrevet i bilag.
 
