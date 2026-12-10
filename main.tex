@@ -179,32 +179,47 @@
 \setcounter{secnumdepth}{0}
 
 \input{IMG/echo-logo}
-\title{
-    \vspace*{2cm}
-    \echologo\\
-    \vspace{0.5cm}
-    SW - Efterår 2026
-}
-\author{Gruppe: 2026E45}
-\date{11-12-2026\\
-    \vspace{0.5cm}
-    Antal tegn: \tegn\\
-    \vspace{2cm}
-    \textbf{Gruppemedlememr}\\
-    \vspace{0.5cm}
-    \begin{tabular}{|l|l|}
-        \hline
-        \rowcolor{gray!50}
-        \textbf{Navn} & \textbf{Studie nr.} \\
-        \hline
-        Lasse Fink Hansen & 202306755 \\
-        \hline
-        \rowcolor{gray!20}
-        Rene Sand Schumacher & 202305367 \\
-        \hline
-        Simon Bøjgård Nowack & 202308256 \\
-        \hline
+% --- Forside ---
+% Farverne echogreen og echogold kommer fra IMG/echo-logo.tex (brandfarverne fra echo-frontend).
+\newcommand{\forside}{%
+\begin{titlepage}
+    % Farvede bånd i top og bund af siden
+    \begin{tikzpicture}[remember picture, overlay]
+        \fill[echogreen] (current page.north west) rectangle ([yshift=-1.2cm]current page.north east);
+        \fill[echogold]  ([yshift=-1.2cm]current page.north west) rectangle ([yshift=-1.45cm]current page.north east);
+        \fill[echogold]  (current page.south west) rectangle ([yshift=0.25cm]current page.south east);
+        \fill[echogreen] ([yshift=0.25cm]current page.south west) rectangle ([yshift=1.2cm]current page.south east);
+    \end{tikzpicture}
+    \centering\sffamily
+
+    \vspace*{0.4cm}
+    {\small\color{echogreen}\textsc{Softwareteknologi · Efterår 2026 · Gruppe 2026E45}}
+
+    \vspace{0.9cm}
+    {\fontsize{60}{60}\selectfont\bfseries\color{echogreen}echo}
+
+    \vspace{0.3cm}
+    {\Large\bfseries En webplatform til betalte hverdagsopgaver og frivilligt arbejde}
+
+    \vspace{0.4cm}
+    {\color{echogold}\rule{3cm}{2pt}}
+
+    \vspace{0.8cm}
+    \includegraphics[width=\textwidth]{IMG/rigt-billede.png}
+
+    \vfill
+    {\small
+    \begin{tabular}{l l}
+        \textbf{Lasse Fink Hansen} & 202306755 \\
+        \textbf{Rene Sand Schumacher} & 202305367 \\
+        \textbf{Simon Bøjgård Nowack} & 202308256 \\
     \end{tabular}
+
+    \vs pace{0.5cm}
+    {\color{gray}11.\ december 2026 \quad·\quad Antal tegn: \tegn}
+    }
+    \vspace*{0.6cm}
+\end{titlepage}%
 }
 
 \newcommand{\tegn}{%
@@ -216,8 +231,7 @@
 
 \begin{document}
 %TC:ignore
-\maketitle
-\newpage
+\forside
 %TC:endignore
 % MAIN PAGES
 %TC:ignore
@@ -245,7 +259,7 @@
 \subfile{V1/future-work}
 
 \newpage
-\bibliographystyle{plainurl}
+\bibliographystyle{unsrturl} % nummereret i den rækkefølge, kilderne citeres første gang
 \bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
 
 \newpage
