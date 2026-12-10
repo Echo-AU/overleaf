@@ -299,5 +299,5 @@ app.Use(async (context, next) =>
 \end{listing}
 
 Middlewaren er placeret mellem \texttt{UseAuthentication} og \texttt{UseAuthorization} i \texttt{Program.cs}. \texttt{UseAuthentication} danner brugeren ud fra tokenet, middlewaren gør brugeren anonym, hvis stamp er forældet, og \texttt{UseAuthorization} afviser derefter kaldet med 401 på alle endpoints, der kræver login. Et tilbagetrukket token behandles dermed som et manglende token, og ingen endpoints skal selv tage højde for logud.
-
+\newpage
 \end{document}

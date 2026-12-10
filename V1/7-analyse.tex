@@ -420,7 +420,9 @@ Backend, frontend, database og deployment er analyseret efter samme metode som s
 
 % ---------------------------------------------------------------------
 \subsubsection{Samlet valg af teknologier}
-Valgene danner en sammenhængende teknologistak. En Modular Monolith afvikler alle moduler i én proces mod én PostgreSQL-database, dog med separate DbContexts, så én transaktion kan omfatte flere moduler via Entity Framework Core.. Angular og ASP.NET Core forbindes gennem en OpenAPI-kontrakt, og begge bygger på statisk typede sprog, hvilket reducerer risikoen for datakonflikter i grænsefladen. Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
+Valgene danner en sammenhængende teknologistak. Kernen er en Modular Monolith, der afvikler alle moduler i én proces mod én PostgreSQL-database. Hvert modul har sin egen DbContext, men da de deler databasen, kan én transaktion alligevel omfatte flere moduler via Entity Framework Core. Grænsefladen mellem Angular og ASP.NET Core er en OpenAPI-kontrakt, og da begge bygger på statisk typede sprog, mindskes risikoen for datakonflikter i grænsefladen. Hele stakken afvikles på en Hetzner-server med k3s, hvilket gjorde det muligt at genbruge den eksisterende GitOps-opsætning med ArgoCD.\\
+
+Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
 
 %TC:ignore
 \begin{table}[H]
@@ -459,7 +461,15 @@ Valgene danner en sammenhængende teknologistak. En Modular Monolith afvikler al
         \rowcolor{gray!20}
         CI/CD & GitHub Actions & Pipeline opsættes tidligt, så koden løbende integreres og testes (T4). \\
         \hline
-        Email-afsendelse & Resend & Gratis for små projekter. Gruppens tidligere erfaring med Gmails SMTP-server var, at de afsendte mails endte i spam. \\
+        Email-tjeneste & Resend & Gratis for små projekter. Gruppens tidligere erfaring med Gmails SMTP-server var, at de afsendte mails endte i spam. \\
+        \hline
+        \rowcolor{gray!20}
+        Server & Hetzner Cloud (CPX22) & Kan køre frem til eksamen til 19,99 euro om måneden, hvor Azure-kreditten ville være brugt op efter en måned. \\
+        \hline
+        Orkestrering & k3s & Certificeret Kubernetes med lavt ressourceforbrug og indbygget ingress og lagring. Bevarer GitOps med ArgoCD. \\
+        \hline
+        \rowcolor{gray!20}
+        Domæne og DNS & echo-au.dk hos one.com & Domæne og DNS administreres samme sted. \\
         \hline
     \end{tabularx}
 \end{table}
@@ -492,5 +502,5 @@ Al global styling er samlet ét sted som design tokens, og komponenterne må kun
 \end{figure}
 
 Komponentbiblioteket består af 33 genbrugelige Angular-komponenter. Figur~\ref{fig:v1-taskcard} viser opgavekortet, der er sat sammen af delte komponenter som \texttt{Card}, \texttt{Badge}, \texttt{Price} og \texttt{Button}. En ny side kan dermed sættes sammen af eksisterende komponenter og får automatisk samme udseende og adfærd. Det fulde biliotek kan ses i Bilag E - Component Bibliotek.
-
+\newpage
 \end{document}

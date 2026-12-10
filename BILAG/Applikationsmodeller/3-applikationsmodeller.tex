@@ -525,6 +525,7 @@ Her indsættes applikationsmodellerne for systemet, for Frontend og Backend CPU'
 
 \paragraph{Delt diagram - overfør}
 
+
 \subparagraph{Backend CPU}
 \begin{figure}[H]
     \centering
@@ -532,6 +533,7 @@ Her indsættes applikationsmodellerne for systemet, for Frontend og Backend CPU'
     \caption{SD Overfør - betalinger}
     \label{fig:sd-overfoer}
 \end{figure}
+Diagrammet viser, hvordan ledgeren gennemfører en overførsel: afsenderens konto låses, idempotensnøglen og dækningen tjekkes, modtagerens konto oprettes ved behov, og overførslen gemmes. Alle user stories i epic'en, der flytter penge, bruger den samme overførsel. Derfor er den samlet i ét diagram, som de andre sekvensdiagrammer henviser til med en \textit{ref}-boks. På den måde viser hvert diagram kun det, der er særligt for dets user story, nemlig hvilke konti, hvilken type og hvilken nøgle overførslen får.
 
 \paragraph{US-09 -- Beløn med Karma Koins}
 
@@ -572,6 +574,10 @@ Her indsættes applikationsmodellerne for systemet, for Frontend og Backend CPU'
     \caption{US-09: Frontend CPU -- Sekvensdiagram}
     \label{fig:am-us09-fe-sekvens}
 \end{figure}
+
+Klassediagrammerne i epic'en adskiller sig fra resten af gruppens ved, at klasserne er samlet i rammer efter modul og lag, fx kontrakter, handlere, ledger og infrastruktur. Betalingsdelen består af mange små klasser, som de fleste user stories i epic'en deler, og uden rammerne ville diagrammerne blive uoverskuelige. En linje, der starter på en ramme, gælder for alle klasser i rammen. Det sparer mange ens og krydsende linjer, fx har alle handlere, der flytter penge, et felt til ledgeren, som derfor kun tegnes én gang.\\
+
+Sekvensdiagrammet starter i Tasks-modulets \texttt{RatingService}, fordi det er Tasks, der kalder Payments, når et bidrag bliver godkendt. Klienten kalder aldrig Payments direkte i denne user story: belønningen udbetales som en del af Tasks' eget flow, og det er beskrevet i Tasks' diagrammer. Derfor er der hverken et detaljeret frontend-sekvensdiagram eller et frontend-klassediagram. Frontend-diagrammet er en oversigt, der viser, hvor i Tasks' flow betalingen sker.
 
 % \begin{figure}[H]
 %     \centering
@@ -640,6 +646,8 @@ Her indsættes applikationsmodellerne for systemet, for Frontend og Backend CPU'
 %     \label{fig:am-us10-fe-klassediagram}
 % \end{figure}
 
+De tre sekvensdiagrammer svarer til de tre tidspunkter i en Peer-opgaves forløb, hvor der flyttes penge: belønningen reserveres i escrow, når opgaven publiceres, Contributoren betales fra escrow ved bedømmelsen, og ubrugte pladser føres tilbage, når opgaven afsluttes eller annulleres. Klassediagrammet bygger videre på US-09 som beskrevet dér. Som i US-09 er der intet frontend-klassediagram: klienten kalder kun Tasks, så frontend-diagrammet er en oversigt over, hvor i Tasks' flow betalingerne sker.
+
 \paragraph{US-11 -- Saldo og transaktionshistorik}
 
 \subparagraph{Backend CPU}
@@ -686,6 +694,8 @@ Her indsættes applikationsmodellerne for systemet, for Frontend og Backend CPU'
     \label{fig:am-us11-fe-klassediagram}
 \end{figure}
 
+US-11 er den første user story, hvor klienten selv kalder Payments, og derfor også den første med et frontend-klassediagram. Det er holdt enkelt uden rammer, fordi frontend kun består af én side og en API-service. I backend er de nye klasser samlet i en ramme for forespørgsler, der kun læser, adskilt fra handlerne, der flytter penge.
+
 \paragraph{US-12 -- Udbetal til bankkonto}
 
 \subparagraph{Backend CPU}
@@ -731,6 +741,8 @@ Her indsættes applikationsmodellerne for systemet, for Frontend og Backend CPU'
     \caption{US-12: Frontend CPU -- Klassediagram}
     \label{fig:am-us12-fe-klassediagram}
 \end{figure}
+
+Begge klassediagrammer bygger videre på US-11 som beskrevet under US-09. Betalingsudbyderen ligger bag interfacet \texttt{IPaymentProvider} og er i denne version en simuleret udbyder, men forløbet med en ventende udbetaling, som først gennemføres, når udbyderen har svaret, er det samme, som en rigtig udbyder ville kræve.
 
 % ======================================================================
 \subsubsection{\color{yellow!60!black}Epic 4 -- Belønninger}

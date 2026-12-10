@@ -1,6 +1,6 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 % TODO (gruppen): Gennemlæs, og ret tallene, hvis testresultaterne opdateres. Resumé og abstract skal svare til diskussion og konklusion.
-\section{Resumé}
+\section*{Resumé}
 
 Mange danskere vil gerne hjælpe andre, og mange har brug for hjælp til hverdagsopgaver eller frivillige til konkrete aktiviteter. Eksisterende løsninger dækker dog enten betalte småopgaver eller frivilligt arbejde, og det er svært at vide, om man kan stole på en fremmed. Projektet undersøger derfor, hvordan en digital platform kan understøtte og motivere lokale borgere til at hjælpe hinanden gennem både betalte hverdagsopgaver og frivillige aktiviteter, samtidig med at den skaber tillid mellem aktørerne og muliggør verificering og belønning af sociale bidrag.\newline
 
@@ -8,12 +8,12 @@ Resultatet er webplatformen, Echo, der er udviklet som en MVP. Privatpersoner ka
 
 Accepttesten viser, at 129 af 137 tests bestod (94\,\%), og at alle User Stories prioriteret MUST og SHOULD har en succesrate på mindst 80\,\%. Diskussionen evaluerer projektets metode og proces. Kombinationen af en fast tidsplan og iterativ udvikling, acceptkriterier i Gherkin, Architecture Decision Records og en teststrategi med vægt på integrationstests har fungeret godt. Prioriteringen af kravene tog dog udgangspunkt i opgave- og belønningsflowet frem for problemformuleringen, så profilerne, der skulle skabe tillid, blev prioriteret lavt. Desuden blev diagrammerne ikke altid opdateret sammen med koden, og der mangler automatiserede end-to-end-tests. Det konkluderes, at Echo understøtter begge typer hjælp i ét fælles flow og belønner sociale bidrag konsistent og sporbart, men at tillid mellem fremmede kun er delvist opnået, og at misbrug af Karma Koins kan spores, men ikke forhindres. Profiler, omdømme, administration af organisationer og en rigtig betalingsudbyder er de vigtigste skridt, før platformen kan tages i brug.
 
-\section{Abstract}
+\section*{Abstract}
 
 Many people in Denmark want to help others, and many need help with everyday tasks or volunteers for specific activities. Existing solutions, however, cover either paid small jobs or volunteering, and it is hard to know whether a stranger can be trusted. This project therefore investigates how a digital platform can support and motivate local citizens to help each other through both paid everyday tasks and volunteer activities, while building trust between the parties and enabling verification and rewarding of social contributions.\newline
 
 The result is the web platform Echo, developed as an MVP. Private individuals can create \textit{Peer Tasks} paid in Danish kroner, and organisations can create \textit{Organization Tasks} rewarded with the platform's own currency, \textit{Karma Koins}. Karma Koins can be redeemed for rewards offered by businesses. The requirements are described as user stories with acceptance criteria written in Gherkin, and the technologies were chosen through a weighted technical analysis. The backend is a modular monolith built with ASP.NET Core and PostgreSQL, the frontend is built with Angular, and the system is deployed with Kubernetes. All movements of kroner and Karma Koins are recorded in a shared ledger in which every transaction sums to zero, and an experiment has verified that the system prevents the same balance from being spent twice under concurrent requests.\newline
 
 The acceptance test shows that 129 of 137 tests passed (94\,\%) and that every user story prioritised as MUST or SHOULD has a success rate of at least 80\,\%. The discussion evaluates the project's method and process. The combination of a fixed schedule and iterative development, acceptance criteria in Gherkin, Architecture Decision Records and a test strategy focused on integration tests worked well. However, the requirements were prioritised around the task and reward flow rather than the problem statement, so the profiles meant to build trust received a low priority. In addition, the diagrams were not always updated together with the code, and automated end-to-end tests are missing. It is concluded that Echo supports both kinds of help in one shared flow and rewards social contributions consistently and traceably, but that trust between strangers is only partly achieved, and that misuse of Karma Koins can be traced but not prevented. Profiles, reputation, administration of organisations and a real payment provider are the most important steps before the platform can be put into use.
-
+\newpage
 \end{document}
