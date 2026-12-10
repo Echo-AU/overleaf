@@ -1,0 +1,352 @@
+\documentclass[../../main.tex]{subfiles}\begin{document}
+\subsubsection{\color{red}Epic 2 -- Opgaver}
+For hver user story vises pr.\ CPU først en oversigt over de klasser, der indgår (kun stereotype og navn), derefter sekvensdiagrammerne og til sidst det udfyldte klassediagram. Klassediagrammerne i epic'en er kumulative: hvert diagram bygger videre på den foregående user story, og det, der er kommet til, er markeret med grønt. Diagrammet for US-08 viser derfor hele Tasks-modulet, som det ser ud, når epic'en er færdig. Enums er samlet i en tabel ved siden af diagrammet med en note om, hvilke klasser de hører til, i stedet for at blive forbundet med linjer, da det ville give mange krydsende linjer.\\
+
+I backend følger alle user stories samme lagdeling: endpoint (Boundary), handler (Controller), service og \texttt{TasksDbContext}. Handlerne sender blot kaldet videre, mens forretningsreglerne ligger i servicen og i entiteternes egne metoder (fx \texttt{Open()}, \texttt{Accept()} og \texttt{Withdraw()}), som ændrer status i hukommelsen, før ændringen gemmes med \texttt{SaveChangesAsync}. Livlinen \textit{ASP.NET Core pipeline} står for login-, rolle- og inputvalidering, før endpointet kaldes. Fejlforløb er tegnet som \textit{ext}-fragmenter, mens \textit{alt} kun bruges, hvor hovedforløbet forgrener sig. Sekvensdiagrammerne er delt op i de HTTP-requests, flowet består af, og requests, der allerede er vist i et andet diagram, henvises der til med en \textit{ref}-boks. I frontend er serveren én samlet livline, og framework-klasser som \texttt{Router} og \texttt{HttpClient} er markeret med rødt, ligesom i resten af projektet.
+
+\paragraph{US-04a -- Opret aktivitet (Organization)}
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04a/be-1-klasser}
+    \caption{US-04a: Backend CPU -- Klasser (Opret aktivitet)}
+    \label{fig:am-us04a-be-1-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.60\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04a/be-2-klasser}
+    \caption{US-04a: Backend CPU -- Klasser (Publicér aktivitet)}
+    \label{fig:am-us04a-be-2-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04a/be-1-sekvens}
+    \caption{US-04a: Backend CPU -- Sekvensdiagram (Opret aktivitet)}
+    \label{fig:am-us04a-be-1-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04a/be-2-sekvens}
+    \caption{US-04a: Backend CPU -- Sekvensdiagram (Publicér aktivitet)}
+    \label{fig:am-us04a-be-2-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04a/be-klassediagram}
+    \caption{US-04a: Backend CPU -- Klassediagram}
+    \label{fig:am-us04a-be-klassediagram}
+\end{figure}
+
+\subparagraph{Frontend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04a/fe-1-klasser}
+    \caption{US-04a: Frontend CPU -- Klasser (Opret aktivitet)}
+    \label{fig:am-us04a-fe-1-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.46\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04a/fe-2-klasser}
+    \caption{US-04a: Frontend CPU -- Klasser (Publicér aktivitet)}
+    \label{fig:am-us04a-fe-2-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04a/fe-1-sekvens}
+    \caption{US-04a: Frontend CPU -- Sekvensdiagram (Opret aktivitet)}
+    \label{fig:am-us04a-fe-1-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04a/fe-2-sekvens}
+    \caption{US-04a: Frontend CPU -- Sekvensdiagram (Publicér aktivitet)}
+    \label{fig:am-us04a-fe-2-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04a/fe-klassediagram}
+    \caption{US-04a: Frontend CPU -- Klassediagram}
+    \label{fig:am-us04a-fe-klassediagram}
+\end{figure}
+
+US-04a er delt i to flows, \textit{Opret} og \textit{Publicér}, og har derfor to klasseoversigter og to sekvensdiagrammer pr.\ CPU, men ét samlet klassediagram. En opgave oprettes altid som \texttt{DRAFT} og bliver først synlig for andre, når den publiceres. Publicering er ikke et selvstændigt endpoint, men et statusskift via \texttt{PUT /tasks/\{id\}/status}, som også bruges til at annullere. Fælles data ligger i \texttt{Task}, mens det, der er særligt for organisationer, ligger i en 1:1-tabel (\texttt{OrganizationTask}), så Peer-opgaverne i US-04b kan genbruge samme struktur. I frontend hentes kategorierne kun første gang dialogen åbnes (\textit{opt}-fragmentet), og formularen valideres lokalt, før der sendes et request.
+
+\paragraph{US-04b -- Opret opgave (Peer)}
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04b/be-1-klasser}
+    \caption{US-04b: Backend CPU -- Klasser (Opret opgave)}
+    \label{fig:am-us04b-be-1-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04b/be-2-klasser}
+    \caption{US-04b: Backend CPU -- Klasser (Publicér opgave)}
+    \label{fig:am-us04b-be-2-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04b/be-1-sekvens}
+    \caption{US-04b: Backend CPU -- Sekvensdiagram (Opret opgave)}
+    \label{fig:am-us04b-be-1-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04b/be-2-sekvens}
+    \caption{US-04b: Backend CPU -- Sekvensdiagram (Publicér opgave)}
+    \label{fig:am-us04b-be-2-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04b/be-klassediagram}
+    \caption{US-04b: Backend CPU -- Klassediagram}
+    \label{fig:am-us04b-be-klassediagram}
+\end{figure}
+
+\subparagraph{Frontend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.58\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04b/fe-1-klasser}
+    \caption{US-04b: Frontend CPU -- Klasser (Opret opgave)}
+    \label{fig:am-us04b-fe-1-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.46\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04b/fe-2-klasser}
+    \caption{US-04b: Frontend CPU -- Klasser (Publicér opgave)}
+    \label{fig:am-us04b-fe-2-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04b/fe-1-sekvens}
+    \caption{US-04b: Frontend CPU -- Sekvensdiagram (Opret opgave)}
+    \label{fig:am-us04b-fe-1-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04b/fe-2-sekvens}
+    \caption{US-04b: Frontend CPU -- Sekvensdiagram (Publicér opgave)}
+    \label{fig:am-us04b-fe-2-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US04b/fe-klassediagram}
+    \caption{US-04b: Frontend CPU -- Klassediagram}
+    \label{fig:am-us04b-fe-klassediagram}
+\end{figure}
+
+US-04b har samme opbygning som US-04a, så klassediagrammet viser primært det nye til Peer-opgaver: \texttt{CreatePeerTask}-flowet, \texttt{PeerTask} og enum'en \texttt{Asset} (KK/DKK). Det vigtigste valg ses i publiceringen. At oprette en Peer-opgave rører ikke betalinger, men når den publiceres, reserverer \texttt{TaskService} hele belønningen (\texttt{RewardAmount} $\times$ \texttt{MaxParticipants}) i escrow via \texttt{IPayments}. Afvises betalingen, gemmes statusskiftet ikke, opgaven forbliver en kladde, og klienten får 402. Selve escrow-forløbet hører til Epic 3 og er kun vist som en \textit{ref}-boks. Derfor er \texttt{IPayments} kun tegnet som interface og vises med gråt (ikke i fokus) i de senere diagrammer.
+
+\paragraph{US-05 -- Gennemse og ansøg om opgaver}
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.58\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US05/be-klasser}
+    \caption{US-05: Backend CPU -- Klasser}
+    \label{fig:am-us05-be-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US05/be-sekvens}
+    \caption{US-05: Backend CPU -- Sekvensdiagram}
+    \label{fig:am-us05-be-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US05/be-klassediagram}
+    \caption{US-05: Backend CPU -- Klassediagram}
+    \label{fig:am-us05-be-klassediagram}
+\end{figure}
+
+\subparagraph{Frontend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.61\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US05/fe-klasser}
+    \caption{US-05: Frontend CPU -- Klasser}
+    \label{fig:am-us05-fe-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US05/fe-sekvens}
+    \caption{US-05: Frontend CPU -- Sekvensdiagram}
+    \label{fig:am-us05-fe-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US05/fe-klassediagram}
+    \caption{US-05: Frontend CPU -- Klassediagram}
+    \label{fig:am-us05-fe-klassediagram}
+\end{figure}
+
+US-05 introducerer ansøgninger (\texttt{TaskApplication}) med sin egen service, \texttt{TaskApplicationService}, men i samme \texttt{TasksDbContext} som opgaverne. Ansøgninger har ligesom opgaver deres egen outcome-enum og en klasse, der oversætter den til HTTP-svar (\texttt{ApplicationOutcomeResults} ved siden af \texttt{TaskOutcomeResults}). \texttt{GET /tasks} returnerer alle åbne opgaver undtagen brugerens egne, og søgning, filtrering og sortering sker derefter i frontend i \texttt{FindTasksComponent}, hvor søgekriterierne gemmes i URL'en via \texttt{ActivatedRoute}. \texttt{Contribution} er kun med som reference, fordi den bruges til at vise, om en accepteret ansøgning er blevet til et bidrag.
+
+\paragraph{US-06 -- Træk ansøgning tilbage}
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.56\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US06/be-klasser}
+    \caption{US-06: Backend CPU -- Klasser}
+    \label{fig:am-us06-be-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.94\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US06/be-sekvens}
+    \caption{US-06: Backend CPU -- Sekvensdiagram}
+    \label{fig:am-us06-be-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US06/be-klassediagram}
+    \caption{US-06: Backend CPU -- Klassediagram}
+    \label{fig:am-us06-be-klassediagram}
+\end{figure}
+
+\subparagraph{Frontend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.49\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US06/fe-klasser}
+    \caption{US-06: Frontend CPU -- Klasser}
+    \label{fig:am-us06-fe-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US06/fe-sekvens}
+    \caption{US-06: Frontend CPU -- Sekvensdiagram}
+    \label{fig:am-us06-fe-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US06/fe-klassediagram}
+    \caption{US-06: Frontend CPU -- Klassediagram}
+    \label{fig:am-us06-fe-klassediagram}
+\end{figure}
+
+En Peer kan trække sin ansøgning tilbage, både mens den er \texttt{PENDING}, og efter den er accepteret. I det sidste tilfælde forlader Peeren opgaven, og det tilhørende \texttt{Contribution} annulleres også (\textit{alt}-fragmentet). Begge ændringer gemmes med det samme \texttt{SaveChangesAsync}, så ansøgning og bidrag ikke kan komme ud af trit. Tilbagetrækningen rører ikke escrow: pladsen bliver blot ledig igen, og ubrugt beløb føres først tilbage, når opgaven afsluttes. I frontend bruges én dialog til begge tilfælde, med forskellig tekst afhængigt af, om man trækker en ansøgning tilbage eller forlader opgaven.
+
+\paragraph{US-07 -- Gennemgå og acceptér ansøgninger}
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US07/be-klasser}
+    \caption{US-07: Backend CPU -- Klasser}
+    \label{fig:am-us07-be-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US07/be-sekvens}
+    \caption{US-07: Backend CPU -- Sekvensdiagram}
+    \label{fig:am-us07-be-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US07/be-klassediagram}
+    \caption{US-07: Backend CPU -- Klassediagram}
+    \label{fig:am-us07-be-klassediagram}
+\end{figure}
+
+\subparagraph{Frontend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.61\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US07/fe-klasser}
+    \caption{US-07: Frontend CPU -- Klasser}
+    \label{fig:am-us07-fe-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US07/fe-sekvens}
+    \caption{US-07: Frontend CPU -- Sekvensdiagram}
+    \label{fig:am-us07-fe-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US07/fe-klassediagram}
+    \caption{US-07: Frontend CPU -- Klassediagram}
+    \label{fig:am-us07-fe-klassediagram}
+\end{figure}
+
+Ved accept kan to samtidige requests ramme den sidste ledige plads. Derfor kører \texttt{AcceptAsync} i en transaktion med isolationsniveauet \texttt{Serializable}, hvor antallet af aktive bidrag tælles op mod \texttt{MaxParticipants}. Fejler transaktionen pga.\ en serialiseringskonflikt, returneres \texttt{ConcurrentChange}, og klienten bliver bedt om at prøve igen. Et \texttt{Contribution} oprettes, når en ansøgning accepteres, mens den nye \texttt{ContributionService} kun læser. Afvisning ændrer ikke antallet af deltagere og kører derfor uden transaktion. Accept og afvisning fungerer ens for Organization- og Peer-opgaver.
+
+\paragraph{US-08 -- Bedøm Peers}
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.60\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US08/be-klasser}
+    \caption{US-08: Backend CPU -- Klasser}
+    \label{fig:am-us08-be-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US08/be-sekvens}
+    \caption{US-08: Backend CPU -- Sekvensdiagram}
+    \label{fig:am-us08-be-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US08/be-klassediagram}
+    \caption{US-08: Backend CPU -- Klassediagram}
+    \label{fig:am-us08-be-klassediagram}
+\end{figure}
+
+\subparagraph{Frontend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US08/fe-klasser}
+    \caption{US-08: Frontend CPU -- Klasser}
+    \label{fig:am-us08-fe-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US08/fe-sekvens}
+    \caption{US-08: Frontend CPU -- Sekvensdiagram}
+    \label{fig:am-us08-fe-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.00\linewidth,height=0.8\textheight,keepaspectratio]{IMG/BILAG/Arkitektur/Epic2-Opgaver/US08/fe-klassediagram}
+    \caption{US-08: Frontend CPU -- Klassediagram}
+    \label{fig:am-us08-fe-klassediagram}
+\end{figure}
+
+Den vigtigste observation er, at Contributoren betales ved hver enkelt bedømmelse og ikke samlet, når opgaven afsluttes. \texttt{RatingService} udbetaler KK for en Organization-opgave eller frigiver DKK fra escrow for en Peer-opgave (\textit{alt}-fragmentet med henvisninger til Epic 3), før bedømmelsen gemmes, og det hele sker i én \texttt{Serializable}-transaktion. En unik nøgle på \texttt{Rating.ContributionId} sikrer, at samme bidrag ikke kan bedømmes to gange. \texttt{CompleteAsync} tjekker derfor kun, at alle bidrag er bedømt, og fører ubrugt escrow tilbage til Posteren, hvis en Peer-opgave ikke fik fyldt alle pladser. I frontend samler knappen \textit{Afslut \& overfør} flowet: dialogen bedømmer én Contributor ad gangen, og til sidst kaldes \texttt{completeTask()}.
+
+
+\end{document}

@@ -1,0 +1,226 @@
+\documentclass[../../main.tex]{subfiles}\begin{document}
+\subsubsection{\color{green!60!black}Epic 3 -- Transaktioner}
+
+\paragraph{Delt diagram - overfør}
+
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/SharedOverfoer.drawio.png}
+    \caption{SD Overfør - betalinger}
+    \label{fig:sd-overfoer}
+\end{figure}
+Diagrammet viser, hvordan ledgeren gennemfører en overførsel: afsenderens konto låses, idempotensnøglen og dækningen tjekkes, modtagerens konto oprettes ved behov, og overførslen gemmes. Alle user stories i epic'en, der flytter penge, bruger den samme overførsel. Derfor er den samlet i ét diagram, som de andre sekvensdiagrammer henviser til med en \textit{ref}-boks. På den måde viser hvert diagram kun det, der er særligt for dets user story, nemlig hvilke konti, hvilken type og hvilken nøgle overførslen får.
+
+\paragraph{US-09 -- Beløn med Karma Koins}
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us09/TomtBackendCD-us-09.drawio.png}
+    \caption{US-09: Backend CPU -- Klasser}
+    \label{fig:am-us09-be-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us09/BackendSD-us-09.drawio.png}
+    \caption{US-09: Backend CPU -- Sekvensdiagram}
+    \label{fig:am-us09-be-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us09/FyldtBackendCD-us-09.drawio.png}
+    \caption{US-09: Backend CPU -- Klassediagram}
+    \label{fig:am-us09-be-klassediagram}
+\end{figure}
+
+% har ikke frontend klasser i denne user story
+% \subparagraph{Frontend CPU}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{}
+%     \caption{US-09: Frontend CPU -- Klasser}
+%     \label{fig:am-us09-fe-klasser}
+% \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us09/FrontendSD-us-09.drawio.png}
+    \caption{US-09: Frontend CPU -- Sekvensdiagram}
+    \label{fig:am-us09-fe-sekvens}
+\end{figure}
+
+Klassediagrammerne i epic'en adskiller sig fra resten af gruppens ved, at klasserne er samlet i rammer efter modul og lag, fx kontrakter, handlere, ledger og infrastruktur. Betalingsdelen består af mange små klasser, som de fleste user stories i epic'en deler, og uden rammerne ville diagrammerne blive uoverskuelige. En linje, der starter på en ramme, gælder for alle klasser i rammen. Det sparer mange ens og krydsende linjer, fx har alle handlere, der flytter penge, et felt til ledgeren, som derfor kun tegnes én gang.\\
+
+Sekvensdiagrammet starter i Tasks-modulets \texttt{RatingService}, fordi det er Tasks, der kalder Payments, når et bidrag bliver godkendt. Klienten kalder aldrig Payments direkte i denne user story: belønningen udbetales som en del af Tasks' eget flow, og det er beskrevet i Tasks' diagrammer. Derfor er der hverken et detaljeret frontend-sekvensdiagram eller et frontend-klassediagram. Frontend-diagrammet er en oversigt, der viser, hvor i Tasks' flow betalingen sker.
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{example-image}
+%     \caption{US-09: Frontend CPU -- Klassediagram}
+%     \label{fig:am-us09-fe-klassediagram}
+% \end{figure}
+
+\paragraph{US-10 -- Betal en Peer med kroner}
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us10/TomtBackendCD-us-10.drawio.png}
+    \caption{US-10: Backend CPU -- Klasser}
+    \label{fig:am-us10-be-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us10/BackendSD-us-10.drawio.png}
+    \caption{US-10: Backend CPU -- Sekvensdiagram 1}
+    \label{fig:am-us10-be-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us10/BackendSD2-us-10.drawio.png}
+    \caption{US-10: Backend CPU -- Sekvensdiagram 2}
+    \label{fig:am-us10-be-sekvens2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us10/BackendSD3-us-10.drawio.png}
+    \caption{US-10: Backend CPU -- Sekvensdiagram 3}
+    \label{fig:am-us10-be-sekvens3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us10/FyldtBackendCD-us-10.drawio.png}
+    \caption{US-10: Backend CPU -- Klassediagram}
+    \label{fig:am-us10-be-klassediagram}
+\end{figure}
+
+% \subparagraph{Frontend CPU}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{example-image}
+%     \caption{US-10: Frontend CPU -- Klasser}
+%     \label{fig:am-us10-fe-klasser}
+% \end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us10/FrontendSD-us-10.drawio.png}
+    \caption{US-10: Frontend CPU -- Sekvensdiagram}
+    \label{fig:am-us10-fe-sekvens}
+\end{figure}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.9\linewidth]{example-image}
+%     \caption{US-10: Frontend CPU -- Klassediagram}
+%     \label{fig:am-us10-fe-klassediagram}
+% \end{figure}
+
+De tre sekvensdiagrammer svarer til de tre tidspunkter i en Peer-opgaves forløb, hvor der flyttes penge: belønningen reserveres i escrow, når opgaven publiceres, Contributoren betales fra escrow ved bedømmelsen, og ubrugte pladser føres tilbage, når opgaven afsluttes eller annulleres. Klassediagrammet bygger videre på US-09 som beskrevet dér. Som i US-09 er der intet frontend-klassediagram: klienten kalder kun Tasks, så frontend-diagrammet er en oversigt over, hvor i Tasks' flow betalingerne sker.
+
+\paragraph{US-11 -- Saldo og transaktionshistorik}
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us11/TomtBackendCD-us-11.drawio.png}
+    \caption{US-11: Backend CPU -- Klasser}
+    \label{fig:am-us11-be-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us11/BackendSD-us-11.drawio.png}
+    \caption{US-11: Backend CPU -- Sekvensdiagram}
+    \label{fig:am-us11-be-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us11/FyldtBackendCD-us-11.drawio.png}
+    \caption{US-11: Backend CPU -- Klassediagram}
+    \label{fig:am-us11-be-klassediagram}
+\end{figure}
+
+\subparagraph{Frontend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us11/TomtFrontendCD-us-11.drawio.png}
+    \caption{US-11: Frontend CPU -- Klasser}
+    \label{fig:am-us11-fe-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us11/FrontendSD-us-11.drawio.png}
+    \caption{US-11: Frontend CPU -- Sekvensdiagram}
+    \label{fig:am-us11-fe-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us11/FyldtFrontendCD-us-11.drawio.png}
+    \caption{US-11: Frontend CPU -- Klassediagram}
+    \label{fig:am-us11-fe-klassediagram}
+\end{figure}
+
+US-11 er den første user story, hvor klienten selv kalder Payments, og derfor også den første med et frontend-klassediagram. Det er holdt enkelt uden rammer, fordi frontend kun består af én side og en API-service. I backend er de nye klasser samlet i en ramme for forespørgsler, der kun læser, adskilt fra handlerne, der flytter penge.
+
+\paragraph{US-12 -- Udbetal til bankkonto}
+
+\subparagraph{Backend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us12/TomtBackendCD-us-12.drawio.png}
+    \caption{US-12: Backend CPU -- Klasser}
+    \label{fig:am-us12-be-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us12/BackendSD-us-12.drawio.png}
+    \caption{US-12: Backend CPU -- Sekvensdiagram}
+    \label{fig:am-us12-be-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us12/FyldtBackendCD-us-12.drawio.png}
+    \caption{US-12: Backend CPU -- Klassediagram}
+    \label{fig:am-us12-be-klassediagram}
+\end{figure}
+
+\subparagraph{Frontend CPU}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us12/TomtFrontendCD-us-12.drawio.png}
+    \caption{US-12: Frontend CPU -- Klasser}
+    \label{fig:am-us12-fe-klasser}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us12/FrontendSD-us-12.drawio.png}
+    \caption{US-12: Frontend CPU -- Sekvensdiagram}
+    \label{fig:am-us12-fe-sekvens}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/us12/FyldtFrontendCD-us-12.drawio.png}
+    \caption{US-12: Frontend CPU -- Klassediagram}
+    \label{fig:am-us12-fe-klassediagram}
+\end{figure}
+
+Begge klassediagrammer bygger videre på US-11 som beskrevet under US-09. Betalingsudbyderen ligger bag interfacet \texttt{IPaymentProvider} og er i denne version en simuleret udbyder, men forløbet med en ventende udbetaling, som først gennemføres, når udbyderen har svaret, er det samme, som en rigtig udbyder ville kræve.
+
+
+\end{document}
