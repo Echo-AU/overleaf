@@ -69,7 +69,8 @@ Personlige nøgler afgør kun, hvem der kan logge ind, og ikke hvilken bruger de
 \subsection{Git som eneste sandhed}
 Princippet om, at Git beskriver det, der kører, håndhæves af ArgoCD-applikationens konfiguration, jf. listing~\ref{lst:argocd}.
 
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, caption={Uddrag af \texttt{argocd/application.yaml}.}, label={lst:argocd}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{yaml}
 source:
   repoURL: git@github.com:Echo-AU/echo-gitops.git
   targetRevision: main
@@ -80,7 +81,10 @@ syncPolicy:
   automated:
     prune: true
     selfHeal: true
-\end{lstlisting}
+\end{minted}
+\caption{Uddrag af \texttt{argocd/application.yaml}.}
+\label{lst:argocd}
+\end{listing}
 
 \begin{itemize}
     \item \textbf{\texttt{automated}:} ArgoCD udruller ændringer i \texttt{main} automatisk, uden at nogen skal godkende dem i ArgoCD. Kontrollen ligger i stedet i GitHub, hvor \texttt{main} er beskyttet, jf. afsnittet Versionsstyring.
@@ -141,7 +145,8 @@ Hele forløbet fra release til drift er:
 
 Listing~\ref{lst:bilag-release} viser hele trinnet, der opdaterer GitOps-repositoriet.
 
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single, caption={Sidste trin i \texttt{release.yml} i \texttt{echo-backend}.}, label={lst:bilag-release}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{yaml}
 - name: Checkout GitOps repo
   uses: actions/checkout@v4
   with:
@@ -159,7 +164,10 @@ Listing~\ref{lst:bilag-release} viser hele trinnet, der opdaterer GitOps-reposit
     git add "${{ env.K8S_MANIFEST_FILE }}"
     git commit -m "ci: update backend image to ${{ github.event.release.tag_name }}"
     git push
-\end{lstlisting}
+\end{minted}
+\caption{Sidste trin i \texttt{release.yml} i \texttt{echo-backend}.}
+\label{lst:bilag-release}
+\end{listing}
 
 To detaljer i workflowet har krævet særlig opmærksomhed:
 
@@ -239,16 +247,21 @@ Forskellene skyldes især, hvad hver container skal kunne skrive. Frontend kan i
 
 \textbf{Fejlfinding af AppArmor-fejlen.} Fejl 4 var den sværeste at finde, da hverken databasens log, Kubernetes' events eller ressourceforbruget pegede på årsagen. Fejlen blev fundet ved at gå et lag ned ad gangen, fra Kubernetes (\texttt{kubectl logs}, \texttt{kubectl get events}) over container-runtime (\texttt{crictl}) til serverens kernel-log, der viste følgende:
 
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single, caption={Uddrag af kernel-loggen (\texttt{journalctl -k | grep DENIED}).}, label={lst:apparmor}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{text}
 apparmor="DENIED" operation="signal" profile="cri-containerd.apparmor.d"
   comm="postgres" signal=int peer="cri-containerd.apparmor.d//&unconfined"
-\end{lstlisting}
+\end{minted}
+\caption{Uddrag af kernel-loggen (\texttt{journalctl -k | grep DENIED}).}
+\label{lst:apparmor}
+\end{listing}
 
 containerd giver hver container AppArmor-profilen \texttt{cri-containerd.apparmor.d}, der kun tillader signaler mellem processer med præcis samme profil. AppArmor 5 i Ubuntu 26.04 giver modtageren en sammensat profil (\texttt{\dots//\&unconfined}), så den ikke genkendes, og signalet afvises. PostgreSQL's opstartsproces skal sende et signal til den proces, der skriver checkpoints, for at afslutte opstarten, og uden det bliver databasen aldrig klar. Det er derfor en uoverensstemmelse mellem en meget ny distribution og k3s' container-runtime og ikke en fejl i manifesterne.
 
 \textbf{Løsning.} AppArmor er slået fra for netop PostgreSQL-containeren, jf. listing~\ref{lst:bilag-postgres}. Samtidig køres containeren som non-root, hvilket løste fejl 3 og er hærdning i sig selv.
 
-\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, frame=single, caption={Uddrag af \texttt{statefulset.yaml}.}, label={lst:bilag-postgres}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{yaml}
 securityContext:            # pod-niveau
   runAsNonRoot: true
   runAsUser: 70             # 'postgres'-brugeren i alpine-imaget
@@ -264,7 +277,10 @@ containers:
         drop: ["ALL"]
       appArmorProfile:
         type: Unconfined
-\end{lstlisting}
+\end{minted}
+\caption{Uddrag af \texttt{statefulset.yaml}.}
+\label{lst:bilag-postgres}
+\end{listing}
 
 Undtagelsen vurderes acceptabel, da containeren fortsat kører uden root, uden capabilities, uden privilege escalation og med seccomp, og da databasen kun kan nås inde fra klyngen.
 

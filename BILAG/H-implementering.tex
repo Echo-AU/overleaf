@@ -329,7 +329,8 @@ Registrering, emailverificering, login og logud ligger i Users-modulet og bygger
 \subsubsection*{Registrering}
 Identity kræver et brugernavn, men brugere i Echo logger ind med deres email. Brugernavnet sættes derfor til emailen. Oprettelsen af brugeren og tildelingen af rollen er to separate kald til Identity, der hver gemmer i databasen. De er samlet i én transaktion, så der aldrig findes en bruger uden rolle\footnote{Dette forklares også i backend-sekvensdiagrammet for brugerregistrering}:
 
-\begin{lstlisting}[language={[Sharp]C}, caption={Oprettelse af en Peer i \texttt{IdentityService} (forkortet).}, label={lst:create-peer-user}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
 var user = new ApplicationUser { Name = name, UserName = email, Email = email };
 
 await using (var transaction = await db.Database.BeginTransactionAsync(ct))
@@ -342,7 +343,10 @@ await using (var transaction = await db.Database.BeginTransactionAsync(ct))
 
     await transaction.CommitAsync(ct);
 }
-\end{lstlisting}
+\end{minted}
+\caption{Oprettelse af en Peer i \texttt{IdentityService} (forkortet).}
+\label{lst:create-peer-user}
+\end{listing}
 
 Fejl fra Identity omsættes af \texttt{ToFailure} til feltfejl, der grupperes under nøglerne \texttt{Password} og \texttt{Email}. Fejlen \texttt{DuplicateUserName} frasorteres, da brugernavnet er emailen, og en optaget email ellers ville give to fejlbeskeder om det samme. Indeholder fejlene \texttt{DuplicateEmail}, bliver udfaldet \texttt{EmailTaken} og svaret 409. Frontend placerer feltfejlene under de tilsvarende felter i formularen ud fra nøglerne.\\
 
@@ -351,13 +355,17 @@ For en Organization tjekker handleren først, at CVR-nummeret består af præcis
 \subsubsection*{Emailverificering}
 Efter oprettelsen sendes verifikationsmailen. Verifikationslinket dannes af \texttt{CreateEmailVerificationLinkAsync}. Identity udsteder et token med \texttt{GenerateEmailConfirmationTokenAsync}. Tokenet kan indeholde tegn som \texttt{+} og \texttt{/}, der har en særlig betydning i en URL, og det kodes derfor med Base64Url, før det sættes i linket sammen med brugerens id:
 
-\begin{lstlisting}[language={[Sharp]C}, caption={Dannelse af verifikationslinket i \texttt{IdentityService} (forkortet).}, label={lst:verification-link}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
 var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
 var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 return QueryHelpers.AddQueryString(
     emailVerification.Value.ConfirmationUrl,
     new Dictionary<string, string?> { ["userId"] = user.Id.ToString(), ["code"] = code });
-\end{lstlisting}
+\end{minted}
+\caption{Dannelse af verifikationslinket i \texttt{IdentityService} (forkortet).}
+\label{lst:verification-link}
+\end{listing}
 
 Linket peger på siden \texttt{/verify-email} i frontend og ikke direkte på backend. Siden læser \texttt{userId} og \texttt{code} fra URL'en, kalder \texttt{GET /auth/verify-email} og sender ved succes brugeren videre til login-siden, der viser en besked om, at emailen er bekræftet. Navigationen erstatter den aktuelle side i browserens historik, så koden ikke ligger i historikken.\\
 
@@ -368,7 +376,8 @@ Ved verificering afkodes koden og gives til Identitys \texttt{ConfirmEmailAsync}
 \subsubsection*{Login}
 Login udføres af \texttt{PasswordSignInAsync} i \texttt{IdentityService}:
 
-\begin{lstlisting}[language={[Sharp]C}, caption={Login i \texttt{IdentityService} (forkortet).}, label={lst:password-sign-in}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
 var user = await userManager.FindByEmailAsync(email);
 if (user is null) return LoginOutcome.UserNotFound;
 if (!user.EmailConfirmed) return LoginOutcome.EmailNotVerified;
@@ -380,7 +389,10 @@ var result = await signInManager.PasswordSignInAsync(
 if (result.IsLockedOut) return LoginOutcome.LockedOut;
 
 return result.Succeeded ? LoginOutcome.Succeeded : LoginOutcome.InvalidCredentials;
-\end{lstlisting}
+\end{minted}
+\caption{Login i \texttt{IdentityService} (forkortet).}
+\label{lst:password-sign-in}
+\end{listing}
 
 \texttt{SignInManager} logger som standard ind med en cookie. Når skemaet sættes til bearer-skemaet, skriver Identity i stedet selv access og refresh token i svaret ved et vellykket login. Endpointet returnerer derfor blot \texttt{TypedResults.Empty} ved succes. \texttt{lockoutOnFailure: true} får Identity til at tælle forkerte adgangskoder med i kontolåsningen.\\
 
@@ -395,7 +407,8 @@ Logud udskifter brugerens security stamp, så alle tidligere udstedte tokens afv
 
 Identity tjekker security stamp periodisk for cookies, men bearer-skemaet tjekker det ikke. Modulet har derfor sin egen middleware, \texttt{UseUsersModule}, der ved hvert autentificeret kald sammenligner tokenets stamp med brugerens aktuelle stamp i databasen:
 
-\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{UseUsersModule} i \texttt{UsersModule} (forkortet).}, label={lst:use-users-module}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
 app.Use(async (context, next) =>
 {
     if (context.User.Identity is ClaimsIdentity { IsAuthenticated: true } identity)
@@ -414,7 +427,10 @@ app.Use(async (context, next) =>
     }
     await next(context);
 });
-\end{lstlisting}
+\end{minted}
+\caption{\texttt{UseUsersModule} i \texttt{UsersModule} (forkortet).}
+\label{lst:use-users-module}
+\end{listing}
 
 Middlewaren er placeret mellem \texttt{UseAuthentication} og \texttt{UseAuthorization} i \texttt{Program.cs}. \texttt{UseAuthentication} danner brugeren ud fra tokenet, middlewaren gør brugeren anonym, hvis stamp er forældet, og \texttt{UseAuthorization} afviser derefter kaldet med 401 på alle endpoints, der kræver login. Et tilbagetrukket token behandles dermed som et manglende token, og ingen endpoints skal selv tage højde for logud.\\
 
@@ -440,18 +456,23 @@ infrastrukturlaget.
 Applikationslaget definerer interfacet \texttt{IEmailSender}, som beskriver, hvad
 systemet har brug for, uden at nævne, hvordan eller med hvilken tjeneste det sker:
 
-\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{IEmailSender} i \texttt{Application}.}, label={lst:iemailsender}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
 public interface IEmailSender
 {
     Task SendVerificationEmailAsync(string name, string email,
         string verificationLink, CancellationToken ct);
 }
-\end{lstlisting}
+\end{minted}
+\caption{\texttt{IEmailSender} i \texttt{Application}.}
+\label{lst:iemailsender}
+\end{listing}
 
 Handlerne for registrering af Peers og Organizations afhænger kun af dette interface.
 Efter at brugeren er oprettet, dannes et verifikationslink, og mailen sendes:
 
-\begin{lstlisting}[language={[Sharp]C}, caption={Registrering af en Peer (forkortet).}, label={lst:register-peer}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
 public sealed class Handler(IIdentityService identity, IEmailSender emailSender)
 {
     public async Task<RegisterResult> HandleAsync(Command command, CancellationToken ct)
@@ -464,7 +485,10 @@ public sealed class Handler(IIdentityService identity, IEmailSender emailSender)
         return result;
     }
 }
-\end{lstlisting}
+\end{minted}
+\caption{Registrering af en Peer (forkortet).}
+\label{lst:register-peer}
+\end{listing}
 
 Afhængigheden peger dermed fra infrastrukturlaget ind mod applikationslaget og ikke
 omvendt. Applikationslaget har ingen reference til Resends NuGet-pakke.
@@ -474,7 +498,8 @@ omvendt. Applikationslaget har ingen reference til Resends NuGet-pakke.
 .NET-klient. Klassen er erklæret \texttt{internal}, så den ikke kan ses uden for
 Users-modulet:
 
-\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{ResendEmailSender} i \texttt{Infrastructure/Email}.}, label={lst:resend-sender}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
 internal sealed class ResendEmailSender(IResend resend) : IEmailSender
 {
     public Task SendVerificationEmailAsync(string name, string email,
@@ -493,7 +518,10 @@ internal sealed class ResendEmailSender(IResend resend) : IEmailSender
             },
         }, ct);
 }
-\end{lstlisting}
+\end{minted}
+\caption{\texttt{ResendEmailSender} i \texttt{Infrastructure/Email}.}
+\label{lst:resend-sender}
+\end{listing}
 
 Mailens afsender, emne og indhold er ikke en del af koden, men ligger som en template, som er lavet i Resends brugergrænseflade. Backend leverer kun de to variabler, som templaten
 indsætter: brugerens fornavn og verifikationslinket. Ansvaret er dermed delt, så
@@ -516,7 +544,8 @@ når en mail fejler.
 Hvilken implementering af \texttt{IEmailSender} der bruges, afgøres ét sted, når
 Users-modulet registrerer sine services:
 
-\begin{lstlisting}[language={[Sharp]C}, caption={Registrering af \texttt{IEmailSender} i \texttt{UsersModule}.}, label={lst:add-email-sender}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
 private static void AddEmailSender(this IServiceCollection services,
     IConfiguration configuration)
 {
@@ -532,7 +561,10 @@ private static void AddEmailSender(this IServiceCollection services,
     services.AddHttpClient<IResend, ResendClient>();
     services.AddTransient<IEmailSender, ResendEmailSender>();
 }
-\end{lstlisting}
+\end{minted}
+\caption{Registrering af \texttt{IEmailSender} i \texttt{UsersModule}.}
+\label{lst:add-email-sender}
+\end{listing}
 
 Er der ikke angivet en API-nøgle, fx under lokal udvikling, registreres
 \texttt{LoggingEmailSender}, som skriver verifikationslinket i loggen i stedet for at
@@ -562,7 +594,8 @@ En reward slettes aldrig, men får status \texttt{WITHDRAWN}. Tilbagetrækningen
 \subsubsection*{Indløsning}
 En Peer indløser en reward med \texttt{POST /rewards/\{id\}/redemptions}. Indløsningen oprettes altså på den reward, den indløser, og svaret er 201 med koden, 404, hvis rewarden ikke findes eller er tilbagetrukket, eller 409, hvis Peeren ikke har Karma Koins nok. Forløbet ligger i \texttt{RedemptionService}:
 
-\begin{lstlisting}[language={[Sharp]C}, caption={Indløsning i \texttt{RedemptionService} (forkortet).}, label={lst:redeem-reward}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
 var reward = await db.Rewards.AsNoTracking()
     .SingleOrDefaultAsync(r => r.Id == rewardId && r.Status == RewardStatus.ACTIVE, ct);
 if (reward is null) return new RedeemResult(RedeemOutcome.NotFound);
@@ -577,7 +610,10 @@ if (await redeemReward.HandleAsync(new RedeemRewardCommand(
 
 var redemption = await SaveAsync(reward, redemptionId, peerId, ct);
 return new RedeemResult(RedeemOutcome.Succeeded, ToDto(redemption));
-\end{lstlisting}
+\end{minted}
+\caption{Indløsning i \texttt{RedemptionService} (forkortet).}
+\label{lst:redeem-reward}
+\end{listing}
 
 Rewards kender ikke Payments, men kalder kontrakten \texttt{IRedeemReward} i \texttt{Payments.Contracts}. Payments vælger selv konti og transaktionstype og flytter Karma Koins fra Peerens konto til Reward Partnerens. Reward Partnerens konto oprettes ved det første salg.\\
 
@@ -589,7 +625,8 @@ En indløsning (\texttt{Redemption}) gemmer en kopi af rewardens titel, beskrive
 \subsubsection*{Indløsningskoden}
 Koden er det, Peeren viser hos Reward Partneren, fx \texttt{K7QM-2XDP}. Den dannes af \texttt{RedemptionCode}:
 
-\begin{lstlisting}[language={[Sharp]C}, caption={\texttt{RedemptionCode} (forkortet).}, label={lst:redemption-code}]
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{csharp}
 private const string Alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 public static string New()
@@ -597,7 +634,10 @@ public static string New()
     var code = RandomNumberGenerator.GetString(Alphabet, 8);
     return $"{code[..4]}-{code[4..]}";
 }
-\end{lstlisting}
+\end{minted}
+\caption{\texttt{RedemptionCode} (forkortet).}
+\label{lst:redemption-code}
+\end{listing}
 
 Alfabetet udelader tegn, der let forveksles, når koden læses op eller tastes ind ved en kasse: 0 og O samt 1, I og L. Med 31 tegn og 8 pladser er der omkring $8{,}5 \cdot 10^{11}$ mulige koder. \texttt{RandomNumberGenerator} er kryptografisk sikker, så en kode ikke kan gættes ud fra en anden.
 

@@ -275,7 +275,8 @@ Rækkefølgen er styret af mockupene. Først byggedes det, der skulle til for at
 
 \subsubsection{Eksempel: Button}
 Button er den mest brugte komponent og viser mønsteret for hele biblioteket. API'et er bevidst lille:
-\begin{minted}{typescript}
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{typescript}
 export type ButtonType = 'primary' | 'secondary' | 'tertiary';
 
 @Component({
@@ -295,8 +296,12 @@ export class ButtonComponent {
   readonly clicked = output<void>();
 }
 \end{minted}
+\caption{API for \texttt{ButtonComponent} i komponentbiblioteket.}
+\label{lst:button-api}
+\end{listing}
 Skabelonen er et almindeligt \texttt{<button>}-element. Varianten sættes som attributten \texttt{data-type}, og CSS'en vælger tokens ud fra den:
-\begin{minted}{css}
+\begin{listing}[H]
+\begin{minted}[fontsize=\footnotesize]{css}
 button[data-type='primary'] {
   background: var(--button-primary-bg);
   color: var(--button-primary-text);
@@ -311,6 +316,9 @@ button:disabled {
   cursor: not-allowed;
 }
 \end{minted}
+\caption{Styling af Button-varianterne via attributten \texttt{data-type}.}
+\label{lst:button-css}
+\end{listing}
 Valgene bag komponenten:
 \begin{itemize}
     \item \textbf{Tre varianter} giver en tydelig visuel rangorden. Der bør kun være én primær handling pr.\ arbejdstrin, jf.\ UX-principperne. Sekundær bruges til handlinger som ``Se opgave'', og tertiær bruges til mindre fremtrædende handlinger.
