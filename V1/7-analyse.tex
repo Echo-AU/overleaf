@@ -1,6 +1,6 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Analyse}
-Analysen kortlægger projektets risici og begrunder teknologivalget til Echo. Den fulde analyse findes i Bilag D - Analyse.
+Kravspecifikationen fastlægger, hvad Echo skal kunne, men ikke hvordan systemet kan realiseres inden for projektets rammer. Analysen kortlægger derfor først projektets risici og begrunder dernæst teknologivalget. Til sidst analyseres brugergrænsefladen, da platformen skal gøre det let for borgere og organisationer at finde hinanden. Den fulde analyse findes i Bilag D - Analyse.
 % =====================================================================
 \subsection{Risikoanalyse}
 For at sikre projektets fremdrift er der udført en risikoanalyse, der kortlægger de mest kritiske forhindringer. Målet er at etablere klare strategier for risikohåndtering, hvilket kan indebære alt fra direkte problemløsning til en justering af projektets samlede omfang.\\
@@ -475,6 +475,8 @@ Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og
 \end{table}
 %TC:endignore
 
+Med den tekniske stak på plads vender analysen sig mod brugerne og det, der skal gøre platformen let at bruge.
+
 % =====================================================================
 \subsection{UI/UX analyse}
 \label{sec:v1-uiux}
@@ -502,5 +504,6 @@ Al global styling er samlet ét sted som design tokens, og komponenterne må kun
 \end{figure}
 
 Komponentbiblioteket består af 33 genbrugelige Angular-komponenter. Figur~\ref{fig:v1-taskcard} viser opgavekortet, der er sat sammen af delte komponenter som \texttt{Card}, \texttt{Badge}, \texttt{Price} og \texttt{Button}. En ny side kan dermed sættes sammen af eksisterende komponenter og får automatisk samme udseende og adfærd. Det fulde biliotek kan ses i Bilag E - Component Bibliotek.
+
 \newpage
 \end{document}
