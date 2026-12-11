@@ -59,7 +59,7 @@ Nedenstående figurer viser de to systemsekvensdiagrammer, der tilsammen udgør 
     \label{fig:us01-ssd2}
 \end{figure}
 
-Systemsekvensdiagrammerne indeholder lifelines for aktører og CPU'er, og deres interaktioner udpensles. For alle systemsekvensdiagrammer i projektet er der 4 lifelines, som altid er inkluderet: Bruger (primær aktør), Client (frontend), Server (backend) og database. På figur \ref{fig:us01-ssd1} er der tilføjet en ekstra livline: systemets eksterne system\footnote{Livlinen er markeret rød for at indikere, at det er en del af systemet, som gruppen ikke selv har udviklet - dette er et gennemgående tema for alle diagrammer relateret til arkitekturen} "Resend", et email API, der agerer supporting actor for denne user story - den er med andre ord nødvendig for at gennemføre flowet.\\
+Systemsekvensdiagrammerne indeholder lifelines for aktører og CPU'er, og deres interaktioner udpensles. For alle systemsekvensdiagrammer i projektet er der 4 lifelines, som altid er inkluderet: Bruger (primær aktør), Client (frontend), Server (backend) og database. På figur~\ref{fig:us01-ssd1} er der tilføjet en ekstra livline: systemets eksterne system\footnote{Livlinen er markeret rød for at indikere, at det er en del af systemet, som gruppen ikke selv har udviklet - dette er et gennemgående tema for alle diagrammer relateret til arkitekturen} "Resend", et email API, der agerer supporting actor for denne user story - den er med andre ord nødvendig for at gennemføre flowet.\\
 
 \subsubsection{Applikationsmodeller}
 
@@ -191,7 +191,7 @@ Echo kører på én server med k3s, hvor hver proces afvikles som en container i
     \end{tabularx}
 \end{table}
 
-Da backend er en modular monolit, kalder modulerne hinanden som almindelige metodekald gennem kontraktprojekter i samme proces, jf. ADR 0004. Der er derfor ingen kommunikation mellem processer i form af beskedkøer eller lignende mellem modulerne. Den eneste kommunikation mellem processer er HTTP-kald fra klienten gennem Traefik og nginx til backend samt databaseforbindelserne fra backend til PostgreSQL. 
+Da backend er en modular monolit, kalder modulerne hinanden som almindelige metodekald gennem kontraktprojekter i samme proces, jf. ADR 0004 (vedlagt i Bilag C - Process). Der er derfor ingen kommunikation mellem processer i form af beskedkøer eller lignende mellem modulerne. Den eneste kommunikation mellem processer er HTTP-kald fra klienten gennem Traefik og nginx til backend samt databaseforbindelserne fra backend til PostgreSQL. 
 
 \subsubsection*{Load balancing og skalering}
 Traefik og Kubernetes' Services kan fordele trafikken mellem flere instanser af samme pod, men da hver proces kører med én replika, sker der i praksis ingen load balancing. Det er et bevidst valg ud fra projektets omfang, hvor systemet afvikles på én server med et begrænset antal brugere.\newline
@@ -273,7 +273,7 @@ Målingerne er foretaget lokalt, så det er forholdet mellem versionerne og ikke
 \end{figure}
 
 \paragraph{Idempotens.}
-Hver overførsel får en nøgle, der er afledt af den hændelse, der udløste den, fx belønningen af et bestemt bidrag. Nøglen er unik i databasen, så den samme hændelse højst kan give én overførsel. Sendes den samme request to gange, fx fordi et kald gentages efter en fejl, afvises den anden. Det gør det sikkert at gentage et kald. Det udnyttes, når et modul beder Payments om at betale: Betalingen gennemføres først, og modulet gemmer derefter sin egen ændring. Fejler gemningen, kan hele kaldet gentages, uden at der betales to gange. Beslutningen er dokumenteret i ADR 0004, jf. afsnit~\ref{sec:arkitektur}.
+Hver overførsel får en nøgle, der er afledt af den hændelse, der udløste den, fx belønningen af et bestemt bidrag. Nøglen er unik i databasen, så den samme hændelse højst kan give én overførsel. Sendes den samme request to gange, fx fordi et kald gentages efter en fejl, afvises den anden. Det gør det sikkert at gentage et kald. Det udnyttes, når et modul beder Payments om at betale: Betalingen gennemføres først, og modulet gemmer derefter sin egen ændring. Fejler gemningen, kan hele kaldet gentages, uden at der betales to gange. Beslutningen er dokumenteret i ADR 0004 (vedlagt i Bilag C - Process).
 % TODO: Ret label til arkitekturafsnittets faktiske label.
 
 \paragraph{Serializable-transaktioner.}

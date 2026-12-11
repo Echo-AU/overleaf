@@ -140,7 +140,7 @@ Fordi ledgeren er kilden til alle saldi, er den beskyttet i flere lag, også mod
     \item \textbf{Ingen blanding af valutaer:} Konti og transaktioner har en alternativ nøgle på (\texttt{Id}, \texttt{Asset}). Posteringerne refererer til den med sammensatte foreign keys, så en postering ikke kan stå i en anden valuta end sin konto eller sin transaktion. EF Core kan ikke selv bygge nøglen fra et felt i \texttt{Money}, så den er skrevet som SQL i migrationen.
     \item \textbf{Append-only:} En trigger afviser \texttt{UPDATE}, \texttt{DELETE} og \texttt{TRUNCATE} på posteringer. En rettelse er altid en ny, modsatrettet transaktion.
     \item \textbf{Låste transaktioner:} En anden trigger forbyder sletning af transaktioner og tillader kun, at en \texttt{PENDING}-transaktion skifter status og tidspunkt. En CHECK-constraint kræver, at \texttt{PostedAt} er udfyldt, netop når status er \texttt{POSTED}.
-    \item \textbf{Idempotens:} \texttt{IdempotencyKey} er unik. Nøglen udledes af hændelsen, eksempelvis \texttt{task-reward:<contributionId>}, så et genforsøg finder den eksisterende overførsel i stedet for at betale to gange (ADR 0004).
+    \item \textbf{Idempotens:} \texttt{IdempotencyKey} er unik. Nøglen udledes af hændelsen, eksempelvis \texttt{task-reward:<contributionId>}, så et genforsøg finder den eksisterende overførsel i stedet for at betale to gange (ADR 0004, vedlagt i Bilag C - Process).
 \end{itemize}
 Hver af de håndskrevne regler er dækket af en integrationstest, så de ikke forsvinder ubemærket, hvis migrations genereres igen.
 
@@ -462,7 +462,7 @@ om frontend møder de samme regler.
 \subsection{Datakommunikation og kryptering}
 
 Systemets processer og kæden fra klient over Traefik og nginx til backend er beskrevet
-i Process View og tabel~\ref{tab:processer}. Set fra
+i Process View og dets procestabel (Bilag $\rightarrow$ Process View). Set fra
 et sikkerhedsperspektiv betyder kæden, at kun Traefik er eksponeret
 mod internettet. Traefik afslutter TLS med et certifikat fra Let's
 Encrypt~\cite{letsencrypt_how}, som cert-manager henter og fornyer
@@ -480,14 +480,14 @@ men i autentificering, autorisation og rate limiting.
     \centering
      \includegraphics[width=0.8\textwidth]{IMG/BILAG/SecurityView/certifikat-ikon.png}
     \caption{Nøglelås-ikon i browserens URL indikerer en sikker forbindelse}
-    \label{fig:er-diagram}
+    \label{fig:certifikat-ikon}
 \end{figure}
 
 \begin{figure}[H]
     \centering
      \includegraphics[width=0.8\textwidth]{IMG/BILAG/SecurityView/certifikat-echo.png}
     \caption{Generelle oplysninger om Echos udstedte certifikat}
-    \label{fig:er-diagram}
+    \label{fig:certifikat-echo}
 \end{figure}
 
 \subsubsection*{Klientens IP-adresse bag proxies}
@@ -584,6 +584,6 @@ Echos vindue.
 
 Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyderen tillader kun SSH, HTTP og HTTPS, så Kubernetes API'et, der styrer hele klyngen, ikke kan nås fra internettet. Gruppen tilgår i stedet klyngen gennem SSH, hvor login kun er muligt med en personlig nøgle. Skulle en angriber alligevel få adgang til en af containerne, begrænses skaden af, at alle containere kører uden root-rettigheder og uden mulighed for at opnå flere rettigheder end ved start. Én beskyttelse er dog lempet for databasen, hvor sikkerhedsmodulet AppArmor er slået fra, da det på serverens styresystem forhindrede databasen i at starte. Databasen kan dog kun nås inde fra klyngen.
 
-\bibliographystyle{plainurl}
+\bibliographystyle{unsrturl}
 \bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
 \end{document}

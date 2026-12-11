@@ -137,6 +137,6 @@ Users-modulet (figur~\ref{fig:dt-users}) er integreret for sig, da det ikke afh�
 Frontendens tests integrerer komponenter, routing og services i Angular, men ikke backenden. HTTP-kald fanges af \texttt{HttpTestingController}, som returnerer foruddefinerede svar i samme format som backenden. Det svarer til en top-down-tilgang for frontenden, hvor backenden er erstattet af en stub. Testene kontrollerer, at siden sender det rigtige request, viser svaret og håndterer fejl som \texttt{409 Conflict}.
 
 \subsection{Begrænsninger}
-Integrationen mellem frontend og backend er ikke testet automatisk. Frontendtestene forudsætter, at backenden svarer i det format, stubben returnerer. Hvis backendens svar ændres, fanges det ikke af testene. Denne integration er i stedet afprøvet manuelt, dels med Postman-collectionen i backend-repositoriet, dels ved accepttesten (afsnit~\ref{sec:accepttest}). End-to-end-tests, fx med Playwright, ville kunne lukke dette hul.
+Integrationen mellem frontend og backend er ikke testet automatisk. Frontendtestene forudsætter, at backenden svarer i det format, stubben returnerer. Hvis backendens svar ændres, fanges det ikke af testene. Denne integration er i stedet afprøvet manuelt, dels med Postman-collectionen i backend-repositoriet, dels ved accepttesten (afsnittet \nameref{sec:accepttest}). End-to-end-tests, fx med Playwright, ville kunne lukke dette hul.
 
 \end{document}

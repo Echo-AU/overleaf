@@ -5,7 +5,7 @@ Kravspecifikationen fastlægger, hvad Echo skal kunne, men ikke hvordan systemet
 \subsection{Risikoanalyse}
 For at sikre projektets fremdrift er der udført en risikoanalyse, der kortlægger de mest kritiske forhindringer. Målet er at etablere klare strategier for risikohåndtering, hvilket kan indebære alt fra direkte problemløsning til en justering af projektets samlede omfang.\\
 
-Risiciene vurderes i en risikomatrix (tabel \ref{tab:v1-risikomatrix}), hvor hver risiko tildeles en risk rating ud fra en afvejning mellem sandsynligheden for, at risikoen indtræffer, og konsekvensens alvor, hvis den gør. Analysen er opdelt i processmæssige og teknologiske forhold. Hver risiko er tildelt en response, der enten forebygger risikoen eller begrænser konsekvensen.
+Risiciene vurderes i en risikomatrix (tabel~\ref{tab:v1-risikomatrix}), hvor hver risiko tildeles en risk rating ud fra en afvejning mellem sandsynligheden for, at risikoen indtræffer, og konsekvensens alvor, hvis den gør. Analysen er opdelt i processmæssige og teknologiske forhold. Hver risiko er tildelt en response, der enten forebygger risikoen eller begrænser konsekvensen.
 
 %TC:ignore
 \begin{table}[H]
@@ -31,7 +31,7 @@ Risiciene vurderes i en risikomatrix (tabel \ref{tab:v1-risikomatrix}), hvor hve
 \end{table}
 %TC:endignore
 
-Tabel \ref{tab:v1-risici} viser de elleve identificerede risici med vurdering og response.
+Tabel~\ref{tab:v1-risici} viser de elleve identificerede risici med vurdering og response.
 
 %TC:ignore
 \begin{longtable}{|P{3.6cm}|P{2cm}|P{1.9cm}|P{1.7cm}|P{4.5cm}|}
@@ -115,7 +115,7 @@ Systemarkitekturen er det første og mest grundlæggende valg, fordi den sætter
 \paragraph{Krav}
 Echo er en domænetung platform med kompleks forretningslogik. Arkitekturen skal understøtte tydelig adgangskontrol og komplekse workflows, hvor handlinger er tæt koblede. Når en opgave markeres som udført, påvirker det flere domæner i systemet. Det stiller strenge krav til transaktionssikkerhed og datakonsistens.\\
 
-Arkitekturen skal desuden opfylde de ikke-funktionelle krav: testbar kode, fejltolerance ved integrationer som e-mails og betalinger samt realistisk implementering og deployment inden for tidsrammen. Kravene er samlet i syv vægtede kriterier i tabel \ref{tab:v1-ark-kriterier}.
+Arkitekturen skal desuden opfylde de ikke-funktionelle krav: testbar kode, fejltolerance ved integrationer som e-mails og betalinger samt realistisk implementering og deployment inden for tidsrammen. Kravene er samlet i syv vægtede kriterier i tabel~\ref{tab:v1-ark-kriterier}.
 
 %TC:ignore
 \begin{table}[H]
@@ -176,7 +176,7 @@ Arkitekturen skal desuden opfylde de ikke-funktionelle krav: testbar kode, fejlt
 \textit{Score: Monolith 5, Microservices 10, Modular Monolith 8.}
 
 \paragraph{Scoring}
-Tabel \ref{tab:v1-ark-scoring} samler scorerne og den vægtede totalscore.
+Tabel~\ref{tab:v1-ark-scoring} samler scorerne og den vægtede totalscore.
 
 %TC:ignore
 \begin{table}[H]
@@ -422,7 +422,7 @@ Backend, frontend, database og deployment er analyseret efter samme metode som s
 \subsubsection{Samlet valg af teknologier}
 Valgene danner en sammenhængende teknologistak. Kernen er en Modular Monolith, der afvikler alle moduler i én proces mod én PostgreSQL-database. Hvert modul har sin egen DbContext, men da de deler databasen, kan én transaktion alligevel omfatte flere moduler via Entity Framework Core. Grænsefladen mellem Angular og ASP.NET Core er en OpenAPI-kontrakt, og da begge bygger på statisk typede sprog, mindskes risikoen for datakonflikter i grænsefladen. Hele stakken afvikles på en Hetzner-server med k3s, hvilket gjorde det muligt at genbruge den eksisterende GitOps-opsætning med ArgoCD.\\
 
-Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel \ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
+Valgene adresserer desuden direkte fire af de teknologiske risici (T1, T5, T6 og T7). Den største tilbageværende risiko er frontend, hvor gruppens kompetencer er lavest. Tabel~\ref{tab:v1-teknologivalg} opsummerer projektets teknologivalg.
 
 %TC:ignore
 \begin{table}[H]

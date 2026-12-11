@@ -149,7 +149,7 @@ Herefter udføres trinnene i browseren, og hvert \textit{Så}-trin kontrolleres 
 % TODO: Beskriv det observerede resultat af eksemplet, fx om alle trin blev opfyldt, og eventuelt et skærmbillede af kvitteringen med koden.
 Scenariet afprøver mere end det, brugeren ser. Bekræftelsesdialogen viser saldoen efter indløsning, før noget er trukket, og først ved ``Bekræft'' sendes indløsningen til backenden. Den tilsvarende backendlogik er også automatiseret i integrationstesten \texttt{RedeemRewardTests}, der kontrollerer, at saldoen reduceres med prisen, og at indløsningen står i transaktionshistorikken. Accepttesten afprøver derudover, at frontenden viser beløb, dialog og kode korrekt, hvilket integrationstesten ikke kan.\\
 
-Resultatet af hvert scenarie findes i Bilag I – Test, og det samlede resultat af accepttesten præsenteres i afsnit~\ref{sec:resultater}.
+Resultatet af hvert scenarie findes i Bilag I – Test, og det samlede resultat af accepttesten præsenteres i afsnittet \nameref{sec:resultater}.
 
 \subsection{Begrænsninger}
 Der er ingen automatiserede end-to-end-tests, der kører frontend og backend sammen. Frontendens tests erstatter backenden med en stub, så en ændring i backendens svarformat fanges ikke automatisk. Denne integration afprøves kun manuelt ved accepttesten. Derudover måles der ikke coverage på frontenden, og US-03 (profil) er ikke dækket af automatiserede tests.

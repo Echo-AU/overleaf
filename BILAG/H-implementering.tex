@@ -532,7 +532,7 @@ indeholde, mens Resend bestemmer, hvordan mailen ser ud.
     \centering
     \includegraphics[width=0.9\linewidth]{IMG/BILAG/ImplementationView/resend-template.png}
     \caption{Verifikationsmail - template lavet i Resend}
-    \label{fig:fig-name}
+    \label{fig:resend-template}
 \end{figure}
 
 Fordelen er, at teksten kan
@@ -617,7 +617,7 @@ return new RedeemResult(RedeemOutcome.Succeeded, ToDto(redemption));
 
 Rewards kender ikke Payments, men kalder kontrakten \texttt{IRedeemReward} i \texttt{Payments.Contracts}. Payments vælger selv konti og transaktionstype og flytter Karma Koins fra Peerens konto til Reward Partnerens. Reward Partnerens konto oprettes ved det første salg.\\
 
-Rækkefølgen følger ADR 0004: Først betales der, og derefter gemmes indløsningen. Dækningstjekket er det sidste tjek, der kan afvise indløsningen, og det ligger i Payments. Betales der først, gemmes der aldrig en indløsning, som Peeren ikke har råd til. Indløsningens id vælges før betalingen og indgår i overførslens idempotensnøgle (\texttt{reward-redemption:<id>}), så et genforsøg med samme id ikke trækker beløbet to gange. Rewards og Payments har hver sin \texttt{DbContext} og deler derfor ikke en transaktion. Fejler gemningen af indløsningen af en anden grund end en optaget kode, fx fordi databasen er utilgængelig, har Peeren betalt uden at få en kode. Overførslen kan dog spores via sit \texttt{RedemptionId}.
+Rækkefølgen følger ADR 0004 (vedlagt i Bilag C - Process): Først betales der, og derefter gemmes indløsningen. Dækningstjekket er det sidste tjek, der kan afvise indløsningen, og det ligger i Payments. Betales der først, gemmes der aldrig en indløsning, som Peeren ikke har råd til. Indløsningens id vælges før betalingen og indgår i overførslens idempotensnøgle (\texttt{reward-redemption:<id>}), så et genforsøg med samme id ikke trækker beløbet to gange. Rewards og Payments har hver sin \texttt{DbContext} og deler derfor ikke en transaktion. Fejler gemningen af indløsningen af en anden grund end en optaget kode, fx fordi databasen er utilgængelig, har Peeren betalt uden at få en kode. Overførslen kan dog spores via sit \texttt{RedemptionId}.
 
 \subsubsection*{Øjebliksbillede af rewarden}
 En indløsning (\texttt{Redemption}) gemmer en kopi af rewardens titel, beskrivelse, Reward Partnerens navn og prisen på indløsningstidspunktet. Peerens liste over indløsninger læses alene fra kopierne, så en reward, der senere redigeres eller trækkes tilbage, aldrig ændrer, hvad Peeren ser, eller hvad Peeren har betalt. Fremmednøglen til \texttt{Rewards} har \texttt{DeleteBehavior.Restrict}, så en reward med indløsninger ikke kan slettes ved en fejl.
@@ -646,4 +646,8 @@ Koden har et unikt indeks. Når indløsningen gemmes, har Peeren allerede betalt
 \subsubsection*{Statistik for Reward Partners}
 En Reward Partner kan se antallet af indløsninger af en reward fordelt på dage. Dagene regnes i dansk tid (\texttt{Europe/Copenhagen}) og ikke i UTC, så en indløsning kl.\ 00:30 dansk tid tælles på den rigtige dato. Npgsql oversætter konverteringen til \texttt{AT TIME ZONE}, så grupperingen udføres i databasen, og kun én række pr.\ dag sendes til backend.
 
+\ifSubfilesClassLoaded{%
+  \bibliographystyle{unsrturl}
+  \bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
+}{}
 \end{document}

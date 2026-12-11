@@ -34,14 +34,14 @@ Tabel~\ref{tab:testmiljoe} viser de værktøjer, testene er skrevet og afviklet 
 For at testene kan afvikles, skal følgende være opfyldt:
 \begin{itemize}
     \item \textbf{Backend, modultest:} .NET 10 SDK. Modultestene har ingen eksterne afhængigheder og kan køres uden database eller netværk.
-    \item \textbf{Backend, integrationstest:} .NET 10 SDK og en kørende Docker-motor, da Testcontainers starter en PostgreSQL-container (se afsnit~\ref{sec:integrationstest}).
+    \item \textbf{Backend, integrationstest:} .NET 10 SDK og en kørende Docker-motor, da Testcontainers starter en PostgreSQL-container (se afsnittet \nameref{sec:integrationstest}).
     \item \textbf{Frontend:} Node.js (version angivet i \texttt{.nvmrc}) og \texttt{npm ci}. Backenden skal \textit{ikke} køre, da alle HTTP-kald besvares af \texttt{HttpTestingController}.
     \item \textbf{Testdata:} Hver test opretter sine egne brugere med tilfældig e-mail, adgangskode og CVR-nummer (\texttt{TestData.User.RandomValidCredentials()}). Testene afhænger derfor ikke af hinanden og kan køre parallelt mod samme database. Admin og Reward Partner kan ikke oprettes via platformen og seedes i stedet fra konfigurationen, som i produktion.
     \item \textbf{Eksterne tjenester:} E-mail og betalingsudbyder er erstattet af fakes. \texttt{FakeEmailSender} gemmer verifikationslinket, så testen selv kan ``klikke'' på det, og \texttt{FakePaymentProvider} godkender alle betalinger (jf. IFK1.8).
 \end{itemize}
 
 \subsection{Test af User Stories}
-Tabel~\ref{tab:us-test} viser, hvilke testklasser der dækker hver User Story. Kolonnen \textit{Modultest} angiver backendens isolerede tests, \textit{Integrationstest} de tests, der kører gennem API'et mod en rigtig database, og \textit{Frontend} de tilhørende komponenttests. Testnavnene følger mønsteret \texttt{Given\ldots\_\allowbreak When\ldots\_\allowbreak Then\ldots}, så hver test kan læses som et scenarie og spores til Gherkin-scenarierne i afsnit~\ref{sec:accepttest}.
+Tabel~\ref{tab:us-test} viser, hvilke testklasser der dækker hver User Story. Kolonnen \textit{Modultest} angiver backendens isolerede tests, \textit{Integrationstest} de tests, der kører gennem API'et mod en rigtig database, og \textit{Frontend} de tilhørende komponenttests. Testnavnene følger mønsteret \texttt{Given\ldots\_\allowbreak When\ldots\_\allowbreak Then\ldots}, så hver test kan læses som et scenarie og spores til Gherkin-scenarierne i afsnittet \nameref{sec:accepttest}.
 
 \small
 \begin{xltabular}{\textwidth}{l P{3.6cm} P{4.6cm} X}
@@ -193,7 +193,7 @@ Valget af trophy-tilgangen vurderes hensigtsmæssigt for Echo. En stor del af sy
 
 Testindsatsen har følgende begrænsninger:
 \begin{itemize}
-    \item Der er ingen automatiserede end-to-end-tests, der kører frontend og backend sammen. Accepttesten er derfor udført manuelt ud fra Gherkin-scenarierne (afsnit~\ref{sec:accepttest}).
+    \item Der er ingen automatiserede end-to-end-tests, der kører frontend og backend sammen. Accepttesten er derfor udført manuelt ud fra Gherkin-scenarierne (afsnittet \nameref{sec:accepttest}).
     \item Der måles ikke coverage på frontenden, og frontendtestene dækker kun de centrale sider.
     \item US-03 er ikke dækket af automatiserede tests.
     \item Rewards-modulet har ingen modultest. Det vurderes acceptabelt, da modulet indeholder lidt logik, der ikke afhænger af databasen, og er dækket med 97,9\,\% af integrationstestene.

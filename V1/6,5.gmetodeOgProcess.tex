@@ -7,11 +7,11 @@ Nedenfor uddybes de metoder, der har haft betydning for projektets tekniske udfo
 
 \subsubsection{Accepttestspecifikation}
 
-Accepttestene er specificeret i Gherkin-syntaks\ref{bilag:gherkin}, der beskriver testscenarier i naturligt sprog efter strukturen \textit{Given--When--Then}. Scenarierne er derved læsbare for både tekniske og ikke-tekniske personer og kan anvendes til at afstemme forventningerne til en User Story, før den implementeres. Hvert scenarie er udledt af en User Story og fungerer som dens acceptkriterium, hvilket har præciseret kravene, da der skal tages stilling til konkrete udgangssituationer og edge cases som utilstrækkelig saldo.
+Accepttestene er specificeret i Gherkin-syntaks (Bilag $\rightarrow$ Accepttestspecifikation), der beskriver testscenarier i naturligt sprog efter strukturen \textit{Given--When--Then}. Scenarierne er derved læsbare for både tekniske og ikke-tekniske personer og kan anvendes til at afstemme forventningerne til en User Story, før den implementeres. Hvert scenarie er udledt af en User Story og fungerer som dens acceptkriterium, hvilket har præciseret kravene, da der skal tages stilling til konkrete udgangssituationer og edge cases som utilstrækkelig saldo.
 
 \subsubsection{Arkitektur og design}
 
-Arkitekturen dokumenteres med N+1-modellen \cite{gregersen2026}, der er en udvidelse af Kruchtens 4+1-model \cite{kruchten1995}. Modellen beskriver softwarearkitekturen fra flere perspektiver, der hver adresserer en bestemt interessent eller problemstilling. Modellen er valgt, da den anbefales i projektvejledningen, og fordi den er kendt fra tidligere semestre. Følgende views indgår:
+Arkitekturen dokumenteres med N+1-modellen~\cite{gregersen2026}, der er en udvidelse af Kruchtens 4+1-model~\cite{kruchten1995}. Modellen beskriver softwarearkitekturen fra flere perspektiver, der hver adresserer en bestemt interessent eller problemstilling. Modellen er valgt, da den anbefales i projektvejledningen, og fordi den er kendt fra tidligere semestre. Følgende views indgår:
 
 \begin{itemize}
     \item \textbf{Logical View}: Domænemodel, systemskevensdiagrammer og applikationsmodeller, der tilsammen beskriver, hvordan systemet er gået fra arkitekturens koncept til den reelle implementering.
@@ -23,7 +23,7 @@ Arkitekturen dokumenteres med N+1-modellen \cite{gregersen2026}, der er en udvid
 \end{itemize}
 
 \paragraph{Modelleringsværktøjer.}
-Systemets modeller er udarbejdet i UML \cite{omg2017uml} med draw.io, da notationen er standardiseret og derfor kan læses entydigt af eksterne læsere. Til uformelle skitser og illustrationer, hvor en standardiseret notation ikke er nødvendig, er Excalidraw anvendt. 
+Systemets modeller er udarbejdet i UML~\cite{omg2017uml} med draw.io, da notationen er standardiseret og derfor kan læses entydigt af eksterne læsere. Til uformelle skitser og illustrationer, hvor en standardiseret notation ikke er nødvendig, er Excalidraw anvendt. 
 
 \paragraph{Systemmodellering.}
 Overgangen fra arkitektur til design er foretaget iterativt, hvor første skridt har været at oprette domænemodel og identificere systemets interne moduler. Herefter sker følgende trin for hver User Story:
@@ -61,7 +61,7 @@ Udrulningen følger GitOps-princippet~\cite{gitops}, hvor Git er den eneste kild
 
 \subsection{Proces}
 
-Projektet er gennemført af tre gruppemedlemmer fra uge 34 til uge 50 efter en hybrid udviklingsmodel, der kombinerer vandfaldsmodellens faste milepæle med agil udvikling i form af Kanban. Da afleveringsfristen og semesterets milepæle ligger fast, er den overordnede tidsplan fastlagt i et Gantt-diagram vist forneden i figur \ref{fig:process-gantt}.
+Projektet er gennemført af tre gruppemedlemmer fra uge 34 til uge 50 efter en hybrid udviklingsmodel, der kombinerer vandfaldsmodellens faste milepæle med agil udvikling i form af Kanban. Da afleveringsfristen og semesterets milepæle ligger fast, er den overordnede tidsplan fastlagt i et Gantt-diagram vist forneden i figur~\ref{fig:process-gantt}.
 
 \begin{figure}[H]
     \centering

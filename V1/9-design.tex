@@ -119,14 +119,14 @@ Systemets processer og kæden fra klient over Traefik og nginx til backend er be
     \centering
      \includegraphics[width=0.8\textwidth]{IMG/BILAG/SecurityView/certifikat-ikon.png}
     \caption{Nøglelås-ikon i browserens URL indikerer en sikker forbindelse}
-    \label{fig:er-diagram}
+    \label{fig:certifikat-ikon}
 \end{figure}
 
 \begin{figure}[H]
     \centering
      \includegraphics[width=0.8\textwidth]{IMG/BILAG/SecurityView/certifikat-echo.png}
     \caption{Generelle oplysninger om Echos udstedte certifikat}
-    \label{fig:er-diagram}
+    \label{fig:certifikat-echo}
 \end{figure}
 
 Fordi backend kun nås gennem Traefik og nginx, ser den ikke brugerens IP-adresse direkte. Rate limiting pr. IP forudsætter derfor to ting. Traefik er konfigureret til at bevare brugerens IP (\texttt{externalTrafficPolicy: Local})~\cite{k8s_source_ip}, og backend læser adressen fra \texttt{X-Forwarded-For}-headeren, hvor kun adresser fra clusterets private netværk betragtes som proxies~\cite{ms_proxy_load_balancer}. En klient kan derfor ikke undgå begrænsningen ved selv at skrive en falsk adresse i headeren.\\
@@ -138,7 +138,7 @@ Ud over applikationen skal også selve serveren beskyttes. En firewall hos udbyd
 En dybere dokumentation af ovenstående punkter samt afsnit om inputvalidering og håndtering af hemmeligheder i drift er beskrevet i bilag.
 
 \ifSubfilesClassLoaded{%
-  \bibliographystyle{plainurl}
+  \bibliographystyle{unsrturl}
   \bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
 }{}
 \newpage

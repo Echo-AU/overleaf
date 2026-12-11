@@ -44,7 +44,7 @@ Følgende procesdokumenter er vedlagt som selvstændige bilag:
 \begin{itemize}
     \item Samarbejdsaftale (gruppekontrakt)
     \item Gantt-diagram, planlagt og reelt udført
-    \item Kanban-board \udfyld{eksport eller skærmbilleder}
+    \item Kanban-board
     \item Mødeindkaldelser
     \item Mødereferater
     \item AI-deklarationer
@@ -53,40 +53,97 @@ Følgende procesdokumenter er vedlagt som selvstændige bilag:
 %======================================================================
 \section{Gruppedannelse}
 
-Projektgruppen består af tre medlemmer. \udfyld{Hvordan blev gruppen dannet? Fx om medlemmerne har arbejdet sammen på tidligere semestre, hvordan projektidéen opstod, og hvorfor gruppen samlede sig om netop denne idé.}
+Projektgruppen består af tre medlemmer. Gruppen kender hinanden fra det første semester og har været fast studiegruppe siden tredje semester. Desuden har medlemmerne samarbejdet om to tidligere semesterprojekter (tredje og fjerde semester), og erfaringerne fra disse projekter var gode. Der var derfor en fælles forståelse af hinandens arbejdsmåde, inden projektet gik i gang.\\
 
-Gruppens størrelse har haft betydning for organiseringen af projektet. Med tre medlemmer er behovet for formel koordinering begrænset, og gruppen har derfor valgt en flad struktur uden formaliserede roller, jf. afsnit~\ref{sec:projektledelse}. Til gengæld betyder den lille gruppestørrelse, at hvert medlem har ansvaret for en større del af systemet, og at fravær hos ét medlem har stor betydning for fremdriften. Dette er søgt imødegået gennem samarbejdsaftalen og gennem kravet om, at al kode reviewes af et andet gruppemedlem, så viden om hver del af systemet deles mellem mindst to personer.
+Projektidéen blev udviklet i en proces i flere trin. Gruppen brugte AI-værktøjer til at udforske og sammenholde mulige idéer. Herefter udforskede hvert medlem en idé selv og præsenterede den for gruppen i form af et kort pitch. Gruppen tog derefter alle tre idéer med til den potentielle vejleder for at få feedback, og til sidst blev projektet valgt ved en afstemning. Gruppen havde to andre idéer i spil: en personlig finance-app og en app, der samler lokale begivenheder i én samlet oversigt.\\
 
-%======================================================================
-\section{Samarbejdsaftale}
+Det valgte projekt blev udvalgt, fordi gruppen ønskede at bygge et produkt, som medlemmerne selv fandt interessant, og ikke blot endnu en kalender- eller todo-app. Der blev desuden lagt vægt på, at projektets omfang skulle give plads til, at hvert medlem kunne vise sine egne kompetencer. Medlemmerne har med baggrund i praktik og studiejob arbejdet med forskellige dele af softwarefaget, herunder deployment og devops, full-stack-udvikling og backend, og det gav en bred vifte af kompetencer at fordele i projektet.\\
 
-Ved projektets start udarbejdede gruppen en samarbejdsaftale, der fastlægger de interne forventninger til samarbejdet. Aftalen er vedlagt i sin fulde længde som selvstændigt bilag. Aftalen omfatter følgende forhold:
-
-\begin{itemize}
-    \item \textbf{Ambitionsniveau:} \udfyld{fx fælles mål for karakter og arbejdsindsats}
-    \item \textbf{Arbejdstid og tilstedeværelse:} \udfyld{fx faste arbejdsdage, forventet timeantal pr. uge}
-    \item \textbf{Mødedisciplin:} \udfyld{fx mødepligt, afbud i god tid}
-    \item \textbf{Kommunikation:} \udfyld{fx kanal og forventet svartid}
-    \item \textbf{Beslutningstagning:} \udfyld{fx konsensus eller flertal}
-    \item \textbf{Konflikthåndtering:} Fremgangsmåden ved uenigheder og manglende overholdelse af aftalen, jf. afsnit~\ref{sec:konflikt}.
-\end{itemize}
-
-\udfyld{Kort refleksion: Hvordan har aftalen fungeret i praksis? Er den blevet brugt eller revideret undervejs?}
+Gruppens størrelse har haft betydning for organiseringen af projektet. Med tre medlemmer er behovet for formel koordinering begrænset, og gruppen har derfor valgt en flad struktur uden formaliserede roller, jf. afsnit~\ref{sec:projektledelse}. Til gengæld betyder den lille gruppestørrelse, at hvert medlem har ansvaret for en større del af systemet, og at fravær hos ét medlem har stor betydning for fremdriften. Dette er søgt imødegået gennem samarbejdsaftalen og gennem kravet om, at al kode reviewes af et andet gruppemedlem, så viden om hver del af systemet deles mellem mindst to personer.\\
 
 %======================================================================
 \section{Udviklingsforløb}
 
-Projektet er gennemført i efterårssemesteret 2026 fra uge 34 til uge 50. Forløbet er planlagt i faser, der delvist overlapper, så analyse, arkitektur og design kunne påbegyndes, før den foregående fase var helt afsluttet. Faserne og deres placering fremgår af Gantt-diagrammet i afsnit~\ref{sec:planlaegning}.
+Projektet er gennemført i efterårssemesteret 2026 fra uge 34 til uge 50. Forløbet er planlagt i faser, der delvist overlapper, så analyse, arkitektur og design kunne påbegyndes, før den foregående fase var helt afsluttet. Faserne og deres placering fremgår af Gantt-diagrammet, vedlagt i Bilag C - Process $\rightarrow$ Gantt.png.
 
 \subsection{Udviklingsmodel}
 
 Projektet følger en hybrid udviklingsmodel, der kombinerer langsigtet planlægning med iterativ udvikling. Den overordnede tidsplan er fastlagt i et Gantt-diagram, da projektets afleveringsfrist og semesterets milepæle ligger fast. Omfanget og rækkefølgen af de enkelte User Stories kunne derimod ikke fastlægges præcist ved projektets start, og selve udviklingen er derfor styret iterativt via et Kanban-board.
 
-Kanban er valgt frem for Scrum med faste sprints, da \udfyld{gruppens begrundelse, fx at en gruppe på tre ikke har behov for sprintplanlægning og -review som selvstændige ceremonier, og at et kontinuerligt flow passede bedre til et forløb med mange sideløbende opgaver}. Fra Scrum er de ugentlige statusmøder samt opdelingen af kravene i Epics og User Stories bibeholdt.
+Kanban er valgt frem for Scrum med faste sprints, da hvert gruppemedlem har haft ansvaret for sine egne Epics fra start til slut, og arbejdet derfor har bestået af mange sideløbende opgaver af meget forskellig størrelse. Sprintplanlægning, sprint review og retrospektiv som selvstændige møder ville give en ekstra mødebyrde, der ikke står mål med en gruppe på tre. Et kontinuerligt flow på boardet har i stedet gjort det muligt at tage en ny opgave, så snart den forrige var færdig. Fra Scrum er de ugentlige statusmøder samt opdelingen af kravene i Epics og User Stories bibeholdt.
+
+Kanban-boardet ligger i GitHub sammen med koden (Bilag C - Process $\rightarrow$ Kanban.png).
+
+\subsection{Mødestruktur}
+
+Forløbet har haft en fast ugentlig rytme med to møder:
+
+\begin{itemize}
+    \item \textbf{Stand-up (torsdag morgen):} Hvert medlem fortæller, hvad det har lavet siden sidst, hvad det arbejder på nu, og om der er blokeringer. Mødet afsluttes med aftalte handlinger, der hver har en ejer og en frist. Mødet har en mødeleder og en referent, og referatet følger en fast skabelon.
+    \item \textbf{Vejledermøde (fredag middag):} Agendaen forberedes med status, de dokumenter der ønskes feedback på, og gruppens spørgsmål. Vejlederens feedback skrives ind i et referat.
+\end{itemize}
+
+Mødeindkaldelser og -referater er vedlagt i Bilag C - Process $\rightarrow$ Mødeindkaldelser og Mødereferater.
 
 \subsection{Forløbets faser}
 
-\paragraph{Opstart og kravspecifikation (uge xx--xx).}
-Projektet blev indledt med formulering af problemformuleringen og udarbejdelse af kravspecifikationen. Kravene er opdelt i Epics og User Stories, og de funktionelle krav er prioriteret med MoSCoW, mens de ikke-funktionelle krav er kategoriseret efter FURPS. Projektets MVP er afgrænset til systemets Must-krav, mens Should- og Could-krav udgør en backlog, der implementeres i det omfang, tiden tillader det.
+Nedenfor gennemgås forløbet fase for fase. For hver fase angives den forventede placering fra Gantt-diagrammet, inklusive den kritiske frist, hvor fasen skulle være færdig, og derefter hvad der reelt skete. Det reelle forløb er rekonstrueret ud fra mødereferaterne og historikken i gruppens repositories.
+
+\paragraph{Opstart og problemformulering (planlagt uge 34--35).}
+Projektet blev indledt med gruppedannelse, valg af projektidé og formulering af problemformuleringen, som beskrevet i afsnittet om gruppedannelse. I opstarten blev samarbejdsaftalen desuden udarbejdet, så rammerne for fremmøde, kommunikation, Git-regler og code reviews lå fast, før udviklingen gik i gang.
+
+\paragraph{Kravspecifikation og afgrænsning (planlagt uge 34--37).}
+Kravene er opdelt i Epics og User Stories, og de funktionelle krav er prioriteret med MoSCoW, mens de ikke-funktionelle krav er kategoriseret efter FURPS. Projektets MVP er afgrænset til systemets Must-krav, mens Should- og Could-krav udgør en backlog, der implementeres i det omfang, tiden tillader det. Kravspecifikationen blev færdiggjort i uge 37 og holdt dermed den kritiske frist. Undervejs blev det aftalt med vejlederen, at en administratorrolle, fx til verificering af organisationer, kunne indgå som Could-krav. I uge 38 blev der arbejdet på acceptkriterierne som Gherkin-scenarier, og afgrænsningen blev påbegyndt.
+
+\paragraph{Teknisk analyse, risikoanalyse og UI/UX-analyse (planlagt uge 34--38).}
+Den tekniske analyse af systemarkitektur, backend, frontend og database var klar til review i uge 37 og blev gennemgået på vejledermødet samme uge. Feedbacken førte til en omstrukturering, hvor de enkelte analyser blev underafsnit til en samlet teknisk analyse, og den overordnede kriterietabel blev opdateret med resultaterne fra de enkelte analyser. Risikoanalysens tilgang med forebyggelse frem for lappeløsninger blev godkendt på samme møde.
+
+Parallelt blev de første mockups til UI/UX-analysen lavet ud fra de daværende User Stories. Planen var at få feedback fra medstuderende og familie, og mockupene blev gennemgået med vejlederen. Vejlederens feedback pegede blandt andet på manglende knapper til OAuth og ``glemt adgangskode'', og på at skærmene til review og afslutning af en opgave manglede. Mockupene blev revideret i uge 38. Ved stand-up i uge 38 var milepælen at have kravspecifikationen, risikoanalysen og den tekniske analyse færdige, mens UI/UX-analysen blev finpudset. Analysefasen har dermed stort set fulgt sin kritiske frist i uge 38.
+
+\paragraph{Arkitektur (planlagt uge 37--43).}
+Arkitekturarbejdet begyndte i uge 37 med C4-diagrammerne, og C1-kontekstdiagrammet blev lavet i uge 37--38. Valget af arkitektur var præget af usikkerhed om hosting: Da gruppen i uge 37 endnu ikke havde fået svar på, om den kunne få adgang til en klynge gennem universitetet, overvejede den at gå fra microservices til en modulær monolit. Adgangen kom i uge 38, men systemet er endeligt udrullet på en server hos Hetzner. \udfyld{hvornår og hvorfor I skiftede til Hetzner} Vejlederen gav desuden retningslinjer for dokumentationen: Arkitektur og design samles under én overskrift, da N+1-modellen giver en glidende overgang mellem dem. Der laves applikationsmodeller for både frontend og backend, klassediagrammerne for hver User Story bygger videre på de foregående med nye elementer markeret med rødt, og sekvensdiagrammer viser kun ét lag boundary fra fokuspunktet.
+
+De væsentligste arkitekturbeslutninger er truffet løbende og dokumenteret som ADR'er i backend-repositoriet:
+
+\begin{itemize}
+    \item \textbf{ADR 0001} (uge 39): Karma Koins registreres i en ledger frem for som en gemt saldo.
+    \item \textbf{ADR 0002} (uge 43): Alle transaktioner er dobbeltposteringer, der summerer til nul.
+    \item \textbf{ADR 0003} (uge 44): Backend er en modulær monolit med ét databaseskema pr. modul.
+    \item \textbf{ADR 0004} (uge 47): Moduler kalder hinanden gennem et kontraktprojekt og betaler, før de gemmer (vedlagt i Bilag C - Process $\rightarrow$ ADR 0004).
+\end{itemize}
+
+ADR 0003 betød, at den eksisterende kode blev omstruktureret fra tekniske lag til moduler. Databasens migrationshistorik blev nulstillet, og eksisterende databaser måtte derfor slettes. Beslutningen kom en uge efter arkitekturfasens kritiske frist, og ADR 0004 blev først truffet, da Payments-modulet skulle kobles på Tasks. Arkitekturen er altså i praksis færdiggjort sideløbende med implementeringen.
+
+\paragraph{Design (planlagt uge 39--45).}
+Første version af ER-diagrammet blev lavet i uge 39 og fulgt op af diskussioner i gruppen om navngivning og semantik. I frontend blev designet først omsat til en styling guide og et komponentbibliotek i uge 40--41, hvor hver komponent, fx kort, badges, prisvisning og opgavekort, blev bygget med sin egen showcase, før de første sider blev sat sammen af dem. Det endelige farvetema i grøn og guld blev indført i uge 46. Klasse- og sekvensdiagrammerne er udarbejdet pr. User Story efter den iterative fremgangsmåde, der er beskrevet i rapportens metodeafsnit, og har derfor fulgt implementeringen frem for at være afsluttet inden den.
+
+\paragraph{Implementering (planlagt uge 37--48).}
+Backend- og frontend-repositorierne blev oprettet i uge 38 med Dockerfiler samt workflows til Pull Requests og releases. Implementeringen er forløbet således:
+
+\begin{itemize}
+    \item \textbf{Uge 38--39:} .NET 10 Minimal API-skelet med ASP.NET Core Identity samt container- og CI/CD-opsætning af Angular-frontenden med Nginx.
+    \item \textbf{Uge 40--41:} Første User Story: registrering som Peer med adgangskodekrav og verifikation af e-mail via Resend samt den første integrationstest. I frontend blev styling guide, teststruktur og komponentbibliotek opbygget.
+    \item \textbf{Uge 42:} Ingen commits. \udfyld{årsag, fx efterårsferie}
+    \item \textbf{Uge 43--44:} Domænets entiteter for opgaver, ansøgninger, bidrag, konti og posteringer samt oprettelse, redigering og sletning af opgaver. Backend blev opdelt i moduler (ADR 0003). Frontenden blev koblet på Users-API'et med login, registrering og e-mailverifikation.
+    \item \textbf{Uge 45:} Ingen commits. \udfyld{årsag}
+    \item \textbf{Uge 46:} Bidragsflowet (start, bedømmelse og afslutning af en opgave), registrering af organisationer med CVR-nummer og Payments-modulet med eget skema. I frontend kom det endelige tema, breadcrumbs og en rettelse af release-flowet.
+    \item \textbf{Uge 47:} Ledgeren med escrow, belønninger, en simuleret betalingsudbyder samt endpoints til saldo, historik og udbetaling. Tasks blev koblet på Payments (ADR 0004), og Rewards-modulet blev oprettet. Frontenden fik ``Mine opgaver'', dialoger til opgaver og blev skiftet fra testdata til det rigtige API.
+    \item \textbf{Uge 48:} Rewards blev færdiggjort med oprettelse, redigering, tilbagetrækning, statistik og indløsning, og Payments blev opdelt i én handler pr. use case. Profiler og målingen af code coverage blev tilføjet. Frontenden fik siderne til rewards.
+    \item \textbf{Uge 49--50:} Oprydning i mappestrukturen, låsning af konti efter gentagne forkerte adgangskoder og rate limiting på login samt fejlrettelser.
+\end{itemize}
+
+\paragraph{Accepttest (planlagt uge 46--48).}
+Accepttesten blev udført manuelt gennem brugergrænsefladen ud fra Gherkin-scenarierne i uge 49 og dermed en uge efter den kritiske frist. Testen forudsatte et samlet system, og Rewards og profiler blev først merget i uge 48. Resultatet var, at 129 af 137 tests bestod.
+
+\paragraph{Dokumentation og færdiggørelse af rapport (planlagt uge 34--50).}
+Dokumentationen er skrevet løbende. Analyser, kravspecifikation og diagrammer er skrevet ind i bilagene, efterhånden som faserne blev afsluttet, mens ADR'er og beskrivelsen af økonomien er skrevet i backend-repositoriet sammen med koden. Rapporten er samlet og færdiggjort i uge 49--50.
+
+\subsection{Planlagt og reelt forløb}
+
+Sammenholdt med Gantt-diagrammet har forløbet haft to halvdele. Opstart, kravspecifikation og analyser fulgte stort set planen og blev afsluttet i uge 37--38, og de første dele af implementeringen gik i gang allerede i uge 38, svarende til diagrammets best case.
+
+Fra arkitekturfasen og frem blev planen derimod skubbet. Arkitekturen blev først endeligt fastlagt med ADR 0003 i uge 44 og ADR 0004 i uge 47, og omstruktureringen til moduler kostede tid til at flytte eksisterende kode. Sammen med to uger uden commits (uge 42 og 45) betød det, at den centrale funktionalitet, altså økonomien med ledger og escrow og hele Rewards-delen, først blev implementeret i uge 46--48, inden for implementeringens forventede periode og frem til den kritiske frist. Der var derfor kun lidt luft tilbage, og accepttesten blev udført en uge efter sin kritiske frist, mens sikkerhedstiltag som låsning af konti blev lavet i uge 50 sideløbende med færdiggørelsen af rapporten.
+
+Den iterative tilgang har gjort det muligt at ændre arkitekturen undervejs uden at skulle omplanlægge hele forløbet, men den har også betydet, at diagrammerne ikke altid er blevet opdateret i samme takt som koden. Erfaringerne fra forløbet diskuteres i rapportens diskussionsafsnit.
 
 \end{document}

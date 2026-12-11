@@ -33,7 +33,7 @@
 
 Følgende bilag indeholder den fulde forklaring af brugen af test i projektet samt udførslen af accepttesten.
 
-Figur~\ref{fig:teststruktur} giver et overblik over testniveauerne i Echo, og hvad der testes på hvert niveau. Rækkerne er testniveauerne fra accepttest øverst til modultest nederst, og kolonnerne er backendens moduler, opdelt efter epics, samt frontenden. Venstre kolonne angiver testgrænsen, værktøjerne og antallet af testmetoder for hvert niveau. Nederst ses regressionstesten i GitHub Actions, der kører alle automatiserede tests ved hvert push og hver pull request. Modultest beskrives i afsnit~\ref{sec:modultest}, integrationstest i afsnit~\ref{sec:integrationstest} og accepttest i afsnit~\ref{sec:accepttest}.
+Figur~\ref{fig:teststruktur} giver et overblik over testniveauerne i Echo, og hvad der testes på hvert niveau. Rækkerne er testniveauerne fra accepttest øverst til modultest nederst, og kolonnerne er backendens moduler, opdelt efter epics, samt frontenden. Venstre kolonne angiver testgrænsen, værktøjerne og antallet af testmetoder for hvert niveau. Nederst ses regressionstesten i GitHub Actions, der kører alle automatiserede tests ved hvert push og hver pull request. Modultest beskrives i afsnittet \nameref{sec:modultest}, integrationstest i afsnittet \nameref{sec:integrationstest} og accepttest i afsnittet \nameref{sec:accepttest}.
 
 \begin{figure}[H]
     \centering
@@ -49,4 +49,8 @@ Figur~\ref{fig:teststruktur} giver et overblik over testniveauerne i Echo, og hv
 \newpage
 \subfile{BILAG/TEST/Accepttest}
 
+\ifSubfilesClassLoaded{%
+  \bibliographystyle{unsrturl}
+  \bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
+}{}
 \end{document}

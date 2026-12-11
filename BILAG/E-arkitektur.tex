@@ -90,7 +90,7 @@ ArgoCD, cert-manager & Udrulning fra Git og udstedelse af TLS-certifikater. & --
 \end{tabularx}
 \end{table}
 
-Da backend er en modular monolit, kalder modulerne hinanden som almindelige metodekald gennem kontraktprojekter i samme proces, jf. ADR 0004. Der er derfor ingen kommunikation mellem processer i form af beskedkøer eller lignende mellem modulerne. Den eneste kommunikation mellem processer er HTTP-kald fra klienten gennem Traefik og nginx til backend samt databaseforbindelserne fra backend til PostgreSQL. 
+Da backend er en modular monolit, kalder modulerne hinanden som almindelige metodekald gennem kontraktprojekter i samme proces, jf. ADR 0004 (vedlagt i Bilag C - Process). Der er derfor ingen kommunikation mellem processer i form af beskedkøer eller lignende mellem modulerne. Den eneste kommunikation mellem processer er HTTP-kald fra klienten gennem Traefik og nginx til backend samt databaseforbindelserne fra backend til PostgreSQL. 
 
 \subsubsection*{Load balancing og skalering}
 Traefik og Kubernetes' Services kan fordele trafikken mellem flere instanser af samme pod, men da hver proces kører med én replika, sker der i praksis ingen load balancing. Det er et bevidst valg ud fra projektets omfang, hvor systemet afvikles på én server med et begrænset antal brugere.\newline
@@ -277,7 +277,7 @@ Resultaterne skal læses med følgende forbehold:
 \end{itemize}
 
 \paragraph{Idempotens.}
-Hver overførsel får en nøgle, der er afledt af den hændelse, der udløste den, fx belønningen af et bestemt bidrag. Nøglen er unik i databasen, så den samme hændelse højst kan give én overførsel. Sendes den samme request to gange, fx fordi et kald gentages efter en fejl, afvises den anden. Det gør det sikkert at gentage et kald. Det udnyttes, når et modul beder Payments om at betale: Betalingen gennemføres først, og modulet gemmer derefter sin egen ændring. Fejler gemningen, kan hele kaldet gentages, uden at der betales to gange. Beslutningen er dokumenteret i ADR 0004, jf. afsnit~\ref{sec:arkitektur}.
+Hver overførsel får en nøgle, der er afledt af den hændelse, der udløste den, fx belønningen af et bestemt bidrag. Nøglen er unik i databasen, så den samme hændelse højst kan give én overførsel. Sendes den samme request to gange, fx fordi et kald gentages efter en fejl, afvises den anden. Det gør det sikkert at gentage et kald. Det udnyttes, når et modul beder Payments om at betale: Betalingen gennemføres først, og modulet gemmer derefter sin egen ændring. Fejler gemningen, kan hele kaldet gentages, uden at der betales to gange. Beslutningen er dokumenteret i ADR 0004 (vedlagt i Bilag C - Process).
 % TODO: Ret label til arkitekturafsnittets faktiske label.
 
 \paragraph{Serializable-transaktioner.}
@@ -393,4 +393,8 @@ Trafikken krypteres kun mellem browseren og Traefik, hvor TLS afsluttes. Inde i 
 Da nginx videresender kald til \texttt{/api} til backend, henter browseren både applikationen og data fra samme domæne. Browseren behandler dermed ikke API-kaldene som kald til et andet domæne, og backend skal ikke tillade dem med CORS-headere. Samtidig er frontend den eneste tjeneste, Traefik sender trafik videre til, så backend kun kan nås gennem nginx, og databasen slet ikke kan nås udefra. Backend og database har kun interne adresser i klyngen (ClusterIP), og serverens firewall åbner kun for SSH, HTTP og HTTPS.
 
 % State machine for Task-domaenet (Epic 2) er flyttet til Bilag H - Implementation View, afsnittet "Tilstandsmaskine for opgaver".
+\ifSubfilesClassLoaded{%
+  \bibliographystyle{unsrturl}
+  \bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
+}{}
 \end{document}
