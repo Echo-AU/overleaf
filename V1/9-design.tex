@@ -1,6 +1,6 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Design} 
-
+Med systemet opdelt i moduler der deler én database og afvikles på én server, er det næste skridt at udforme de enkelte dele. Designet begynder med datamodellen, da modulernes ansvar og ledgerens saldi i sidste ende hviler på databasens tabeller og constraints
 %=============================================================
 \subsection{Data View}
 \label{sec:v1-data-view}
@@ -43,6 +43,7 @@ Fordi Echo håndterer saldi i både Karma Koins og kroner, håndhæves de vigtig
 
 \subsection{Security View}
 \label{sec:security}
+Hvor databasen beskytter data mod fejl, skal systemet også beskytte dem mod misbrug.\\
 
 Dette afsnit præsenterer et udvalg af de mest centrale sikkerhedsfunktioner, som systemet er udstyret med. Formålet er at give et overblik over, hvordan systemet sikrer fortrolighed, integritet og tilgængelighed af data, samt at forklare de valg, der ligger bag de enkelte løsninger. Der vil derudover kommenteres på fundne sikkerhedshuller, som systemet på nuværende tidspunkt indeholder.
 

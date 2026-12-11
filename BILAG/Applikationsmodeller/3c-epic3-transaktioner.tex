@@ -1,18 +1,6 @@
 \documentclass[../../main.tex]{subfiles}\begin{document}
 \subsubsection{\color{green!60!black}Epic 3 -- Transaktioner}
 
-\paragraph{Delt diagram - overfør}
-
-
-\subparagraph{Backend CPU}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/SharedOverfoer.drawio.png}
-    \caption{SD Overfør - betalinger}
-    \label{fig:sd-overfoer}
-\end{figure}
-Diagrammet viser, hvordan ledgeren gennemfører en overførsel: afsenderens konto låses, idempotensnøglen og dækningen tjekkes, modtagerens konto oprettes ved behov, og overførslen gemmes. Alle user stories i epic'en, der flytter penge, bruger den samme overførsel. Derfor er den samlet i ét diagram, som de andre sekvensdiagrammer henviser til med en \textit{ref}-boks. På den måde viser hvert diagram kun det, der er særligt for dets user story, nemlig hvilke konti, hvilken type og hvilken nøgle overførslen får.
-
 \paragraph{US-09 -- Beløn med Karma Koins}
 
 \subparagraph{Backend CPU}
