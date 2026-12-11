@@ -16,6 +16,37 @@
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 
 \begin{document}
+% --- Forside (bilaget kompileres som selvstændig PDF) ---
+\title{
+    \vspace*{2cm}
+    \textbf{Echo}\\
+    \vspace{0.5cm}
+    Bilag H - Implementering
+}
+\author{Gruppe: 2026E45}
+\date{11-12-2026\\
+    \vspace{2cm}
+    \textbf{Gruppemedlemmer}\\
+    \vspace{0.5cm}
+    \begin{tabular}{|l|l|}
+        \hline
+        \rowcolor{gray!50}
+        \textbf{Navn} & \textbf{Studie nr.} \\
+        \hline
+        Lasse Fink Hansen & 202306755 \\
+        \hline
+        \rowcolor{gray!20}
+        Rene Sand Schumacher & 202305367 \\
+        \hline
+        Simon Bøjgård Nowack & 202308256 \\
+        \hline
+    \end{tabular}
+}
+\maketitle
+\newpage
+\tableofcontents
+\newpage
+
 % Bilagsversion af Implementation View. Samme struktur og underoverskrifter som i rapporten.
 % Kræver pakkerne listings, tabularx, float (til [H]) og xcolor med table-option (til \rowcolor). Kodeudsnit indeholder bevidst ingen æ/ø/å.
 \section{Implementation/Development view}
@@ -23,7 +54,7 @@
 
 Dette bilag uddyber rapportens Implementation View. Strukturen følger rapporten, så hvert afsnit her svarer til afsnittet med samme overskrift i rapporten.
 
-\subsection*{Kodebasens organisering}
+\subsection{Kodebasens organisering}
 
 \subsubsection*{Backend}
 Backend er en .NET-løsning (\texttt{EchoBackend.slnx}), hvor hvert modul er et selvstændigt projekt. Opdelingen afspejler den modulære monolit, jf. ADR 0003 og ADR 0004 i afsnittet Arkitektur:
@@ -113,7 +144,7 @@ Opdelingen gælder også data, så hvert modul har sin egen \texttt{DbContext}, 
 Ved et release skal CI opdatere, hvilket image klyngen kører. Image-tagget for hver applikation står derfor kun ét sted, nemlig i den pågældende \texttt{deployment.yaml}, så der ikke kan opstå uoverensstemmelse mellem flere steder.
 
 \newpage
-\subsection*{Anvendte teknologier}
+\subsection{Anvendte teknologier}
 
 Tabel~\ref{tab:bilag-versioner} viser de væsentligste frameworks, biblioteker og værktøjer med versioner, som de var ved aflevering.
 
@@ -617,7 +648,7 @@ return new RedeemResult(RedeemOutcome.Succeeded, ToDto(redemption));
 
 Rewards kender ikke Payments, men kalder kontrakten \texttt{IRedeemReward} i \texttt{Payments.Contracts}. Payments vælger selv konti og transaktionstype og flytter Karma Koins fra Peerens konto til Reward Partnerens. Reward Partnerens konto oprettes ved det første salg.\\
 
-Rækkefølgen følger ADR 0004 (vedlagt i Bilag C - Process): Først betales der, og derefter gemmes indløsningen. Dækningstjekket er det sidste tjek, der kan afvise indløsningen, og det ligger i Payments. Betales der først, gemmes der aldrig en indløsning, som Peeren ikke har råd til. Indløsningens id vælges før betalingen og indgår i overførslens idempotensnøgle (\texttt{reward-redemption:<id>}), så et genforsøg med samme id ikke trækker beløbet to gange. Rewards og Payments har hver sin \texttt{DbContext} og deler derfor ikke en transaktion. Fejler gemningen af indløsningen af en anden grund end en optaget kode, fx fordi databasen er utilgængelig, har Peeren betalt uden at få en kode. Overførslen kan dog spores via sit \texttt{RedemptionId}.
+Rækkefølgen følger ADR 0004 (vedlagt i Bilag C - Process $\rightarrow$ ADR): Først betales der, og derefter gemmes indløsningen. Dækningstjekket er det sidste tjek, der kan afvise indløsningen, og det ligger i Payments. Betales der først, gemmes der aldrig en indløsning, som Peeren ikke har råd til. Indløsningens id vælges før betalingen og indgår i overførslens idempotensnøgle (\texttt{reward-redemption:<id>}), så et genforsøg med samme id ikke trækker beløbet to gange. Rewards og Payments har hver sin \texttt{DbContext} og deler derfor ikke en transaktion. Fejler gemningen af indløsningen af en anden grund end en optaget kode, fx fordi databasen er utilgængelig, har Peeren betalt uden at få en kode. Overførslen kan dog spores via sit \texttt{RedemptionId}.
 
 \subsubsection*{Øjebliksbillede af rewarden}
 En indløsning (\texttt{Redemption}) gemmer en kopi af rewardens titel, beskrivelse, Reward Partnerens navn og prisen på indløsningstidspunktet. Peerens liste over indløsninger læses alene fra kopierne, så en reward, der senere redigeres eller trækkes tilbage, aldrig ændrer, hvad Peeren ser, eller hvad Peeren har betalt. Fremmednøglen til \texttt{Rewards} har \texttt{DeleteBehavior.Restrict}, så en reward med indløsninger ikke kan slettes ved en fejl.
@@ -651,3 +682,4 @@ En Reward Partner kan se antallet af indløsninger af en reward fordelt på dage
   \bibliography{BIBLIOGRAPHY/external,BIBLIOGRAPHY/libraries}
 }{}
 \end{document}
+3

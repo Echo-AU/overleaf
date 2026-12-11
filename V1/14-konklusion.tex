@@ -1,21 +1,16 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Konklusion}
-% TODO (gruppen): Tilpas så vi besvarer alle 4 del spørgsmål fra problemformuleringen
+\label{sec:konklusion}
 
-Projektet har undersøgt, hvordan en digital platform kan gøre det let for lokale borgere og organisationer at finde hinanden og samarbejde om både betalte hverdagsopgaver og frivillige aktiviteter, og hvordan samarbejdspartnere kan motivere bidragene gennem belønninger.\newline
-
-Svaret er MVP'en Echo, der samler betalte Peer Tasks og frivillige Organization Tasks i ét flow og belønner frivillige bidrag med Karma Koins, som kan indløses hos virksomheder. Om belønningerne reelt motiverer, er ikke undersøgt, da platformen ikke er afprøvet med rigtige brugere. Accepttesten viser, at 129 af 137 tests bestod (94\,\%), og at alle MUST- og SHOULD-User Stories ligger på mindst 80\,\%.
+Projektet har undersøgt, hvordan en digital platform kan gøre det let for borgere og organisationer at samarbejde om både betalte hverdagsopgaver og frivillige aktiviteter, og hvordan samarbejdspartnere kan motivere bidragene gennem belønninger. Svaret er MVP'en Echo, der kører på ~\href{https://echo-au.dk/}{echo-au.dk}, og hvor 129 af 137 accepttests er bestået. Underspørgsmålene besvares således:
 
 \begin{enumerate}
-    \item \textbf{Fælles platform:} De to opgavetyper deler ansøgningsflow og tilstandsmaskine og adskilles kun i belønningen: kroner gennem escrow eller Karma Koins.
-    \item \textbf{Tillid:} Delvist besvaret. Brugere har verificeret email, adgang styres af roller og ejerskab, og betalingen reserveres, før arbejdet begynder. Profiler og omdømme mangler dog.
-    \item \textbf{Verificering:} Karma Koins udstedes først efter Organizationens bedømmelse og højst én gang pr.\ bidrag. Misbrug kan spores i ledgeren, men ikke forhindres.
-    \item \textbf{Konsistente transaktioner:} Alle bevægelser bogføres i en ledger, hvor hver transaktion summerer til nul. Låse og idempotensnøgler håndterer samtidighed, og et eksperiment har eftervist, at double spend forhindres.
-    \item \textbf{Udvidelighed:} Den modulære monolit og abstraktionen over betalingsudbyderen gør det muligt at udvide uden at ændre ledgeren, men nye opgavetyper kræver ændringer i servicelaget.
+    \item \textbf{Roller:} Brugere opretter sig som Peer eller Organization og verificerer deres e-mail. Rolle og ejerskab styrer adgangen i backenden, og frontenden viser views efter brugerens rolle. Nulstilling af adgangskode og fejltolerance ved e-mailudbyderen mangler dog.
+    \item \textbf{Typer af hjælp:} Peer-opgaver og organisationsopgaver deler ansøgningsflow og tilstandsmaskine og adskilles kun af typen, der afgør belønningen: kroner gennem escrow eller Karma Koins.
+    \item \textbf{Korrekte saldi:} Al værdi bogføres i en ledger, hvor hver transaktion summerer til nul. Låsning og idempotensnøgler forhindrer double spend, hvilket et eksperiment har eftervist lokalt. Betalingsudbyderen er dog mocket.
+    \item \textbf{Samarbejdspartnere:} Reward Partners kan oprette og vedligeholde rewards, som Peers indløser med Karma Koins. Partnerne kan dog ikke oprette sig selv, så økosystemet er teknisk muligt, men inddragelsen af partnere er kun delvist løst.
 \end{enumerate}
 
-Ud over produktet har også processen givet erfaringer. Den hybride udviklingsmodel har fungeret efter hensigten, da Gantt-diagrammet sikrede de faste milepæle, mens Kanban-boardet gav plads til at justere omfanget af de enkelte User Stories undervejs. Den lille gruppestørrelse gav dog en sårbarhed, fordi hvert medlem bar asnvaret for en stor del af systemet, og kodereviews har derfor været afgørende for at dele viden og ikke mindst fange misforståelser undervejs. Erfaringen er samtidig, at det har været gavnligt at påbegynde implementeringen tidligt og lade den forløbe parallelt med arkitekturarbejdet, da arkitekturbeslutningerne derved blev afprøvet i kode undervejs i stedet for først at blive valideret til sidst.\\
-
-Samlet demonstrerer Echo dermed, at én platform kan forbinde betalte opgaver og frivilligt arbejde og belønne bidrag konsistent og sporbart. Den største mangel er tillid mellem fremmede, fordi profiler og omdømme blev prioriteret lavt. Profiler, omdømme, administration af Organizations og en rigtig betalingsudbyder er derfor de vigtigste næste skridt.
+Echo viser dermed, at én platform kan samle betalt og frivilligt arbejde og belønne bidrag korrekt og sporbart. Problemformuleringens påstande om, at platformen gør samarbejdet \textit{let}, og at belønningerne \textit{motiverer}, er derimod ikke eftervist: Vejlederen har givet positiv respons, men platformen er ikke afprøvet med brugere fra målgruppen og mangler mobilvisning. Den vigtigste erfaring fra processen er, at en mindre MVP med en tættere kobling mellem krav og test ville have givet et mere solidt produkt end den bredde, gruppen nåede.
 \newpage
 \end{document}

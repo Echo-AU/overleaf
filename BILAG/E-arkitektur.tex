@@ -26,7 +26,7 @@
     \vspace*{2cm}
     \textbf{Echo}\\
     \vspace{0.5cm}
-    Bilag E - Arkitektur
+    Bilag F - Arkitektur
 }
 \author{Gruppe: 2026E45}
 \date{11-12-2026\\
@@ -53,9 +53,49 @@
 \newpage
 
 \section{Bilag E - Arkitektur}
-Dette dokument indeholder-...
 
-\subfile{Applikationsmodeller/1-domænemodel}
+\section{Systemarkitektur}
+På baggrund af teknologivalget i analysen er Echo systemet blevet fordelt på to CPU'er, som vist i figur~\ref{fig:echo-bdd}. En \textit{allocate}-pil viser, at softwaren afvikles på den pågældende CPU: Angular på frontenden og ASP.NET på backenden. En \textit{uses}-pil viser, at ASP.NET gør brug af den eksterne tjeneste Resend til at sende e-mails.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{IMG/Echo-BDD.png}
+    \caption{BDD for Echo systemet - udbygget på baggrund af teknologiske analyse}
+    \label{fig:echo-bdd}
+\end{figure}
+
+\section{SW Arkitektur} % Logical View 
+Hvor systemarkitekturen viser, hvor softwaren afvikles, viser softwarearkitekturen, hvordan den er opbygget indvendigt. Arkitekturen skal sikre, at kravene fra de tidligere beskrevne epics og user stories kan realiseres i et system, der er til at vedligeholde og udvide.\\
+
+Systemet håndterer fejl, der opstår, når serveren eller databasen er utilgængelig. Disse fejl er dog ikke vist i diagrammerne, fordi det er en fælles prækondition for alle user stories, at serveren og databasen er tilgængelige.
+
+\subsection{Logical View}
+Logical View beskriver systemets funktionalitet set fra brugerens perspektiv, og hvordan den er fordelt på centrale begreber, ansvarsområder og deres indbyrdes relationer.\\
+
+I rapporten gennemgås større dele af arbejdet med Epic 1, som omhandler brugerdomænet. Det dækker de funktioner, der gør det muligt at oprette og anvende brugere i Echo, herunder samtlige roller, som systemet skal kunne håndtere. Hvor det er vurderet relevant, er funktionaliteten for en user story delt op i flere systemsekvensdiagrammer og code-level sekvensdiagrammer, mens det udfyldte klassediagram indeholder samtlige klasser og metoder. En tilsvarende detaljeret gennemgang for de øvrige user stories findes i Bilag F - Arkitektur.
+
+\subsubsection{Domænemodel}
+For at sikre, at softwaren afspejler virkeligheden, den skal understøtte, udarbejdes en domænemodel. På den måde dannes et overblik over Echo's domæne som helhed og den giver arkitekturen en stabil kerne at bygge omkring:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{IMG/BILAG/Arkitektur/Domænemodel.png}
+    \caption{Domænemodel for Echo}
+    \label{fig:DomainModel}
+\end{figure}
+
+Modellen er bygget op omkring en navneordsanalyse og opdeling af domæneområder, baseret på de tidligere beskrevne Epics. Dette resulterer i fire domæneområder, opkaldt efter de respektive Epics. Denne opdeling i bruger-, opgave-, belønnings- og betalingsdomæne danner udgangspunkt for systemets moduler og klasser.\\
+
+Bemærkelsesværdigt er generaliseringen Bruger, som har specialiseringerne Organization, Peer og Reward Partner. Opgavedomænet består af Opgave som generalisering med specialiseringerne Organisationsopgave og Peer-opgave. Det ses desuden her, hvordan betalingsdomænet fungerer som det centrale bindeled mellem domænerne:
+
+\begin{itemize}
+    \item Det indeholder brugerens konto (brugerdomæne)
+    \item Det holder escrow for peer-opgavens betaling (opgavedomæne)
+    \item Det belønner hvert bidrag (opgavedomæne)
+    \item Det står for at betale for indløsninger (belønningsdomæne)
+\end{itemize}
+
+Den tydelige opdeling gør det muligt at udvikle og vedligeholde domænerne relativt uafhængigt af hinanden, og den sikrer sammenhæng mellem kravene og koden. Modellen bruges i de følgende afsnit som udgangspunkt for at beskrive systemets moduler og klasser mere detaljeret.
+
 \subfile{Applikationsmodeller/2-systemsekvensdiagrammer}
 \subfile{Applikationsmodeller/3-applikationsmodeller}
 \subfile{Applikationsmodeller/3a-epic1-brugere}

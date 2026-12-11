@@ -46,17 +46,17 @@ Echo er udviklet som en MVP, og accepttesten viser, at kravene med prioritet MUS
     \rowcolor{gray!30}
     \multicolumn{3}{|l|}{\textbf{Echo 2.0}} \\
     \hline
-    Geolokation & stuff & stuff \\
+    Geolokation & En opgaves lokation gemmes som fritekst, fx en adresse, og vises på opgavekortet. Opgaver kan derfor ikke sorteres eller filtreres efter afstand. & Adresser omsættes til koordinater (geokodning), så Peers kan finde opgaver inden for en valgt afstand eller på et kort. For Peer-opgaver vises kun et omtrentligt område, indtil en ansøgning er accepteret, så privatpersoners adresse ikke er offentlig. \\
     \hline
     \rowcolor{gray!20}
-    Admin & stuff & stuff \\
+    Admin & Admin-rollen findes i backenden og kan via API'et administrere kategorier for opgaver og rewards, men har ingen sider i frontenden. Reward Partners kan ikke oprette sig selv og er seedet. & En administrationsflade, hvor Reward Partners og Organizations oprettes og godkendes, så Echo ved, hvem der står bag. Den skal desuden give mulighed for at moderere opgaver og rewards og spærre brugere ved misbrug. \\
     \hline
-    Organiaztion saldo & stuff & stuff \\
+    Organiaztion saldo & Organizations kan i øjeblikket ikke tilgå nogen form for saldo eller oversigt. & Organizations skal kunne tilgå en personaliseret transaktionsoversigt, hvor tidligere aktiviteter kan ses og med hvilke Peers der deltog. \\
     \hline
     \rowcolor{gray!20}
-    Udvikling af mobil applikation & stuff & stuff \\
+    Udvikling af mobilapplikation & Echo tilgås kun via browseren, og en mobilapplikation er bevidst fravalgt (IFK2.5). & En mobilapplikation, der genbruger backendens API, og som kan sende notifikationer om nye opgaver i nærheden og svar på ansøgninger. Den bør først udvikles, når webapplikationen har mobilvisning, og behovet er afprøvet med brugere. \\
     \hline
-    Udvikling af chat funktion & stuff & stuff \\
+    Udvikling af chatfunktion & Brugere kan ikke skrive til hinanden (IFK1.7), og en ansøgning kan ikke indeholde en besked (US5-8). Aftaler om detaljer skal derfor ske uden for Echo. & Beskeder mellem Poster og ansøger, knyttet til den enkelte opgave, så detaljer kan afklares, før og efter en ansøgning accepteres. Kontaktoplysninger deles dermed ikke, før det er nødvendigt. \\
     \hline
 \end{xltabular}
 }

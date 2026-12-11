@@ -16,6 +16,7 @@ Den klassiske testpyramide anbefaler mange hurtige modultests og få integration
 
 Alle automatiserede tests køres af GitHub Actions ved hvert push og hver pull request mod \texttt{main}, så en ændring, der bryder eksisterende funktionalitet, opdages før den merges (regressionstest).
 
+\newpage
 \subsection{Modultest}
 Modultestene afprøver én klasse isoleret uden database eller netværk og er skrevet med xUnit v3 og Shouldly. De anvendes, hvor der er forretningslogik, som kan testes alene: ledgerens regler (\texttt{Money}, \texttt{Account}, \texttt{Transaction}), tilstandsmaskinen for opgaver, ansøgninger og bidrag samt handlerne. Handlerne testes med en stub af servicelaget, oprettet med NSubstitute, så kun handlerens egen logik afprøves.\\
 

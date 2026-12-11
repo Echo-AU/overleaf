@@ -1,6 +1,14 @@
 \documentclass[../../main.tex]{subfiles}\begin{document}
 \subsection{Applikationsmodeller}
-Her præsenteres applikationsmodellerne for systemets Frontend- og Backend-CPU'er, opdelt pr.\ User Story. Først gennemgås to sekvensdiagrammer, der er markeret som "shared". Flere af applikationsmodellernes code-level sekvensdiagrammer bruger deres funktionalitet. Den vises derfor kun her og gentages ikke i de enkelte diagrammer.
+Her præsenteres applikationsmodellerne for systemets Frontend- og Backend-CPU'er, opdelt pr.\ User Story. Som generel regel skal det forstås, at:
+
+\begin{itemize}
+    \item røde blokke og lifelines repræsenterer kode, som gruppen ikke selv har udviklet, men som anvendes i systemt. 
+    \item grå blokke og lifelines repræsenterer kode, som er "black-boxed" fra flowet af den konkrete user story. Det er typisk klient eller server afhængigt af, hvilken CPU applikationsmodellen tilhører, men det kan også være kontrakter fra andre moduler i systemet, hvor diagrammet kun er interesseret i, hvad blokken returnerer.
+    \item grønne blokker og metoder i klassediagrammerne indikerer, at det er det nyligt tilføjede til diagrammet, for at skabe overblik over de samlede epic-baserede klassediagrammer
+\end{itemize}
+
+Først gennemgås to sekvensdiagrammer, der er markeret som "shared". Flere af applikationsmodellernes code-level sekvensdiagrammer bruger deres funktionalitet. Den vises derfor kun her og gentages ikke i de enkelte diagrammer.
 
 \subsubsection*{HTTP-kald til beskyttede endpoints}
 

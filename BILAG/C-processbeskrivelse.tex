@@ -101,7 +101,7 @@ Den tekniske analyse af systemarkitektur, backend, frontend og database var klar
 Parallelt blev de første mockups til UI/UX-analysen lavet ud fra de daværende User Stories. Planen var at få feedback fra medstuderende og familie, og mockupene blev gennemgået med vejlederen. Vejlederens feedback pegede blandt andet på manglende knapper til OAuth og ``glemt adgangskode'', og på at skærmene til review og afslutning af en opgave manglede. Mockupene blev revideret i uge 38. Ved stand-up i uge 38 var milepælen at have kravspecifikationen, risikoanalysen og den tekniske analyse færdige, mens UI/UX-analysen blev finpudset. Analysefasen har dermed stort set fulgt sin kritiske frist i uge 38.
 
 \paragraph{Arkitektur (planlagt uge 37--43).}
-Arkitekturarbejdet begyndte i uge 37 med C4-diagrammerne, og C1-kontekstdiagrammet blev lavet i uge 37--38. Valget af arkitektur var præget af usikkerhed om hosting: Da gruppen i uge 37 endnu ikke havde fået svar på, om den kunne få adgang til en klynge gennem universitetet, overvejede den at gå fra microservices til en modulær monolit. Adgangen kom i uge 38, men systemet er endeligt udrullet på en server hos Hetzner. \udfyld{hvornår og hvorfor I skiftede til Hetzner} Vejlederen gav desuden retningslinjer for dokumentationen: Arkitektur og design samles under én overskrift, da N+1-modellen giver en glidende overgang mellem dem. Der laves applikationsmodeller for både frontend og backend, klassediagrammerne for hver User Story bygger videre på de foregående med nye elementer markeret med rødt, og sekvensdiagrammer viser kun ét lag boundary fra fokuspunktet.
+Arkitekturarbejdet begyndte i uge 37 med C4-diagrammerne, og C1-kontekstdiagrammet blev lavet i uge 37--38. Valget af arkitektur var præget af usikkerhed om hosting: Da gruppen i uge 37 endnu ikke havde fået svar på, om den kunne få adgang til en klynge gennem universitetet, overvejede den at gå fra microservices til en modulær monolit. Adgangen kom i uge 38, men klyngen viste sig at være for begrænset til gruppens behov, og systemet er derfor udrullet på en server hos Hetzner Cloud. Vejlederen gav desuden retningslinjer for dokumentationen: Arkitektur og design samles under én overskrift, da N+1-modellen giver en glidende overgang mellem dem. Der laves applikationsmodeller for både frontend og backend, klassediagrammerne for hver User Story bygger videre på de foregående med nye elementer markeret med rødt, og sekvensdiagrammer viser kun ét lag boundary fra fokuspunktet.
 
 De væsentligste arkitekturbeslutninger er truffet løbende og dokumenteret som ADR'er i backend-repositoriet:
 
@@ -123,9 +123,9 @@ Backend- og frontend-repositorierne blev oprettet i uge 38 med Dockerfiler samt 
 \begin{itemize}
     \item \textbf{Uge 38--39:} .NET 10 Minimal API-skelet med ASP.NET Core Identity samt container- og CI/CD-opsætning af Angular-frontenden med Nginx.
     \item \textbf{Uge 40--41:} Første User Story: registrering som Peer med adgangskodekrav og verifikation af e-mail via Resend samt den første integrationstest. I frontend blev styling guide, teststruktur og komponentbibliotek opbygget.
-    \item \textbf{Uge 42:} Ingen commits. \udfyld{årsag, fx efterårsferie}
+    \item \textbf{Uge 42:} Efterårsferie, hvor der ikke blev arbejdet på projektet.
     \item \textbf{Uge 43--44:} Domænets entiteter for opgaver, ansøgninger, bidrag, konti og posteringer samt oprettelse, redigering og sletning af opgaver. Backend blev opdelt i moduler (ADR 0003). Frontenden blev koblet på Users-API'et med login, registrering og e-mailverifikation.
-    \item \textbf{Uge 45:} Ingen commits. \udfyld{årsag}
+    \item \textbf{Uge 45:} Ingen udvikling, da gruppens tid gik til et andet kursus. Arbejdet fra uge 44 blev derfor først reviewet og merget i uge 46.
     \item \textbf{Uge 46:} Bidragsflowet (start, bedømmelse og afslutning af en opgave), registrering af organisationer med CVR-nummer og Payments-modulet med eget skema. I frontend kom det endelige tema, breadcrumbs og en rettelse af release-flowet.
     \item \textbf{Uge 47:} Ledgeren med escrow, belønninger, en simuleret betalingsudbyder samt endpoints til saldo, historik og udbetaling. Tasks blev koblet på Payments (ADR 0004), og Rewards-modulet blev oprettet. Frontenden fik ``Mine opgaver'', dialoger til opgaver og blev skiftet fra testdata til det rigtige API.
     \item \textbf{Uge 48:} Rewards blev færdiggjort med oprettelse, redigering, tilbagetrækning, statistik og indløsning, og Payments blev opdelt i én handler pr. use case. Profiler og målingen af code coverage blev tilføjet. Frontenden fik siderne til rewards.
@@ -142,8 +142,40 @@ Dokumentationen er skrevet løbende. Analyser, kravspecifikation og diagrammer e
 
 Sammenholdt med Gantt-diagrammet har forløbet haft to halvdele. Opstart, kravspecifikation og analyser fulgte stort set planen og blev afsluttet i uge 37--38, og de første dele af implementeringen gik i gang allerede i uge 38, svarende til diagrammets best case.
 
-Fra arkitekturfasen og frem blev planen derimod skubbet. Arkitekturen blev først endeligt fastlagt med ADR 0003 i uge 44 og ADR 0004 i uge 47, og omstruktureringen til moduler kostede tid til at flytte eksisterende kode. Sammen med to uger uden commits (uge 42 og 45) betød det, at den centrale funktionalitet, altså økonomien med ledger og escrow og hele Rewards-delen, først blev implementeret i uge 46--48, inden for implementeringens forventede periode og frem til den kritiske frist. Der var derfor kun lidt luft tilbage, og accepttesten blev udført en uge efter sin kritiske frist, mens sikkerhedstiltag som låsning af konti blev lavet i uge 50 sideløbende med færdiggørelsen af rapporten.
+Fra arkitekturfasen og frem blev planen derimod skubbet. Arkitekturen blev først endeligt fastlagt med ADR 0003 i uge 44 og ADR 0004 i uge 47, og omstruktureringen til moduler kostede tid til at flytte eksisterende kode. Sammen med to uger uden udvikling (efterårsferien i uge 42 og et andet kursus i uge 45) betød det, at den centrale funktionalitet, altså økonomien med ledger og escrow og hele Rewards-delen, først blev implementeret i uge 46--48, inden for implementeringens forventede periode og frem til den kritiske frist. Der var derfor kun lidt luft tilbage, og accepttesten blev udført en uge efter sin kritiske frist, mens sikkerhedstiltag som låsning af konti blev lavet i uge 50 sideløbende med færdiggørelsen af rapporten.
 
 Den iterative tilgang har gjort det muligt at ændre arkitekturen undervejs uden at skulle omplanlægge hele forløbet, men den har også betydet, at diagrammerne ikke altid er blevet opdateret i samme takt som koden. Erfaringerne fra forløbet diskuteres i rapportens diskussionsafsnit.
+
+\section{individuelle konklusioner}
+\subsection{Rene}
+Mit ansvar i projektet har været Epic 3, som omfatter registrering og overførsel af værdi, samt systemets udrulning. Ansvaret fra ende til ende betød, at de valg, jeg traf i analysen, også var dem, jeg selv skulle implementere, teste og sætte i drift.
+
+Det mest givende i projektet har været at designe ledgeren. Ved at låne princippet om dobbelt bogholderi fra regnskab, hvor hver overførsel består af to posteringer, der summerer til nul, blev saldi noget, der beregnes ud fra historikken, frem for et tal, der kan komme ud af trit med den\\
+
+Udrulningen gav tilsvarende indsigt i drift. Skiftet fra universitetets klynge til en egen server med k3s betød, at sikkerhed og backup, som tidligere var givet, blev mit eget ansvar. Det var dog en rigtig god læring, og et spændende forløb som sysadmin.\\
+
+Det der fungerede mindre godt var at den delte forståelse på tværs af epics kom sent. Man kunne godt komme til at forsvinde lidt ned i sin egen epic, og da først i et senere review af de andre, få større indblik i helheden. I et fremtidigt projekt vil jeg have mere fokus på tværgående samarbejde.\\
+
+Samlet set har projektet givet mig erfaring med at føre et system hele vejen fra analyse til drift. Ansvaret for Epic 3 og udrulningen betød, at jeg både skulle træffe valgene og leve med dem, og det har gjort mig mere bevidst om at et designvalg først er færdigt, når det er implementeret, testet og sat i drift. Det tager jeg med mig som udvikler, og jeg vil helt sikkert bruge mere tid på infrastruktur og drift.
+
+\subsection{Simon}
+Mit primære ansvarsområde har været Epic 1 og Epic 4. De omfatter brugerregistrering og login, integration med Resend til afsendelse af e-mails samt optjening og indløsning af belønninger. Derudover har jeg stået for at opsætte kodestrukturen i backend, hvor jeg afprøvede modular monolith som arkitekturmønster.\\
+
+Det har været meget spændende at gennemføre et så omfattende projekt i en lille gruppe, og jeg har været glad for at arbejde som end-to-end-udvikler på dele af systemet. Jeg var en stærk fortaler for vores regel om, at al kode skulle reviewes, før den blev merget til main. I tidligere semesterprojekter har vi ikke haft den regel, og det har ført til uoverskuelig kode og fejl, der ikke blev opdaget i tide. Reviewene har givet mig et godt indblik i dele af systemet, som jeg ikke selv har udviklet. Ulempen var, at vi i lange perioder ikke kunne komme videre, fordi vi ventede på code reviews.\\
+
+Jeg kan godt lide at fordybe mig i et systems arkitektur, og det er et område, hvor jeg føler mig stærk. Det hænger dog sammen med min største svaghed: Undervejs har jeg været for detaljeorienteret med diagrammer og struktur. Det er hovedårsagen til, at nogle af de mest kritiske acceptkriterier inden for mit ansvarsområde ikke blev implementeret. Fremover vil jeg arbejde på at erkende, hvornår et diagram er godt nok, så jeg kan bruge tiden på det, der er vigtigst.\\
+
+Samlet set har projektet styrket mine kompetencer inden for softwarearkitektur, webudvikling og samarbejde i en lille gruppe, og jeg er tilfreds med det samlede resultat.
+
+\subsection{Lasse}
+Mit ansvar i projektet har været Epic 2, Opgaver (US-4a til US-8). Derudover har jeg stået for opsætningen af frontenden og vores komponentbibliotek. Det jeg er mest tilfreds med, er flowet for opgavernes tilstandsmaskine. Den skulle understøtte både Peer-opgaver og organisationsopgaver gennem ét fælles ansøgningsflow, hvor typen kun afgør belønningen. Det gjorde tilstandsovergangene komplekse, fordi en opgave skal kunne have flere deltagere, der ansøger, bliver accepteret og forlader den igen. Samtidig skulle systemet forhindre, at samme Peer ansøger to gange. Det løste jeg med et unikt indeks i databasen frem for et tjek i koden alene. Flowet endte med at fungere godt, selvom én overgang fejlede i accepttesten (US6-6).\\
+
+De fejlede tests i mit domæne viser, hvor jeg selv har mest at lære. De skyldes manglende systematisk test af edge cases og af systemet under belastning, og det er noget, jeg vil prioritere højere i fremtidige projekter.\\
+
+Fagligt er jeg blevet væsentligt skarpere til databasedesign med ER-diagrammer og til UML, især sekvens- og klassediagrammer. Sekvensdiagrammerne gav et godt overblik over flowet mellem frontend, backend og database. Til gengæld brugte jeg meget tid på dem, og mange af detaljerne kunne være undværet uden at miste overblikket.\\
+
+Ende-til-ende-ansvaret for en hel epic gav en stærk følelse af ejerskab. Bagsiden var, at det var svært at sætte sig ind i de andres moduler under review. Mine reviews har derfor nok ikke været så værdifulde, som de kunne have været.\\
+
+Fremadrettet vil jeg især arbejde på at teste mine systemer bedre og tænke edge cases ind fra starten. Den største erfaring, jeg tager med mig, er arbejdet med arkitekturdesign: at gå fra krav til et system, der hænger sammen på tværs af moduler.
 
 \end{document}
