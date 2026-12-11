@@ -1,6 +1,30 @@
 \documentclass[../../main.tex]{subfiles}\begin{document}
 \subsection{Applikationsmodeller}
-Her indsættes applikationsmodellerne for systemet, for Frontend og Backend CPU'er, pr.\ User Story.
-% Hver epic ligger i sin egen fil (3a-3d) i denne mappe og inkluderes fra E-arkitektur.tex.
+Her præsenteres applikationsmodellerne for systemets Frontend- og Backend-CPU'er, opdelt pr.\ User Story. Først gennemgås to sekvensdiagrammer, der er markeret som "shared". Flere af applikationsmodellernes code-level sekvensdiagrammer bruger deres funktionalitet. Den vises derfor kun her og gentages ikke i de enkelte diagrammer.
+
+\subsubsection*{HTTP-kald til beskyttede endpoints}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{BILAG/Applikationsmodeller/token-handling.png}
+    \caption{sd Autentificér: Anmodning med bearer token (shared).}
+    \label{fig:token-handling}
+\end{figure}
+
+Figur~\ref{fig:token-handling} viser, hvordan Backend behandler en anmodning til et beskyttet endpoint. Anmodningen går gennem middleware-pipelinen, før den når endpointet. De rødt markerede lifelines er klasser fra ASP.NET Core og Identity. Først læser \texttt{BearerTokenHandler} tokenet fra \texttt{Authorization}-headeren, dekrypterer det og tjekker udløbstiden. Mangler tokenet, eller er det ugyldigt eller udløbet, svarer Backend \texttt{401 Unauthorized}. Er tokenet gyldigt, sættes dets claims som anmodningens bruger. Derefter henter \texttt{SignInManager} brugeren fra databasen og sammenligner tokenets security stamp med brugerens aktuelle. Et token, der er udstedt før et skift af adgangskode, afvises derfor med det samme og ikke først, når det udløber. Har brugeren skiftet navn, siden tokenet blev udstedt, udskiftes navne-claimet med det aktuelle navn. Til sidst kontrollerer \texttt{UseAuthorization()} rollekravet. Har brugerens rolle ikke adgang til endpointet, svarer Backend \texttt{403 Forbidden}. Ellers fortsætter anmodningen til det kaldte endpoint.\\
+
+Når et code-level sekvensdiagram viser en interaktion fra klient til server med en "Authorization: Bearer accessToken" sendt med, betyder det, at dette flow eksekveres.
+
+\subsubsection*{Overførsel mellem konti}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{IMG/BILAG/Arkitektur/Epic3-Betalinger/SharedOverfoer.drawio.png}
+    \caption{SD Overfør - betalinger}
+    \label{fig:sd-overfoer}
+\end{figure}
+Figur~\ref{fig:sd-overfoer} viser, hvordan ledgeren gennemfører en overførsel. Alle User Stories, der flytter værdi, bruger den samme overførsel, så hvert diagram kun viser det, der er særligt for sin User Story, nemlig hvilke konti, hvilken type og hvilken nøgle overførslen får, og henviser hertil med en \textit{ref}-boks.\\
+
+Overførslen afvikles i én databasetransaktion. Først låses afsenderens konto, så en samtidig overførsel fra samme konto må vente. Låsen kommer før tjekkene, da to overførsler ellers kunne se den samme saldo og begge blive godkendt. Derefter tjekkes idempotensnøglen: Er den allerede brugt, returneres den eksisterende overførsel, så et gentaget request ikke trækker beløbet to gange. Er der ikke dækning, afvises overførslen. Ellers oprettes modtagerens konto ved behov, og overførslen gemmes som to posteringer, der summerer til nul. Låsen frigives, når transaktionen afsluttes.
+
 
 \end{document}

@@ -1,6 +1,6 @@
 \documentclass[../main.tex]{subfiles}\begin{document}
 \section{Systemarkitektur}
-Med udgangspunkt i de afvejede resultater i analysen, er Echo systemet blevet fordelt på to CPU'er, som vist i figur~\ref{fig:echo-bdd}. En \textit{allocate}-pil viser, at softwaren afvikles på den pågældende CPU: Angular på frontenden og ASP.NET på backenden. En \textit{uses}-pil viser, at ASP.NET gør brug af den eksterne tjeneste Resend til at sende e-mails.
+På baggrund af teknologivalget i analysen er Echo systemet blevet fordelt på to CPU'er, som vist i figur~\ref{fig:echo-bdd}. En \textit{allocate}-pil viser, at softwaren afvikles på den pågældende CPU: Angular på frontenden og ASP.NET på backenden. En \textit{uses}-pil viser, at ASP.NET gør brug af den eksterne tjeneste Resend til at sende e-mails.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{IMG/Echo-BDD.png}
@@ -9,7 +9,7 @@ Med udgangspunkt i de afvejede resultater i analysen, er Echo systemet blevet fo
 \end{figure}
 
 \section{SW Arkitektur} % Logical View 
-Dette afsnit beskriver Echos softwarearkitektur, altså de overordnede strukturer, systemet er bygget op af, og hvordan de hænger sammen. Arkitekturen skal sikre, at kravene fra de tidligere beskrevne epics og user stories kan realiseres i et system, der er til at vedligeholde og udvide.\\
+Hvor systemarkitekturen viser, hvor softwaren afvikles, viser softwarearkitekturen, hvordan den er opbygget indvendigt. Arkitekturen skal sikre, at kravene fra de tidligere beskrevne epics og user stories kan realiseres i et system, der er til at vedligeholde og udvide.\\
 
 Systemet håndterer fejl, der opstår, når serveren eller databasen er utilgængelig. Disse fejl er dog ikke vist i diagrammerne, fordi det er en fælles prækondition for alle user stories, at serveren og databasen er tilgængelige.
 
